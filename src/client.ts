@@ -4,7 +4,7 @@ import type { Block, Gift } from './shared';
 type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:string; coverMediaId?:string|null; today:boolean };
 type Calendar = { date:string; greeting:string; settings:Record<string,string>; days:Day[]; openedCount:number; preview:boolean };
 const app = document.querySelector<HTMLElement>('#app')!;
-const preview = new URLSearchParams(location.search).has('preview');
+const preview = false;
 let calendar:Calendar|null = null;
 let responses:Record<string,unknown> = {};
 let effects = localStorage.getItem('ana-effects') !== 'off';
@@ -19,10 +19,6 @@ const post = (path:string,data?:unknown) => api(path,{method:'POST',headers:data
 const media=(id:string)=>`/api/media/${encodeURIComponent(id)}`;
 const target=(day:number)=>`/api/gifts/${day}`;
 
-function loginView(){
-  app.innerHTML=`<section class="login-card"><div class="seal-small">✉</div><div class="eyebrow" style="justify-content:center">un lugar solo nuestro</div><h1>Hay algo para ti, Ana.</h1><p>24 pequeños regalos para acompañarte este diciembre. Entra con la clave que te compartí.</p><form id="login-form"><label class="field">Tu clave<input id="password" type="password" autocomplete="current-password" required autofocus placeholder="Escribe tu clave"></label><button class="primary">Abrir mi calendario &nbsp; →</button><p class="login-error" id="login-error"></p></form></section>`;
-  document.querySelector<HTMLFormElement>('#login-form')!.onsubmit=async e=>{e.preventDefault();try{await post('/api/login',{role:'guest',password:(document.querySelector<HTMLInputElement>('#password')!).value});await loadCalendar();}catch(err){document.querySelector('#login-error')!.textContent=(err as Error).message;}};
-}
 function homeView(){
   if(!calendar)return; const c=calendar;
   document.body.dataset.theme=c.settings.theme||'paper';
@@ -36,7 +32,7 @@ function homeView(){
   app.querySelectorAll<HTMLButtonElement>('.door:not(:disabled)').forEach(b=>b.onclick=()=>openGift(Number(b.dataset.day)));
   document.querySelector<HTMLButtonElement>('#miss-you')!.onclick=async()=>{try{await post('/api/miss-you');toast('Te mando un abrazo desde aquí ♡');}catch{toast('Tu abrazo se queda pendiente hasta que vuelva la conexión.');}};
 }
-async function loadCalendar(){try{calendar=await api(`/api/calendar${preview?'?preview=1':''}`);homeView();}catch(err){if((err as Error).message.includes('sesión'))loginView();else app.innerHTML=`<div class="login-card"><h1>Volveremos enseguida</h1><p>${esc((err as Error).message)}</p><button class="secondary" onclick="location.reload()">Reintentar</button></div>`;}}
+async function loadCalendar(){try{calendar=await api('/api/calendar');homeView();}catch(err){app.innerHTML=`<div class="login-card"><h1>Volveremos enseguida</h1><p>${esc((err as Error).message)}</p><button class="secondary" onclick="location.reload()">Reintentar</button></div>`;}}
 async function openGift(day:number){
   const opening=effects&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(opening)document.body.insertAdjacentHTML('beforeend','<div class="door-opening" aria-hidden="true"><div class="wrap"></div></div>');
@@ -106,5 +102,5 @@ window.addEventListener('online',()=>{syncQueue();document.querySelector('.offli
 window.addEventListener('popstate',()=>{const day=Number(new URLSearchParams(location.search).get('day'));if(day)openGift(day);else homeView()});
 document.querySelector<HTMLButtonElement>('#effects-toggle')!.onclick=()=>{effects=!effects;localStorage.setItem('ana-effects',effects?'on':'off');document.body.classList.toggle('no-effects',!effects);toast(effects?'Efectos suaves activados':'Efectos desactivados')};
 document.body.classList.toggle('no-effects',!effects);
-(async()=>{try{await loadCalendar();const day=Number(new URLSearchParams(location.search).get('day'));if(day)openGift(day);syncQueue();}catch{loginView();}if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});})();
+(async()=>{try{await loadCalendar();const day=Number(new URLSearchParams(location.search).get('day'));if(day)openGift(day);syncQueue();}catch{await loadCalendar();}if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});})();
 

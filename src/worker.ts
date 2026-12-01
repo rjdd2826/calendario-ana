@@ -325,36 +325,26 @@ export default {
     const path = url.pathname;
     try {
       if (path === "/") return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
-      if (path === "/admin") return Response.redirect(new URL("/admin.html", url), 302);
-      if (path === "/preview") {
-        const session = await readSession(request, env.SESSION_SECRET || "");
-        return session?.role === "admin" ? Response.redirect(new URL("/?preview=1", url), 302) : Response.redirect(new URL("/admin.html", url), 302);
-      }
+      if (path === "/admin" || path === "/admin.html" || path === "/preview") return Response.redirect(new URL("/", url), 302);
       if (!path.startsWith("/api/")) return error("Ruta no encontrada.", 404);
       if (!sameOriginMutation(request)) return forbidden();
       await ensureDatabase(env.DB);
-      const session = await readSession(request, env.SESSION_SECRET || "");
-      const localDemo = url.hostname === "127.0.0.1" || url.hostname === "localhost";
-      if (path === "/api/login" && request.method === "POST") return login(request, env);
-      if (path === "/api/logout" && request.method === "POST") return json({ ok: true }, 200, { "Set-Cookie": clearCookie(url.protocol === "https:") });
-      if (path === "/api/session" && request.method === "GET") return json({ authenticated: Boolean(session), role: session?.role || null, date: bogotaDate(), greeting: greeting(bogotaHour()) });
-      if (!session && !localDemo) return unauthorized();
-      const role = session?.role || (localDemo ? "admin" : null);
-      if (path.startsWith("/api/admin/")) return role === "admin" ? adminApi(request, env, path) : unauthorized();
-      const preview = url.searchParams.get("preview") === "1" && role === "admin";
-      if (path === "/api/calendar" && request.method === "GET") return calendar(env, preview);
+      if (path === "/api/session" && request.method === "GET") return json({ authenticated: false, role: null, date: bogotaDate(), greeting: greeting(bogotaHour()) });
+      if (path === "/api/admin" || path.startsWith("/api/admin/")) return error("Ruta no encontrada.", 404);
+      if (path === "/api/login" || path === "/api/logout") return error("Ruta no encontrada.", 404);
+      if (path === "/api/calendar" && request.method === "GET") return calendar(env, false);
       const giftMatch = path.match(/^\/api\/gifts\/(\d{1,2})(?:\/(open|responses))?$/);
       if (giftMatch) {
         const day = giftDay(giftMatch[1]);
         if (!day) return error("Día inválido.");
-        if (request.method === "GET" && !giftMatch[2]) return guestGift(env, day, preview, false);
-        if (request.method === "POST" && giftMatch[2] === "open") return role === "admin" && preview ? guestGift(env, day, true, false) : guestGift(env, day, false, true);
+        if (request.method === "GET" && !giftMatch[2]) return guestGift(env, day, false, false);
+        if (request.method === "POST" && giftMatch[2] === "open") return guestGift(env, day, false, true);
         if (request.method === "GET" && giftMatch[2] === "responses") return guestResponses(env, day);
       }
       if (path === "/api/respond" && request.method === "POST") return saveResponse(request, env);
       if (path === "/api/miss-you" && request.method === "POST") return missYou(env);
       const mediaMatch = path.match(/^\/api\/media\/([0-9a-f-]{36})$/i);
-      if (mediaMatch && request.method === "GET") return serveMedia(env, mediaMatch[1], role === "admin");
+      if (mediaMatch && request.method === "GET") return serveMedia(env, mediaMatch[1], false);
       return error("Ruta no encontrada.", 404);
     } catch (cause) {
       console.error(JSON.stringify({ event: "request_error", path, method: request.method, message: cause instanceof Error ? cause.message : "unknown" }));
