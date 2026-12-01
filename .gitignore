@@ -5,6 +5,8 @@ dist/
 .env*
 playwright-report/
 test-results/
+.private-access.txt
+*.zip
 .playwright-cli/
 .wrangler/
 test-results/
