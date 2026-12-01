@@ -323,28 +323,32 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
+    const localDemo = url.hostname === "127.0.0.1" || url.hostname === "localhost";
     try {
       if (path === "/") return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
-      if (path === "/admin" || path === "/admin.html" || path === "/preview") return Response.redirect(new URL("/", url), 302);
+      if (path === "/admin") return Response.redirect(new URL(localDemo ? "/admin.html" : "/", url), 302);
+      if (path === "/admin.html") return localDemo ? env.ASSETS.fetch(new Request(new URL("/admin.html", url), request)) : Response.redirect(new URL("/", url), 302);
+      if (path === "/preview") return Response.redirect(new URL(localDemo ? "/?preview=1" : "/", url), 302);
       if (!path.startsWith("/api/")) return error("Ruta no encontrada.", 404);
       if (!sameOriginMutation(request)) return forbidden();
       await ensureDatabase(env.DB);
       if (path === "/api/session" && request.method === "GET") return json({ authenticated: false, role: null, date: bogotaDate(), greeting: greeting(bogotaHour()) });
-      if (path === "/api/admin" || path.startsWith("/api/admin/")) return error("Ruta no encontrada.", 404);
+      if (path === "/api/admin" || path.startsWith("/api/admin/")) return localDemo ? adminApi(request, env, path) : error("Ruta no encontrada.", 404);
       if (path === "/api/login" || path === "/api/logout") return error("Ruta no encontrada.", 404);
-      if (path === "/api/calendar" && request.method === "GET") return calendar(env, false);
+      const preview = localDemo && url.searchParams.get("preview") === "1";
+      if (path === "/api/calendar" && request.method === "GET") return calendar(env, preview);
       const giftMatch = path.match(/^\/api\/gifts\/(\d{1,2})(?:\/(open|responses))?$/);
       if (giftMatch) {
         const day = giftDay(giftMatch[1]);
         if (!day) return error("Día inválido.");
-        if (request.method === "GET" && !giftMatch[2]) return guestGift(env, day, false, false);
-        if (request.method === "POST" && giftMatch[2] === "open") return guestGift(env, day, false, true);
+        if (request.method === "GET" && !giftMatch[2]) return guestGift(env, day, preview, false);
+        if (request.method === "POST" && giftMatch[2] === "open") return guestGift(env, day, preview, !preview);
         if (request.method === "GET" && giftMatch[2] === "responses") return guestResponses(env, day);
       }
       if (path === "/api/respond" && request.method === "POST") return saveResponse(request, env);
       if (path === "/api/miss-you" && request.method === "POST") return missYou(env);
       const mediaMatch = path.match(/^\/api\/media\/([0-9a-f-]{36})$/i);
-      if (mediaMatch && request.method === "GET") return serveMedia(env, mediaMatch[1], false);
+      if (mediaMatch && request.method === "GET") return serveMedia(env, mediaMatch[1], localDemo);
       return error("Ruta no encontrada.", 404);
     } catch (cause) {
       console.error(JSON.stringify({ event: "request_error", path, method: request.method, message: cause instanceof Error ? cause.message : "unknown" }));

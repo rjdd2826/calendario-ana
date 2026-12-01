@@ -4,7 +4,7 @@ import type { Block, Gift } from './shared';
 type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:string; coverMediaId?:string|null; today:boolean };
 type Calendar = { date:string; greeting:string; settings:Record<string,string>; days:Day[]; openedCount:number; preview:boolean };
 const app = document.querySelector<HTMLElement>('#app')!;
-const preview = false;
+const preview = new URLSearchParams(location.search).has('preview');
 let calendar:Calendar|null = null;
 let responses:Record<string,unknown> = {};
 let effects = localStorage.getItem('ana-effects') !== 'off';
