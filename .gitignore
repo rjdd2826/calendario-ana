@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.cloudflare/
+.dev.vars
+.env*
+playwright-report/
+test-results/
+.playwright-cli/
+.wrangler/
+test-results/

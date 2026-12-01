@@ -1,0 +1,89 @@
+export const BLOCK_TYPES = [
+  "title", "subtitle", "text", "letter", "image", "gallery", "album", "audio", "video",
+  "link", "music", "button", "divider", "quote", "voucher", "poll", "question",
+  "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish",
+  "hidden", "reasons", "drawing", "countdown", "scratch", "puzzle", "constellation",
+  "garden", "envelope", "universe", "memory", "hug", "polaroids", "roulette",
+  "kisses", "player", "book", "hiddenHearts", "capsule",
+] as const;
+
+export type BlockType = typeof BLOCK_TYPES[number];
+export type Block = { id: string; type: BlockType; data: Record<string, unknown> };
+export type Gift = {
+  day: number;
+  internalName: string;
+  title: string;
+  unlockDate: string;
+  cover: string;
+  coverMediaId?: string;
+  background?: "paper" | "forest" | "midnight";
+  palette: string;
+  wrap: string;
+  animation: string;
+  effects: string;
+  finalMessage: string;
+  blocks: Block[];
+};
+
+export const BLOCK_LABELS: Record<BlockType, string> = {
+  title: "Título", subtitle: "Subtítulo", text: "Texto enriquecido", letter: "Carta romántica",
+  image: "Imagen", gallery: "Galería", album: "Álbum", audio: "Nota de voz", video: "Video corto",
+  link: "Enlace", music: "Dedicatoria musical", button: "Botón", divider: "Separador", quote: "Cita",
+  voucher: "Vale romántico", poll: "Encuesta", question: "Pregunta abierta", multi: "Selección múltiple",
+  quiz: "Cuestionario", truth: "Verdadero o falso", rating: "Escala", imageVote: "Votación de imágenes",
+  reaction: "Reacción", message: "Mensaje de vuelta", wish: "Deseo", hidden: "Mensaje oculto",
+  reasons: "Razones", drawing: "Dibujo o firma", countdown: "Cuenta regresiva interna",
+  scratch: "Raspa y descubre", puzzle: "Rompecabezas", constellation: "Constelación",
+  garden: "Jardín", envelope: "Sobre secreto", universe: "Pequeño universo",
+  memory: "Juego de memoria", hug: "Abrazo virtual", polaroids: "Polaroids",
+  roulette: "Ruleta", kisses: "Máquina de besitos", player: "Reproductor de voz",
+  book: "Libro de nuestra historia", hiddenHearts: "Encuentra corazones", capsule: "Cápsula del tiempo",
+};
+
+export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
+  title: { text: "Un título para esta sorpresa" }, subtitle: { text: "Un detalle para ti" },
+  text: { text: "Escribe aquí. Puedes usar **negrita** y *cursiva*." },
+  letter: { salutation: "Mi amor,", text: "Escribe aquí tu carta...", signature: "Con amor, Ricardo" },
+  image: { mediaId: "", caption: "" }, gallery: { mediaIds: [], captions: [] },
+  album: { mediaIds: [], captions: [], title: "Un álbum de los dos" },
+  audio: { mediaId: "", title: "Una nota para escucharte" },
+  video: { mediaId: "", title: "Un momento para guardar" },
+  link: { label: "Abrir enlace", url: "https://" },
+  music: { title: "Una canción para ti", note: "Escúchala cuando quieras", url: "https://" },
+  button: { label: "Toca aquí", reveal: "Esto es solo para ti." },
+  divider: { symbol: "✦" }, quote: { text: "Una frase nuestra", by: "" },
+  voucher: { title: "Vale por un abrazo", detail: "Sin fecha de vencimiento" },
+  poll: { question: "¿Qué te gustaría elegir?", options: ["Opción uno", "Opción dos"], editable: true },
+  question: { question: "¿Qué te gustaría contarme?", placeholder: "Escribe aquí...", editable: true },
+  multi: { question: "Elige tus favoritos", options: ["Primero", "Segundo", "Tercero"], editable: true },
+  quiz: { question: "Una pregunta para ti", options: ["Uno", "Dos", "Tres"], editable: true },
+  truth: { question: "Una afirmación para pensar", options: ["Verdadero", "Falso"], editable: true },
+  rating: { question: "¿Qué tanto te gustó?", max: 5, editable: true },
+  imageVote: { question: "¿Cuál prefieres?", mediaIds: [], editable: true },
+  reaction: { label: "Te mando un corazón", editable: true },
+  message: { question: "Déjame un mensajito", editable: true },
+  wish: { question: "Un deseo para el próximo año", editable: true },
+  hidden: { cover: "Toca para descubrir", text: "Una sorpresa para ti" },
+  reasons: { items: ["Tu risa", "Tu forma de querer", "Lo bien que se siente hablar contigo"] },
+  drawing: { prompt: "Dibuja o firma algo para guardar", editable: true },
+  countdown: { target: "2026-12-24T00:00:00-05:00", label: "Falta poquito" },
+  scratch: { cover: "Raspa con el dedo", reveal: "Siempre pienso en ti" },
+  puzzle: { mediaId: "", pieces: 9, fallback: "Un pequeño rompecabezas para ti" },
+  constellation: { items: ["Te pienso", "Te elijo", "Te abrazo", "Te quiero"] },
+  garden: { items: ["Tu ternura", "Tu risa", "Tu paciencia", "Tu manera de ser"] },
+  envelope: { salutation: "Mi amor,", text: "Una carta escondida para ti.", signature: "Ricardo" },
+  universe: { items: ["Un planeta para tus sueños", "Otro para tus sonrisas", "Uno para nosotros"] },
+  memory: { pairs: ["♡", "✦", "☾", "❀", "♪", "☕"] },
+  hug: { text: "Te abrazo fuerte, aunque estemos lejos." },
+  polaroids: { mediaIds: [], captions: ["Un recuerdo que quiero guardar"] },
+  roulette: { items: ["Un abrazo", "Una carta", "Una canción", "Un beso"] },
+  kisses: { text: "Uno más para ti" },
+  player: { mediaId: "", title: "Escucha esto cuando quieras" },
+  book: { pages: ["Un capítulo de nuestra historia", "Lo que me gusta de estar contigo", "Lo que sueño para nosotros"] },
+  hiddenHearts: { items: ["Aquí estoy", "Te pienso", "Te quiero"] },
+  capsule: { question: "¿Qué deseo quieres guardar para nuestro futuro?", editable: true },
+};
+
+export function newBlock(type: BlockType): Block {
+  return { id: crypto.randomUUID(), type, data: structuredClone(DEFAULT_BLOCK_DATA[type]) };
+}
