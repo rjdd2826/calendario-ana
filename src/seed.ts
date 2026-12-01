@@ -11,14 +11,13 @@ const gift = (day: number, internalName: string, title: string, cover: string, w
 
 export const initialGifts: Gift[] = [
   gift(1, "Bienvenida", "24 días cerquita de ti", "heart", "envelope", [
-    ["title", { text: "Feliz primer día de diciembre, mi princesa ♡" }],
-    ["text", { text: "Holaaa, mi amor, mi niña hermosa. Preparé este rinconcito pensando en ti. Antes de abrir la primera sorpresa, ponte cómoda y dale play: hoy quería empezar diciembre hablándote cerquita." }],
+    ["title", { text: "Feliz primer día, mi niña hermosa ♡" }],
+    ["text", { text: "Diciembre ya empezó y preparé este rinconcito para sentirnos un poquito más cerca. Ponte cómoda y dale play: mi primer regalito para ti es mi voz." }],
     ["audio", { title: "Un mensajito de tu novio, solo para ti", source: "/audio/dia-01-bienvenida.mp3", caption: "Dale play cuando tengas un ratito tranquilo. Te mando un beso mientras me escuchas ♡" }],
     ["divider", { symbol: "❄  ♡  ✦  ♡  ❄" }],
-    ["envelope", { salutation: "Mi niña hermosa,", text: "Me encantaría estar a tu ladito, despertarme contigo, abrazarte, darte muchos besitos y compartir hasta las cosas más pequeñas del día. Como la distancia todavía no nos deja, quise encontrar otra forma de hacerte sentir cerquita.\n\nDurante estos 24 días vas a tener algo bonito que esperar: sorpresitas cursis, otras para reírnos y algunas que ojalá te lleguen a ese corazoncito tan lindo. Disfruto imaginar tu carita cuando descubres lo que preparé y pensar que dices: «qué loco está mi novio».\n\nMe da rabia no poder atravesar la pantalla para abrazarte, pero me hace feliz que nos tengamos. Ojalá algún diciembre abramos un calendario así acostaditos juntos, sin extrañarnos ni contar los días. Mientras tanto, déjame acompañarte por aquí.\n\nTodo lo que encuentres lo hice pensando en ti, con muchísimo amor y con ganas de hacerte feliz. Y nada de trampitas para abrir los regalos antes de tiempo, ¿oíste? Te mando muchísimos besitos.", signature: "Te amo demasiado, mi vida.\nTu novio ♡" }],
-    ["reasons", { items: ["Porque tu sonrisa me alegra hasta desde lejos", "Porque me encanta hacerte sorpresitas", "Porque contigo hasta lo cotidiano se siente especial", "Porque eres mi niña hermosa", "Porque te amo con todo mi corazón"] }],
+    ["hug", { text: "Cierra tus ojitos un segundo, mi amor. Te mando un abrazo de esos largos que te debo. Te amo demasiado ♡" }],
     ["hidden", { cover: "Psst… toca aquí antes de irte", text: "Te amo demasiado, mi vida. Feliz primer día de diciembre. Ya quiero que descubras la sorpresa de mañana ♡" }],
-  ], "Bienvenida a nuestros 24 días de sorpresitas. Te amo, mi princesa ♡"),
+  ], "Este primer abrazo viajaba envuelto en mi voz. Te amo, mi princesa ♡"),
   gift(2, "Razones", "Cosas que me gustan de ti", "heart", "box", [
     ["text", { text: "Toca cada corazón. Son cosas sencillas, pero de esas que se quedan conmigo." }],
     ["reasons", { items: ["Tu forma de reír", "La calma que me da hablar contigo", "Cómo haces especial un día cualquiera", "Tu manera de querer", "Que me dejas ser yo", "Que eres tú"] }],

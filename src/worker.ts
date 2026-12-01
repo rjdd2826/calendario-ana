@@ -74,13 +74,18 @@ async function calendar(env: Env, preview: boolean): Promise<Response> {
     date: today,
     greeting: greeting(bogotaHour()),
     settings: { recipient: config.recipient, dedication: config.dedication, theme: config.theme, signoff: config.signoff },
-    days: gifts.map(({ day, published, draft }) => ({
-      day,
-      status: preview ? "preview" : openedDays.has(day) ? "opened" : isGiftAvailable(published, today) ? "available" : "locked",
-      cover: preview ? draft.cover : published && isGiftAvailable(published, today) ? published.cover : "sealed",
-      coverMediaId: preview ? draft.coverMediaId || null : published && isGiftAvailable(published, today) ? published.coverMediaId || null : null,
-      today: today === `2026-12-${String(day).padStart(2, "0")}`,
-    })),
+    days: gifts.map(({ day, published, draft }) => {
+      const visibleGift = preview ? draft : published && isGiftAvailable(published, today) ? published : null;
+      return {
+        day,
+        status: preview ? "preview" : openedDays.has(day) ? "opened" : isGiftAvailable(published, today) ? "available" : "locked",
+        cover: visibleGift?.cover || "sealed",
+        coverMediaId: visibleGift?.coverMediaId || null,
+        palette: visibleGift?.palette || "pine",
+        wrap: visibleGift?.wrap || "box",
+        today: today === `2026-12-${String(day).padStart(2, "0")}`,
+      };
+    }),
     openedCount: openedDays.size,
     preview,
   });
