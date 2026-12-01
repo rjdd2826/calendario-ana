@@ -12,9 +12,9 @@ for(const name of required){
 const secret=process.env.SESSION_SECRET||(existsSync('/data/session-secret')?readFileSync('/data/session-secret','utf8'):randomBytes(48).toString('base64url'));
 if(!process.env.SESSION_SECRET&&!existsSync('/data/session-secret'))writeFileSync('/data/session-secret',secret,{mode:0o600,flag:'wx'});
 writeFileSync('/data/.dev.vars',[
-  `GUEST_PASSWORD_HASH="${process.env.GUEST_PASSWORD_HASH}"`,
-  `ADMIN_PASSWORD_HASH="${process.env.ADMIN_PASSWORD_HASH}"`,
-  `SESSION_SECRET="${secret}"`,
+  `GUEST_PASSWORD_HASH='${process.env.GUEST_PASSWORD_HASH}'`,
+  `ADMIN_PASSWORD_HASH='${process.env.ADMIN_PASSWORD_HASH}'`,
+  `SESSION_SECRET='${secret}'`,
   ''
 ].join('\n'),{mode:0o600});
 const port=process.env.PORT||'8788';
