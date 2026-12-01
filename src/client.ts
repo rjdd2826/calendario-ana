@@ -5,6 +5,7 @@ type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:s
 type Calendar = { date:string; greeting:string; settings:Record<string,string>; days:Day[]; openedCount:number; preview:boolean };
 const app = document.querySelector<HTMLElement>('#app')!;
 const preview = new URLSearchParams(location.search).has('preview');
+const previewChannel = preview && 'BroadcastChannel' in window ? new BroadcastChannel('ana-calendar-preview') : null;
 let calendar:Calendar|null = null;
 let responses:Record<string,unknown> = {};
 let effects = localStorage.getItem('ana-effects') !== 'off';
@@ -32,12 +33,13 @@ function homeView(){
   app.querySelectorAll<HTMLButtonElement>('.door:not(:disabled)').forEach(b=>b.onclick=()=>openGift(Number(b.dataset.day)));
   document.querySelector<HTMLButtonElement>('#miss-you')!.onclick=async()=>{try{await post('/api/miss-you');toast('Te mando un abrazo desde aquí ♡');}catch{toast('Tu abrazo se queda pendiente hasta que vuelva la conexión.');}};
 }
-async function loadCalendar(){try{calendar=await api('/api/calendar');homeView();}catch(err){app.innerHTML=`<div class="login-card"><h1>Volveremos enseguida</h1><p>${esc((err as Error).message)}</p><button class="secondary" onclick="location.reload()">Reintentar</button></div>`;}}
+async function loadCalendar(){try{calendar=await api(`/api/calendar${preview?'?preview=1':''}`);homeView();}catch(err){app.innerHTML=`<div class="login-card"><h1>Volveremos enseguida</h1><p>${esc((err as Error).message)}</p><button class="secondary" onclick="location.reload()">Reintentar</button></div>`;}}
 async function openGift(day:number){
   const opening=effects&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(opening)document.body.insertAdjacentHTML('beforeend','<div class="door-opening" aria-hidden="true"><div class="wrap"></div></div>');
   try{const result=await post(`${target(day)}/open${preview?'?preview=1':''}`);let saved:{responses:{blockId:string;value:unknown}[]}={responses:[]};if(!preview)try{saved=await api(`${target(day)}/responses`);}catch{}responses=Object.fromEntries(saved.responses.map(r=>[r.blockId,r.value]));if(opening)await new Promise(resolve=>setTimeout(resolve,620));giftView(result.gift,Boolean(result.preview));if(Number(new URLSearchParams(location.search).get('day'))!==day)history.pushState({day},'',`/?day=${day}${preview?'&preview=1':''}`);}catch(err){toast((err as Error).message);}finally{document.querySelector('.door-opening')?.remove();}
 }
+previewChannel?.addEventListener('message',async event=>{if(event.data?.type!=='saved')return;const day=Number(new URLSearchParams(location.search).get('day'));await loadCalendar();if(day){try{const result=await api(`${target(day)}?preview=1`);giftView(result.gift,true);}catch{}}});
 function giftView(g:Gift,isPreview:boolean){
   app.innerHTML=`${isPreview?'<div class="preview-badge">Vista previa privada · sin guardar progreso ni respuestas</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending">✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
