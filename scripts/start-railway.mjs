@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 
@@ -9,7 +9,8 @@ for(const name of required){
     process.exit(1);
   }
 }
-const secret=process.env.SESSION_SECRET||randomBytes(48).toString('base64url');
+const secret=process.env.SESSION_SECRET||(existsSync('/data/session-secret')?readFileSync('/data/session-secret','utf8'):randomBytes(48).toString('base64url'));
+if(!process.env.SESSION_SECRET&&!existsSync('/data/session-secret'))writeFileSync('/data/session-secret',secret,{mode:0o600,flag:'wx'});
 writeFileSync('/data/.dev.vars',[
   `GUEST_PASSWORD_HASH="${process.env.GUEST_PASSWORD_HASH}"`,
   `ADMIN_PASSWORD_HASH="${process.env.ADMIN_PASSWORD_HASH}"`,
