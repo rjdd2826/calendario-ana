@@ -18,10 +18,13 @@ export const initialGifts: Gift[] = [
     ["hug", { text: "Cierra tus ojitos un segundo, mi amor. Te mando un abrazo de esos largos que te debo. Te amo demasiado ♡" }],
     ["hidden", { cover: "Psst… toca aquí antes de irte", text: "Te amo demasiado, mi vida. Feliz primer día de diciembre. Ya quiero que descubras la sorpresa de mañana ♡" }],
   ], "Este primer abrazo viajaba envuelto en mi voz. Te amo, mi princesa ♡"),
-  gift(2, "Razones", "Cosas que me gustan de ti", "heart", "box", [
-    ["text", { text: "Toca cada corazón. Son cosas sencillas, pero de esas que se quedan conmigo." }],
-    ["reasons", { items: ["Tu forma de reír", "La calma que me da hablar contigo", "Cómo haces especial un día cualquiera", "Tu manera de querer", "Que me dejas ser yo", "Que eres tú"] }],
-  ]),
+  gift(2, "Nuestro primer encuentro", "El día que me terminé de enamorar", "camera", "envelope", [
+    ["text", { text: "Guardé un recuerdo de ese día para ti. Toca el sobre y volvamos un momentico a nuestra primera vez juntos. ♡" }],
+    ["hidden", { cover: "Abrir nuestro primer recuerdo", imageSource: "/images/dia-02-primera-foto.png", imageAlt: "Ana y Ricardo en su primera foto juntos", imageCaption: "Nuestra primera foto juntos · el día de nuestro primer encuentro", text: "Esta fue nuestra primera foto y el día que por fin nos vimos en persona. Ya me gustabas, pero ese día me terminaste de enamorar: tu hermosura y tu forma de ser me volvieron loco. Me encantas y nunca voy a olvidar ese día. ♡" }],
+    ["divider", { symbol: "♡  ✦  ♡" }],
+    ["text", { text: "Este corazón guarda palabras de nuestro chat: apodos y frases lindas que nos hemos dicho. Cada una cuenta un pedacito de lo nuestro y de lo que significa amarnos. Te amo demasiado, mi princesa. ♡" }],
+    ["image", { source: "/images/dia-02-corazon-frases.png", caption: "Un pedacito de nuestras palabras, guardado en forma de corazón ♡" }],
+  ], "Ese día empezó un recuerdo que siempre voy a llevar conmigo. Te amo demasiado, mi vida ♡"),
   gift(3, "Música", "Una canción en pausa", "note", "box", [
     ["music", { title: "Esa canción que quiero dedicarte", note: "Todavía puedo escoger la canción exacta desde el panel. Por ahora, piensa en la que pondríamos para acompañar una tarde tranquila.", url: "" }],
     ["question", { question: "Si hoy tuvieras que ponerle una canción a tu día, ¿cuál sería?", placeholder: "Me la puedes dejar aquí...", editable: true }],
