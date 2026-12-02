@@ -101,7 +101,9 @@
 .hidden-block .secret-memory-trigger:focus-visible{outline:3px solid #b94863;outline-offset:4px}
 .hidden-block .secret-memory-photo{margin:0;padding:13px 13px 5px;border:1px solid #efd7bf;border-radius:20px;background:linear-gradient(145deg,#fffdf7,#fff3e9);box-shadow:0 9px 24px #74453822;transform:none}
 .hidden-block .secret-memory-photo figcaption{font-size:15px;text-align:center}
+.gift-package{width:min(90%,160px)}
 @media(max-width:600px){.hidden-block .secret-memory-photo{padding:9px 9px 3px}}
+@media(max-width:680px){.gift-package{width:min(86%,125px)}}
 
 /* Reveal del primer recuerdo de Ana y Ricardo */
 .secret-memory{--memory-rose:#b94863;position:relative;isolation:isolate;max-width:610px;margin:0 auto;padding:20px;border:1px solid #f0d6c1;border-radius:25px;background:radial-gradient(ellipse at 50% 0,#fff9ec 0,#fff5f1 58%,#f8e9e2 100%);box-shadow:0 9px 26px #834c3918;text-align:center;overflow:hidden}
