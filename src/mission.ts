@@ -35,7 +35,7 @@ export function mountMission(root:HTMLElement, options:Options) {
         oscillator.type=cue==='bump'||cue==='caught'?'triangle':'sine';
         oscillator.frequency.setValueAtTime(frequency,start+delay);
         gain.gain.setValueAtTime(.0001,start+delay);
-        gain.gain.exponentialRampToValueAtTime(cue==='step'?.014:.035,start+delay+.012);
+        gain.gain.exponentialRampToValueAtTime(cue==='step'?.045:.075,start+delay+.012);
         gain.gain.exponentialRampToValueAtTime(.0001,start+delay+duration);
         oscillator.connect(gain);gain.connect(context.destination);
         oscillator.start(start+delay);oscillator.stop(start+delay+duration+.02);
@@ -111,15 +111,20 @@ export function mountMission(root:HTMLElement, options:Options) {
     const boardWrap=root.querySelector<HTMLElement>('.maze-board-wrap')!;
     const soundButton=root.querySelector<HTMLButtonElement>('[data-action="maze-sound"]')!;
     bind('maze-sound',()=>{mazeSoundEnabled=!mazeSoundEnabled;soundButton.textContent=mazeSoundEnabled?'🔔':'🔕';soundButton.setAttribute('aria-pressed',String(mazeSoundEnabled));soundButton.setAttribute('aria-label',mazeSoundEnabled?'Silenciar sonidos':'Activar sonidos');if(mazeSoundEnabled)playMazeSound('checkpoint');note(mazeSoundEnabled?'Sonidos encendidos: campanitas y copitos ♡':'Sonido silenciado');});
-    const paint=()=>{grid.querySelectorAll<HTMLButtonElement>('.star,.enemy').forEach(cell=>{cell.classList.remove('star','enemy');cell.textContent=cell.dataset.base||'';});for(const[ex,ey]of enemies){const cell=grid.querySelector<HTMLButtonElement>(`[data-x="${ex}"][data-y="${ey}"]`);cell?.classList.add('enemy');if(cell)cell.textContent='👾';}const cell=grid.querySelector<HTMLButtonElement>(`[data-x="${x}"][data-y="${y}"]`);cell?.classList.add('star');if(cell)cell.textContent='💗';};
+    const paint=()=>{
+      grid.querySelectorAll<HTMLButtonElement>('.star,.enemy').forEach(cell=>{cell.classList.remove('star','enemy');cell.textContent=cell.dataset.base||'';});
+      const place=(cx:number,cy:number,kind:'star'|'enemy',symbol:string)=>{const cell=grid.querySelector<HTMLButtonElement>(`[data-x="${cx}"][data-y="${cy}"]`);if(!cell)return;cell.classList.add(kind);const token=document.createElement('span');token.className=`maze-piece ${kind==='star'?'maze-piece-heart':'maze-piece-copito'}`;token.setAttribute('aria-hidden','true');token.textContent=symbol;cell.replaceChildren(token);};
+      for(const[ex,ey]of enemies)place(ex,ey,'enemy','👾');
+      place(x,y,'star','💗');
+    };
     const lose=(message:string)=>{lives--;const label=root.querySelector<HTMLElement>('[data-lives]');if(label){label.textContent=lives?'♥ '.repeat(lives).trim():'♡';label.setAttribute('aria-label',`${lives} ${lives===1?'vida':'vidas'}`);}x=1;y=1;if(checkpoints[checkpointIndex]){const[sx,sy]=checkpoints[checkpointIndex].split(',').map(Number);x=sx;y=sy;}enemies.forEach((enemy,i)=>{const start=enemyStarts[i]?.split(',').map(Number);if(start){enemy[0]=start[0];enemy[1]=start[1];}});boardWrap.classList.remove('bump');void boardWrap.offsetWidth;boardWrap.classList.add('bump');paint();if(lives<=0){screen='lost';frame('Los copitos te alcanzaron…',`<div class="mission-win">👾</div><p>Se acabaron tus cuatro oportunidades. El sello queda guardado en tu luciérnaga. Descansa un momentico y vuelve a intentarlo, mi amor.</p><button type="button" class="mission-primary" data-action="retry-maze">Volver a empezar ♡</button>`);bind('retry-maze',maze);}else note(message);};
-    const enemyStep=()=>{for(let i=0;i<enemies.length;i++){const path=routeFrom(enemies[i][0],enemies[i][1],x,y);if(path.length>1){enemies[i][0]=Number(path[1].split(',')[0]);enemies[i][1]=Number(path[1].split(',')[1]);}if(enemies[i][0]===x&&enemies[i][1]===y){playMazeSound('caught');navigator.vibrate?.([25,35,25]);lose('¡Te alcanzó un copito! Perdiste una vida; la luciérnaga te devuelve al refugio ✧');return true;}}return false;};
+    const enemyStep=()=>{for(let i=0;i<enemies.length;i++){const path=routeFrom(enemies[i][0],enemies[i][1],x,y);if(path.length>1){enemies[i][0]=Number(path[1].split(',')[0]);enemies[i][1]=Number(path[1].split(',')[1]);}if(enemies[i][0]===x&&enemies[i][1]===y){playMazeSound('caught');navigator.vibrate?.([25,35,25]);lose('¡Te alcanzó un copito! Una vida menos; vuelve al refugio ✧');return true;}}return false;};
     const move=(dx:number,dy:number)=>{
       if(screen!=='maze')return;
-      const next=map[y+dy]?.[x+dx];if(!next||next==='#'){playMazeSound('bump');navigator.vibrate?.(12);lose('¡Pum! Choque con la pared. Una oportunidad menos; te devuelvo al último refugio ♡');return;}
-      x+=dx;y+=dy;if(traps.includes(y*size+x)){playMazeSound('trap');navigator.vibrate?.([22,28,22]);lose('¡Pisaste una trampa de nieve! Pierdes una vida y vuelves al último refugio ❄');return;}
-      if(checkpoints.includes(`${x},${y}`)){checkpointIndex=Math.max(checkpointIndex,checkpoints.indexOf(`${x},${y}`));playMazeSound('checkpoint');navigator.vibrate?.(14);note('¡Refugio guardado! Esa luciérnaga te protegerá ✧');}
-      if(next==='E'){playMazeSound('win');paint();screen='won';complete(1);return;}if(enemyStep())return;playMazeSound('step');paint();note('Los copitos se mueven detrás de ti… cambia de camino para despistarlos 👾');
+      const next=map[y+dy]?.[x+dx];if(!next||next==='#'){playMazeSound('bump');navigator.vibrate?.(12);lose('¡Pared! Una vida menos. Vuelve al refugio ♡');return;}
+      x+=dx;y+=dy;if(traps.includes(y*size+x)){playMazeSound('trap');navigator.vibrate?.([22,28,22]);lose('¡Trampa de nieve! Una vida menos ❄');return;}
+      if(checkpoints.includes(`${x},${y}`)){checkpointIndex=Math.max(checkpointIndex,checkpoints.indexOf(`${x},${y}`));playMazeSound('checkpoint');navigator.vibrate?.(14);note('Refugio guardado. Aquí empiezas si fallas ✧');}
+      if(next==='E'){playMazeSound('win');paint();screen='won';complete(1);return;}if(enemyStep())return;playMazeSound('step');paint();note('¡Se acercan! Cambia de camino ❄');
     };
     root.querySelectorAll<HTMLButtonElement>('[data-dx]').forEach(b=>b.onclick=()=>move(Number(b.dataset.dx),Number(b.dataset.dy)));
     let swipeStart:{x:number;y:number}|null=null,swiped=false;
