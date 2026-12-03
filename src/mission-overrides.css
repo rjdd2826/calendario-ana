@@ -76,3 +76,22 @@
 @keyframes maze-rim-flash{50%{box-shadow:0 0 0 3px #d96e7b,0 9px 0 #d7c29e,0 16px 26px #38253b25}}
 @media(max-width:600px){.maze-stage{padding:11px 9px;border-radius:20px}.maze-topbar{padding:8px;gap:8px}.maze-title b{font-size:15px}.maze-title small{font-size:10px}.maze-sound{width:68px}.maze-sound-label{font-size:10px}.maze-board-wrap{padding:6px;border-radius:19px;margin-top:10px}.mission-maze{border-width:4px;border-radius:13px}.maze-legend{gap:4px;font-size:9px}.maze-legend span{padding:4px 6px}.maze-destination{font-size:10px}.maze-controls{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,46px);gap:6px}.maze-controls>button{width:54px;height:46px;min-height:46px}}
 @media(prefers-reduced-motion:reduce){.maze-board-wrap,.maze-board-wrap:before,.maze-board-wrap:after,.maze-spark,.maze-piece-heart,.maze-piece-copito,.maze-board-wrap.bump{animation:none!important}.maze-cell,.maze-controls>button,.maze-sound{transition:none}}
+
+.mission-puzzle{position:relative;isolation:isolate}
+.mission-puzzle.is-complete{border-color:#fff;box-shadow:0 0 0 2px #efbdd2,0 0 0 7px #fff7,0 0 30px #df568e;animation:puzzle-photo-union .85s cubic-bezier(.2,.8,.25,1) both}
+.mission-puzzle.is-complete>button{opacity:1;animation:puzzle-piece-lock .58s cubic-bezier(.2,.8,.25,1.2) var(--piece-delay,0ms) both}
+.mission-puzzle.is-complete:before{content:'';position:absolute;z-index:4;inset:-35% -55%;pointer-events:none;background:linear-gradient(112deg,transparent 43%,#fff9 48%,#fff 50%,#f5c1d9 53%,transparent 59%);transform:translateX(-90%);animation:puzzle-photo-shine 1.2s cubic-bezier(.2,.7,.25,1) .08s both}
+.mission-puzzle.is-complete:after{content:'♡';position:absolute;z-index:5;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff9ff;font-size:clamp(38px,12vw,72px);line-height:1;text-shadow:0 0 9px #cf3673,0 0 27px #ffd98e;opacity:0;animation:puzzle-heart-join 1.05s ease-out .42s both}
+.puzzle-love-note{width:min(100%,390px);box-sizing:border-box;margin:20px auto 4px;padding:19px 16px 16px;border:1px solid #eac7d7;border-radius:22px;background:radial-gradient(ellipse at 50% 0,#fff6df 0,transparent 52%),linear-gradient(145deg,#fffaf6,#f9eaf2);box-shadow:0 9px 24px #6b315116;text-align:center;opacity:0;transform:translateY(12px) scale(.985)}
+.puzzle-love-note.is-visible{animation:puzzle-story-arrive .65s cubic-bezier(.2,.8,.25,1) both}
+.puzzle-love-kicker{display:block;color:#a56b84;font-size:10px;font-weight:700;letter-spacing:.12em;line-height:1.5}
+.puzzle-love-note img.puzzle-memory-photo{display:block;width:86px;max-height:138px;object-fit:contain;margin:11px auto 5px;padding:4px;border:1px solid #fff;border-radius:13px;background:#fff;box-shadow:0 5px 16px #853c601f}
+.puzzle-love-note h3{margin:12px 0 8px;color:#763951;font-family:Georgia,'Times New Roman',serif;font-size:clamp(21px,6vw,26px);font-weight:500;line-height:1.2}
+.puzzle-love-note p{margin:0!important;color:#654c5b;font-size:14px!important;line-height:1.65!important}
+.puzzle-love-note .mission-primary{margin-top:16px}
+@keyframes puzzle-photo-union{0%{transform:scale(.975);filter:saturate(.82)}45%{transform:scale(1.015);filter:saturate(1.28)}100%{transform:scale(1);filter:saturate(1.08)}}
+@keyframes puzzle-piece-lock{0%{transform:scale(.9);filter:brightness(1.1)}72%{transform:scale(1.035);filter:brightness(1.18)}100%{transform:scale(1);filter:saturate(1.16)}}
+@keyframes puzzle-photo-shine{to{transform:translateX(90%)}}
+@keyframes puzzle-heart-join{0%{opacity:0;transform:scale(.35)}24%{opacity:.94;transform:scale(1.08)}72%{opacity:.7;transform:scale(1.18)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes puzzle-story-arrive{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.mission-puzzle.is-complete,.mission-puzzle.is-complete>button,.mission-puzzle.is-complete:before,.mission-puzzle.is-complete:after,.puzzle-love-note.is-visible{animation:none!important}.puzzle-love-note.is-visible{opacity:1;transform:none}}
