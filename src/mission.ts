@@ -22,24 +22,14 @@ export function mountMission(root:HTMLElement, options:Options) {
   const playMazeSound=(cue:'step'|'bump'|'trap'|'checkpoint'|'caught'|'win')=>{
     if(!active||!mazeSoundEnabled)return;
     const notes:Record<typeof cue,[number,number,number][]>={
-      step:[[520,0,.045]],bump:[[170,0,.11]],trap:[[330,0,.07],[196,.075,.15]],
-      checkpoint:[[660,0,.08],[880,.09,.16]],caught:[[240,0,.1],[155,.09,.18]],
-      win:[[523,0,.09],[659,.1,.09],[784,.2,.22]]
+      step:[[660,0,.07],[880,.06,.09]],bump:[[190,0,.1],[130,.075,.13]],trap:[[360,0,.08],[220,.075,.16]],
+      checkpoint:[[660,0,.1],[880,.11,.11],[1046,.22,.17]],caught:[[240,0,.1],[155,.09,.18]],
+      win:[[523,0,.09],[659,.1,.09],[784,.2,.1],[1046,.3,.2]]
     };
     try{
       const context=mazeAudio??=new AudioContext();
-      if(context.state==='suspended')void context.resume();
-      const start=context.currentTime;
-      for(const[frequency,delay,duration]of notes[cue]){
-        const oscillator=context.createOscillator(),gain=context.createGain();
-        oscillator.type=cue==='bump'||cue==='caught'?'triangle':'sine';
-        oscillator.frequency.setValueAtTime(frequency,start+delay);
-        gain.gain.setValueAtTime(.0001,start+delay);
-        gain.gain.exponentialRampToValueAtTime(cue==='step'?.045:.075,start+delay+.012);
-        gain.gain.exponentialRampToValueAtTime(.0001,start+delay+duration);
-        oscillator.connect(gain);gain.connect(context.destination);
-        oscillator.start(start+delay);oscillator.stop(start+delay+duration+.02);
-      }
+      const play=()=>{if(!active||!mazeSoundEnabled)return;const start=context.currentTime;for(const[frequency,delay,duration]of notes[cue]){const oscillator=context.createOscillator(),gain=context.createGain();oscillator.type=cue==='bump'||cue==='caught'?'triangle':'sine';oscillator.frequency.setValueAtTime(frequency,start+delay);gain.gain.setValueAtTime(.0001,start+delay);gain.gain.exponentialRampToValueAtTime(cue==='step'?.075:.11,start+delay+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+delay+duration);oscillator.connect(gain);gain.connect(context.destination);oscillator.start(start+delay);oscillator.stop(start+delay+duration+.02);}};
+      if(context.state==='suspended')void context.resume().then(play).catch(()=>{});else play();
     }catch{}
   };
   const safeImage=options.image.startsWith('/')&&!options.image.startsWith('//')?options.image:'/images/dia-03-love.jpg';
@@ -100,17 +90,20 @@ export function mountMission(root:HTMLElement, options:Options) {
     trapCandidates.sort(()=>random()-.5).slice(0,9).forEach(index=>traps.push(index));
     let x=1,y=1,lives=4,checkpointIndex=-1;
     frame('1 · El bosque de los copitos',`<div class="maze-stage">
-      <div class="maze-topbar"><span class="maze-medallion" aria-hidden="true">❄</span><span class="maze-title"><b>El bosque nevado</b><small>Encuentra el regalo y esquiva a los copitos</small></span><button type="button" class="maze-sound" data-action="maze-sound" aria-pressed="${mazeSoundEnabled}" aria-label="${mazeSoundEnabled?'Silenciar sonidos':'Activar sonidos'}">${mazeSoundEnabled?'🔔':'🔕'}</button></div>
-      <div class="maze-statusbar"><div class="maze-lives"><small>TUS VIDAS</small><strong data-lives aria-label="4 vidas">♥ ♥ ♥ ♥</strong></div><span class="maze-destination"><i>✧</i> refugios <b>·</b> 🎁 salida</span></div>
-      <div class="maze-legend"><span><i class="legend-you">♥</i> Tú</span><span><i class="legend-chaser">👾</i> Copitos</span><span><i class="legend-trap">❄</i> Nieve</span><span><i class="legend-safe">✧</i> Refugio</span></div>
+      <div class="maze-topbar"><span class="maze-medallion" aria-hidden="true">❄</span><span class="maze-title"><b>El bosque nevado</b><small>Encuentra el regalo y esquiva a los copitos</small></span></div>
+      <div class="maze-statusbar"><div class="maze-lives"><small>VIDAS</small><strong data-lives aria-label="4 vidas">♥ ♥ ♥ ♥</strong></div><button type="button" class="maze-sound" data-action="maze-sound" aria-pressed="${mazeSoundEnabled}" aria-label="${mazeSoundEnabled?'Silenciar sonidos':'Activar sonidos'}"><span class="maze-sound-icon" aria-hidden="true">${mazeSoundEnabled?'🔔':'🔕'}</span><span class="maze-sound-label">${mazeSoundEnabled?'Sonido':'Silencio'}</span></button></div>
+      <div class="maze-legend"><span><i class="legend-you">♥</i> Tú</span><span><i class="legend-chaser">👾</i> Copitos</span><span><i class="legend-trap">❄</i> Nieve</span><span><i class="legend-safe">✧</i> Refugio</span><span><i class="legend-goal">🎁</i> Salida</span></div>
       <div class="maze-board-wrap"><span class="maze-spark maze-spark-one" aria-hidden="true">✦</span><span class="maze-spark maze-spark-two" aria-hidden="true">❄</span><div class="mission-maze" role="group" aria-label="Laberinto con dos perseguidores de 15 por 15">${map.flatMap((row,ry)=>row.map((v,rx)=>{const trap=traps.includes(ry*size+rx),safe=checkpoints.includes(`${rx},${ry}`);const mark=v==='E'?'🎁':trap?'❄':safe?'✧':'';return `<button type="button" data-x="${rx}" data-y="${ry}" data-base="${mark}" aria-label="${v==='E'?'Salida':trap?'Copo trampa':safe?'Luciérnaga refugio':v==='#'?'Pared':'Camino'}" class="maze-cell ${v==='#'?'wall':'path'} ${trap?'trap':''} ${safe?'checkpoint':''}">${mark}</button>`})).join('')}</div></div>
       <div class="maze-controls" role="group" aria-label="Controles de movimiento"><button type="button" data-dx="0" data-dy="-1" aria-label="Arriba">↑</button><button type="button" data-dx="-1" data-dy="0" aria-label="Izquierda">←</button><button type="button" data-dx="0" data-dy="1" aria-label="Abajo">↓</button><button type="button" data-dx="1" data-dy="0" aria-label="Derecha">→</button></div>
       <p class="maze-hint">Desliza por el tablero o usa las flechas. ¡Los copitos se acercan a cada paso!</p><button type="button" class="mission-secondary maze-reset" data-action="restart-maze">Volver a empezar</button>
     </div>`);
     const grid=root.querySelector<HTMLElement>('.mission-maze')!;
     const boardWrap=root.querySelector<HTMLElement>('.maze-board-wrap')!;
+    const setEqualCellTracks=()=>{const cellSize=grid.clientWidth/size;if(!cellSize)return;const tracks=`repeat(${size}, ${cellSize}px)`;grid.style.gridTemplateColumns=tracks;grid.style.gridTemplateRows=tracks;};
+    const boardObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(setEqualCellTracks):null;
+    boardObserver?.observe(grid);setEqualCellTracks();
     const soundButton=root.querySelector<HTMLButtonElement>('[data-action="maze-sound"]')!;
-    bind('maze-sound',()=>{mazeSoundEnabled=!mazeSoundEnabled;soundButton.textContent=mazeSoundEnabled?'🔔':'🔕';soundButton.setAttribute('aria-pressed',String(mazeSoundEnabled));soundButton.setAttribute('aria-label',mazeSoundEnabled?'Silenciar sonidos':'Activar sonidos');if(mazeSoundEnabled)playMazeSound('checkpoint');note(mazeSoundEnabled?'Sonidos encendidos: campanitas y copitos ♡':'Sonido silenciado');});
+    bind('maze-sound',()=>{mazeSoundEnabled=!mazeSoundEnabled;soundButton.querySelector('.maze-sound-icon')!.textContent=mazeSoundEnabled?'🔔':'🔕';soundButton.querySelector('.maze-sound-label')!.textContent=mazeSoundEnabled?'Sonido':'Silencio';soundButton.setAttribute('aria-pressed',String(mazeSoundEnabled));soundButton.setAttribute('aria-label',mazeSoundEnabled?'Silenciar sonidos':'Activar sonidos');if(mazeSoundEnabled)playMazeSound('checkpoint');note(mazeSoundEnabled?'Sonidos encendidos: campanitas y copitos ♡':'Sonido silenciado');});
     const paint=()=>{
       grid.querySelectorAll<HTMLButtonElement>('.star,.enemy').forEach(cell=>{cell.classList.remove('star','enemy');cell.textContent=cell.dataset.base||'';});
       const place=(cx:number,cy:number,kind:'star'|'enemy',symbol:string)=>{const cell=grid.querySelector<HTMLButtonElement>(`[data-x="${cx}"][data-y="${cy}"]`);if(!cell)return;cell.classList.add(kind);const token=document.createElement('span');token.className=`maze-piece ${kind==='star'?'maze-piece-heart':'maze-piece-copito'}`;token.setAttribute('aria-hidden','true');token.textContent=symbol;cell.replaceChildren(token);};
@@ -133,7 +126,7 @@ export function mountMission(root:HTMLElement, options:Options) {
     grid.querySelectorAll<HTMLButtonElement>('.path').forEach(cell=>cell.onclick=()=>{if(swiped){swiped=false;return;}const nx=Number(cell.dataset.x),ny=Number(cell.dataset.y),distance=Math.abs(nx-x)+Math.abs(ny-y);if(distance===1)move(nx-x,ny-y);});
     bind('restart-maze',()=>maze());
     const keyboard=(e:KeyboardEvent)=>{const moves:Record<string,number[]>={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(moves[e.key]){e.preventDefault();move(moves[e.key][0],moves[e.key][1]);}};
-    document.addEventListener('keydown',keyboard);cleanup=()=>document.removeEventListener('keydown',keyboard);paint();
+    document.addEventListener('keydown',keyboard);cleanup=()=>{document.removeEventListener('keydown',keyboard);boardObserver?.disconnect();};paint();
   }
   function hearts(){
     screen='hearts';
