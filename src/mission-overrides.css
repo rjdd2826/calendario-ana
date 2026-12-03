@@ -1,0 +1,10 @@
+.mission-maze{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));aspect-ratio:1;max-width:390px;margin:20px auto;border:6px solid #432e50;border-radius:14px;overflow:hidden;background:#432e50;touch-action:manipulation}
+.maze-cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-radius:0;font-size:clamp(8px,2.8vw,14px);line-height:1;touch-action:manipulation}
+.maze-cell.path{background:linear-gradient(145deg,#fff1ce,#f7dfab);box-shadow:inset 0 0 0 1px #e6c88f}
+.maze-cell.wall{background:repeating-linear-gradient(135deg,#604267 0 5px,#55395e 5px 10px);box-shadow:inset 0 0 0 1px #79587e}
+.maze-cell.trap{color:#b43d66;text-shadow:0 0 8px #ffcbdf}
+.maze-cell.star{z-index:1;color:white;background:#ad456e;border-radius:4px;text-shadow:0 0 8px #ffeb95}
+.maze-cell[aria-label="Salida"]{background:#4e806a}
+.mission-maze.bump{animation:mission-bump .24s ease-in-out 2}
+@keyframes mission-bump{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.mission-maze.bump{animation:none}}

@@ -1,4 +1,6 @@
 import './style.css';
+import { mountMission } from './mission';
+let disposeMission: (() => void) | undefined;
 import type { Block, Gift } from './shared';
 
 type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:string; coverMediaId?:string|null; palette:string; wrap:string; today:boolean };
@@ -22,6 +24,7 @@ const media=(id:string)=>`/api/media/${encodeURIComponent(id)}`;
 const target=(day:number)=>`/api/gifts/${day}`;
 
 function homeView(){
+  disposeMission?.(); disposeMission=undefined;
   if(!calendar)return; const c=calendar;
   document.body.dataset.theme=c.settings.theme||'paper';
   const recipient=esc(c.settings.recipient||'Ana');
@@ -42,6 +45,7 @@ async function openGift(day:number){
 }
 previewChannel?.addEventListener('message',async event=>{if(event.data?.type!=='saved')return;const day=Number(new URLSearchParams(location.search).get('day'));await loadCalendar();if(day){try{const result=await api(`${target(day)}?preview=1`);giftView(result.gift,true);}catch{}}});
 function giftView(g:Gift,isPreview:boolean){
+  disposeMission?.(); disposeMission=undefined;
   app.innerHTML=`${isPreview?'<div class="preview-badge">Vista previa privada · sin guardar progreso ni respuestas</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending">✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
   wireBlocks(g,isPreview);scrollTo({top:0,behavior:'smooth'});
@@ -50,7 +54,8 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
  const d=b.data,id=esc(b.id),type=b.type;let html='';
  const prompt=esc(s(d,'question')||s(d,'prompt')||s(d,'label'));
  const mediaBox=(mid:string,kind:'image'|'audio'|'video',alt='')=>{if(!mid)return `<div class="empty-media">${kind==='image'?'Aquí irá una foto especial':kind==='audio'?'Aquí podrás escuchar una nota de voz':'Aquí irá un video corto'}</div>`;const src=kind==='image'&&mid.startsWith('/')&&!mid.startsWith('//')?esc(mid):media(mid);return kind==='image'?`<div class="media-frame"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div>`:`<${kind} controls preload="none" src="${src}"></${kind}>`;};
- if(type==='title')html=`<h2>${esc(s(d,'text'))}</h2>`;
+ if(type==='mission')html='<div class="love-mission"></div>';
+ else if(type==='title')html=`<h2>${esc(s(d,'text'))}</h2>`;
  else if(type==='subtitle')html=`<h3>${esc(s(d,'text'))}</h3>`;
  else if(type==='text')html=`<p>${fmt(s(d,'text'))}</p>`;
  else if(type==='letter'||type==='envelope')html=`<p>${esc(s(d,'salutation'))}</p><p>${fmt(s(d,'text'))}</p><p class="signature">${esc(s(d,'signature'))}</p>`;
@@ -82,6 +87,7 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
 function wireBlocks(g:Gift,isPreview:boolean){
   app.querySelectorAll<HTMLElement>('.block').forEach(el=>{
     const block=g.blocks.find(b=>b.id===el.dataset.block)!; const d=block.data;
+    if(block.type==='mission') disposeMission=mountMission(el.querySelector<HTMLElement>('.love-mission')!, { preview:isPreview, saved:responses[block.id], image:s(d,'imageSource')||'/images/dia-03-love.jpg', save:async value=>{await post('/api/respond',{id:crypto.randomUUID(),day:g.day,blockId:block.id,value});responses[block.id]=value;} });
     const audioPlayer=el.querySelector<HTMLAudioElement>('.audio-gift-card audio');if(audioPlayer){audioPlayer.onplay=()=>el.querySelector('.audio-gift-card')?.classList.add('is-playing');audioPlayer.onpause=()=>el.querySelector('.audio-gift-card')?.classList.remove('is-playing');audioPlayer.onended=()=>el.querySelector('.audio-gift-card')?.classList.remove('is-playing');}
     el.querySelector<HTMLButtonElement>('[data-reveal]')?.addEventListener('click',e=>{const b=e.currentTarget as HTMLButtonElement;b.classList.add('revealed');b.hidden=true;const photo=el.querySelector<HTMLElement>('[data-secret-photo]');if(photo){photo.hidden=false;photo.classList.add('is-revealed');el.querySelector('.secret-memory')?.classList.add('is-opened');}const note=el.querySelector<HTMLElement>(`#reveal-${CSS.escape(block.id)}`);if(note){note.hidden=false;note.classList.add('is-revealed');}});
     el.querySelectorAll<HTMLButtonElement>('[data-plant]').forEach(b=>b.onclick=()=>{b.classList.add('discovered');b.style.transform='scale(1.08)';setTimeout(()=>b.style.transform='',350);});

@@ -25,10 +25,9 @@ export const initialGifts: Gift[] = [
     ["text", { text: "Este corazón guarda palabras de nuestro chat: apodos y frases lindas que nos hemos dicho. Cada una cuenta un pedacito de lo nuestro y de lo que significa amarnos. Te amo demasiado, mi princesa. ♡" }],
     ["image", { source: "/images/dia-02-corazon-frases.png", caption: "Un pedacito de nuestras palabras, guardado en forma de corazón ♡" }],
   ], "Ese día empezó un recuerdo que siempre voy a llevar conmigo. Te amo demasiado, mi vida ♡"),
-  gift(3, "Música", "Una canción en pausa", "note", "box", [
-    ["music", { title: "Esa canción que quiero dedicarte", note: "Todavía puedo escoger la canción exacta desde el panel. Por ahora, piensa en la que pondríamos para acompañar una tarde tranquila.", url: "" }],
-    ["question", { question: "Si hoy tuvieras que ponerle una canción a tu día, ¿cuál sería?", placeholder: "Me la puedes dejar aquí...", editable: true }],
-  ]),
+  gift(3, "Misión del cupón", "Un deseo en tus manos", "star", "box", [
+    ["mission", { imageSource: "/images/dia-03-love.jpg", editable: true }],
+  ], "Me encanta inventar formas de hacerte sonreír. Te amo demasiado, mi princesa ♡"),
   gift(4, "Carta previa al encuentro", "Antes de mañana", "moon", "envelope", [
     ["letter", { salutation: "Mi amor,", text: "Mañana podremos estar cerca de verdad. Hoy quiero que descanses y sepas que me hace ilusión verte. No necesito un plan perfecto; me basta con compartir ese rato contigo.", signature: "Ricardo" }],
   ]),

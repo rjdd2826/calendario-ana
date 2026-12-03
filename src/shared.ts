@@ -4,7 +4,7 @@ export const BLOCK_TYPES = [
   "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish",
   "hidden", "reasons", "drawing", "countdown", "scratch", "puzzle", "constellation",
   "garden", "envelope", "universe", "memory", "hug", "polaroids", "roulette",
-  "kisses", "player", "book", "hiddenHearts", "capsule",
+  "kisses", "player", "book", "hiddenHearts", "capsule", "mission",
 ] as const;
 
 export type BlockType = typeof BLOCK_TYPES[number];
@@ -26,6 +26,7 @@ export type Gift = {
 };
 
 export const BLOCK_LABELS: Record<BlockType, string> = {
+  mission: "Misión navideña y cupón",
   title: "Título", subtitle: "Subtítulo", text: "Texto enriquecido", letter: "Carta romántica",
   image: "Imagen", gallery: "Galería", album: "Álbum", audio: "Nota de voz", video: "Video corto",
   link: "Enlace", music: "Dedicatoria musical", button: "Botón", divider: "Separador", quote: "Cita",
@@ -41,6 +42,7 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
 };
 
 export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
+  mission: { imageSource: "/images/dia-03-love.jpg", editable: true },
   title: { text: "Un título para esta sorpresa" }, subtitle: { text: "Un detalle para ti" },
   text: { text: "Escribe aquí. Puedes usar **negrita** y *cursiva*." },
   letter: { salutation: "Mi amor,", text: "Escribe aquí tu carta...", signature: "Con amor, Ricardo" },
