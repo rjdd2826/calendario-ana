@@ -8,3 +8,12 @@
 .mission-maze.bump{animation:mission-bump .24s ease-in-out 2}
 @keyframes mission-bump{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){.mission-maze.bump{animation:none}}
+.maze-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px auto;font-size:11px}
+.maze-legend span{padding:5px 8px;border-radius:20px;background:#fff9;border:1px solid #e2d4e1}
+.maze-cell.enemy{z-index:2;background:#cc5078;color:#fff;font-size:clamp(10px,3vw,16px);border-radius:5px;animation:ghost-glow .5s ease-in-out infinite alternate}
+.maze-cell.checkpoint:not(.enemy):not(.star){box-shadow:inset 0 0 0 2px #d49d48,0 0 7px #fff1a8}
+.falling-token{z-index:5;display:grid;place-items:center;padding:0;line-height:1;border:2px solid #ffecf4;background:radial-gradient(circle at 32% 24%,#ffffffdd,#ffffff32 44%,#ffffff12);box-shadow:0 4px 14px #170a2355,0 0 18px #f790c566;animation:none!important;user-select:none;-webkit-user-select:none}
+.heart-token{width:64px;height:64px;font-size:43px;color:#ff5c9c;text-shadow:0 2px 7px #890d50;background:radial-gradient(circle at 35% 27%,#fff7fd,#ff91bb 45%,#cb3979);touch-action:none}
+.star-token{width:58px;height:58px;font-size:36px;color:#fff0a4;text-shadow:0 2px 7px #684019;background:radial-gradient(circle at 35% 27%,#fffef2,#edba54 55%,#a86a2f);touch-action:none}
+@keyframes ghost-glow{to{filter:brightness(1.28);box-shadow:0 0 13px #ff95bd}}
+@media(prefers-reduced-motion:reduce){.maze-cell.enemy{animation:none}}

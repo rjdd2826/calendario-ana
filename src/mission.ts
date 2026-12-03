@@ -52,18 +52,40 @@ export function mountMission(root:HTMLElement, options:Options) {
     let seed=3003;const random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
     const carve=(x:number,y:number)=>{map[y][x]='.';const dirs=[[0,-2],[2,0],[0,2],[-2,0]].sort(()=>random()-.5);for(const[dx,dy]of dirs){const nx=x+dx,ny=y+dy;if(nx>0&&ny>0&&nx<size-1&&ny<size-1&&map[ny][nx]==='#'){map[y+dy/2][x+dx/2]='.';carve(nx,ny);}}};
     carve(1,1);map[size-2][size-2]='E';
+    const loopWalls:number[][]=[];
+    for(let ly=1;ly<size-1;ly++)for(let lx=1;lx<size-1;lx++)if(map[ly][lx]==='#'){
+      const horizontal=map[ly][lx-1]==='.'&&map[ly][lx+1]==='.';
+      const vertical=map[ly-1][lx]==='.'&&map[ly+1][lx]==='.';
+      if(horizontal||vertical)loopWalls.push([lx,ly]);
+    }
+    loopWalls.sort(()=>random()-.5).slice(0,16).forEach(([lx,ly])=>map[ly][lx]='.');
     const traps:number[]=[];
-    for(let ty=1;ty<size-1;ty+=2)for(let tx=1;tx<size-1;tx+=2){if((tx===1&&ty===1)||(tx===size-2&&ty===size-2))continue;const exits=[[0,-1],[1,0],[0,1],[-1,0]].filter(([dx,dy])=>map[ty+dy][tx+dx]==='.').length;if(exits===1&&random()>.53)traps.push(ty*size+tx);}
-    let x=1,y=1,lives=4;
-    frame('1 · El camino de las luces',`<p>Encuentra la salida entre pasillos y callejones. Cada pared o copo travieso te quita una oportunidad y te devuelve al inicio. Te quedan <strong data-lives>♥ ♥ ♥ ♥</strong>.</p><div class="mission-maze" role="group" aria-label="Laberinto de luces de 15 por 15">${map.flatMap((row,ry)=>row.map((v,rx)=>{const trap=traps.includes(ry*size+rx);return `<button type="button" data-x="${rx}" data-y="${ry}" aria-label="${v==='E'?'Salida':trap?'Copo travieso':v==='#'?'Pared':'Camino'}" class="maze-cell ${v==='#'?'wall':'path'} ${trap?'trap':''}">${v==='E'?'🎁':trap?'❄':''}</button>`})).join('')}</div><div class="maze-controls"><button type="button" data-dx="0" data-dy="-1" aria-label="Arriba">↑</button><div><button type="button" data-dx="-1" data-dy="0" aria-label="Izquierda">←</button><button type="button" data-dx="0" data-dy="1" aria-label="Abajo">↓</button><button type="button" data-dx="1" data-dy="0" aria-label="Derecha">→</button></div></div><button type="button" class="mission-secondary" data-action="restart-maze">Reiniciar el laberinto</button>`);
+    const neighbors=(cx:number,cy:number)=>[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>[cx+dx,cy+dy] as const).filter(([nx,ny])=>map[ny]?.[nx]==='.'||map[ny]?.[nx]==='E');
+    const routeFrom=(sx:number,sy:number,tx:number,ty:number,blocked=new Set<string>())=>{const key=(cx:number,cy:number)=>`${cx},${cy}`,start=key(sx,sy),target=key(tx,ty),previous=new Map<string,string|null>([[start,null]]),queue:[[number,number]]=[[sx,sy]];for(let i=0;i<queue.length&&!previous.has(target);i++){const[cx,cy]=queue[i];for(const[nx,ny]of neighbors(cx,cy)){const next=key(nx,ny);if(!previous.has(next)&&!blocked.has(next)){previous.set(next,key(cx,cy));queue.push([nx,ny]);}}}if(!previous.has(target))return[];const result:string[]=[];let at:string|null=target;while(at){result.push(at);at=previous.get(at)||null;}return result.reverse();};
+    const route=routeFrom(1,1,size-2,size-2);
+    const checkpointIndices=[Math.floor(route.length*.38),Math.floor(route.length*.72)].map(i=>Math.max(3,i));
+    const checkpoints=checkpointIndices.map(i=>route[i]).filter(Boolean);
+    const enemyStarts=[Math.floor(route.length*.43),Math.floor(route.length*.78)].map(i=>route[Math.min(route.length-2,Math.max(8,i))]).filter(Boolean);
+    const enemies=enemyStarts.map(key=>key.split(',').map(Number) as [number,number]);
+    const protectedCells=new Set(['1,1',`${size-2},${size-2}`,...checkpoints,...enemyStarts]);
+    const trapCandidates:number[]=[];
+    for(let ty=1;ty<size-1;ty++)for(let tx=1;tx<size-1;tx++){
+      const cellKey=`${tx},${ty}`;
+      if(map[ty][tx]==='.'&&!protectedCells.has(cellKey)&&Math.abs(tx-1)+Math.abs(ty-1)>3)trapCandidates.push(ty*size+tx);
+    }
+    trapCandidates.sort(()=>random()-.5).slice(0,9).forEach(index=>traps.push(index));
+    let x=1,y=1,lives=4,checkpointIndex=-1;
+    frame('1 · La persecución de los copitos',`<p>Encuentra la salida sin dejar que los dos copitos te alcancen. Puedes elegir entre varios caminos. Una pared, trampa o persecución fallida cuesta una vida; las luciérnagas guardan tu avance. <strong data-lives>♥ ♥ ♥ ♥</strong></p><div class="maze-legend"><span>✦ Tú</span><span>👾 Copitos</span><span>❄ Trampa</span><span>✧ Refugio</span><span>🎁 Salida</span></div><div class="mission-maze" role="group" aria-label="Laberinto con dos perseguidores de 15 por 15">${map.flatMap((row,ry)=>row.map((v,rx)=>{const trap=traps.includes(ry*size+rx),safe=checkpoints.includes(`${rx},${ry}`);const mark=v==='E'?'🎁':trap?'❄':safe?'✧':'';return `<button type="button" data-x="${rx}" data-y="${ry}" data-base="${mark}" aria-label="${v==='E'?'Salida':trap?'Copo trampa':safe?'Luciérnaga refugio':v==='#'?'Pared':'Camino'}" class="maze-cell ${v==='#'?'wall':'path'} ${trap?'trap':''} ${safe?'checkpoint':''}">${mark}</button>`})).join('')}</div><div class="maze-controls"><button type="button" data-dx="0" data-dy="-1" aria-label="Arriba">↑</button><div><button type="button" data-dx="-1" data-dy="0" aria-label="Izquierda">←</button><button type="button" data-dx="0" data-dy="1" aria-label="Abajo">↓</button><button type="button" data-dx="1" data-dy="0" aria-label="Derecha">→</button></div></div><button type="button" class="mission-secondary" data-action="restart-maze">Reiniciar el laberinto</button>`);
     const grid=root.querySelector<HTMLElement>('.mission-maze')!;
-    const paint=()=>{const old=grid.querySelector<HTMLButtonElement>('.star');if(old){old.classList.remove('star');old.textContent=old.classList.contains('trap')?'❄':'';}const cell=grid.querySelector<HTMLButtonElement>(`[data-x="${x}"][data-y="${y}"]`);cell?.classList.add('star');if(cell)cell.textContent='✦';};
-    const fail=(message:string)=>{lives--;const heartLabel=root.querySelector('[data-lives]');if(heartLabel)heartLabel.textContent=lives?'♥ '.repeat(lives).trim():'♡';x=1;y=1;grid.classList.remove('bump');void grid.offsetWidth;grid.classList.add('bump');paint();if(lives<=0){screen='lost';frame('La nieve te atrapó, mi amor',`<div class="mission-win">❄</div><p>Se acabaron tus cuatro oportunidades. Este camino se cierra por ahora, pero el sello sigue esperándote.</p><button type="button" class="mission-primary" data-action="retry-maze">Empezar otra vez ♡</button>`);bind('retry-maze',maze);}else note(message);};
+    const paint=()=>{grid.querySelectorAll<HTMLButtonElement>('.star,.enemy').forEach(cell=>{cell.classList.remove('star','enemy');cell.textContent=cell.dataset.base||'';});for(const[ex,ey]of enemies){const cell=grid.querySelector<HTMLButtonElement>(`[data-x="${ex}"][data-y="${ey}"]`);cell?.classList.add('enemy');if(cell)cell.textContent='👾';}const cell=grid.querySelector<HTMLButtonElement>(`[data-x="${x}"][data-y="${y}"]`);cell?.classList.add('star');if(cell)cell.textContent='💗';};
+    const lose=(message:string)=>{lives--;const label=root.querySelector('[data-lives]');if(label)label.textContent=lives?'♥ '.repeat(lives).trim():'♡';x=1;y=1;if(checkpoints[checkpointIndex]){const[sx,sy]=checkpoints[checkpointIndex].split(',').map(Number);x=sx;y=sy;}enemies.forEach((enemy,i)=>{const start=enemyStarts[i]?.split(',').map(Number);if(start){enemy[0]=start[0];enemy[1]=start[1];}});grid.classList.remove('bump');void grid.offsetWidth;grid.classList.add('bump');paint();if(lives<=0){screen='lost';frame('Los copitos te alcanzaron…',`<div class="mission-win">👾</div><p>Se acabaron tus cuatro oportunidades. El sello queda guardado en tu luciérnaga. Descansa un momentico y vuelve a intentarlo, mi amor.</p><button type="button" class="mission-primary" data-action="retry-maze">Volver a empezar ♡</button>`);bind('retry-maze',maze);}else note(message);};
+    const enemyStep=()=>{for(let i=0;i<enemies.length;i++){const path=routeFrom(enemies[i][0],enemies[i][1],x,y);if(path.length>1){enemies[i][0]=Number(path[1].split(',')[0]);enemies[i][1]=Number(path[1].split(',')[1]);}if(enemies[i][0]===x&&enemies[i][1]===y){lose('¡Te alcanzó un copito! Perdiste una vida; la luciérnaga te devuelve al refugio ✧');return true;}}return false;};
     const move=(dx:number,dy:number)=>{
       if(screen!=='maze')return;
-      const next=map[y+dy]?.[x+dx];if(!next||next==='#'){fail('¡Pum! Choque con la pared. Una oportunidad menos; te devuelvo al inicio ♡');return;}
-      x+=dx;y+=dy;if(traps.includes(y*size+x)){fail('¡Un copito travieso! Perdiste una oportunidad y vuelves al inicio ❄');return;}
-      paint();note('Sigue las lucecitas… algunos caminos terminan en callejones ✦');if(next==='E'){screen='won';complete(1);}
+      const next=map[y+dy]?.[x+dx];if(!next||next==='#'){lose('¡Pum! Choque con la pared. Una oportunidad menos; te devuelvo al último refugio ♡');return;}
+      x+=dx;y+=dy;if(traps.includes(y*size+x)){lose('¡Pisaste una trampa de nieve! Pierdes una vida y vuelves al último refugio ❄');return;}
+      if(checkpoints.includes(`${x},${y}`)){checkpointIndex=Math.max(checkpointIndex,checkpoints.indexOf(`${x},${y}`));note('¡Refugio guardado! Esa luciérnaga te protegerá ✧');}
+      if(next==='E'){paint();screen='won';complete(1);return;}if(enemyStep())return;paint();note('Los copitos se mueven detrás de ti… cambia de camino para despistarlos 👾');
     };
     root.querySelectorAll<HTMLButtonElement>('[data-dx]').forEach(b=>b.onclick=()=>move(Number(b.dataset.dx),Number(b.dataset.dy)));
     grid.querySelectorAll<HTMLButtonElement>('.path').forEach(cell=>cell.onclick=()=>{const nx=Number(cell.dataset.x),ny=Number(cell.dataset.y),distance=Math.abs(nx-x)+Math.abs(ny-y);if(distance===1)move(nx-x,ny-y);});
@@ -76,6 +98,7 @@ export function mountMission(root:HTMLElement, options:Options) {
     frame('2 · Atrapa mi cariño',`<p>Atrapa <strong>14 corazones rosas en 25 segundos</strong>. Cuidado con las estrellas doradas: restan uno. Caen rápido y hay que atraparlos antes de que desaparezcan. ♡</p><div class="heart-score"><b data-score>0 / 14</b><span data-time>25 s</span></div><div class="heart-arena"><div class="arena-ready">♥<small>¿Lista, mi amor?</small></div></div><button type="button" class="mission-primary" data-action="play">Comenzar la lluvia ♥</button><button type="button" class="mission-secondary" data-action="pause" hidden>Pausar</button>`);
     const arena=root.querySelector<HTMLElement>('.heart-arena')!;
     let interval=0,spawn=0,remaining=25000,last=0,count=0,paused=false,running=false,serial=0;
+    const falling:Array<{node:HTMLButtonElement;top:number}>=[];
     const stop=()=>{clearInterval(interval);clearInterval(spawn);running=false;};
     const toggle=()=>{if(!running)return;paused=!paused;arena.classList.toggle('paused',paused);root.querySelector('[data-action="pause"]')!.textContent=paused?'Continuar':'Pausar';last=performance.now();};
     const visibility=()=>{if(document.hidden&&!paused)toggle();};
@@ -88,13 +111,13 @@ export function mountMission(root:HTMLElement, options:Options) {
       root.querySelector<HTMLButtonElement>('[data-action="pause"]')!.hidden=false;
       last=performance.now();
       const add=()=>{
-        if(paused||!active)return;const good=serial++%2===0;
-        const b=document.createElement('button');b.type='button';b.className=`falling-token ${good?'heart-token':'star-token'}`;b.textContent=good?'♥':'✦';b.setAttribute('aria-label',good?'Atrapar corazón':'Estrella de decoración');b.style.left=`${Math.random()*72}%`;b.style.setProperty('--fall',`${arena.clientHeight+65}px`);
+        if(paused||!active)return;const good=serial++%3!==2;
+        const b=document.createElement('button');b.type='button';b.className=`falling-token ${good?'heart-token':'star-token'}`;b.textContent=good?'♥':'✦';b.setAttribute('aria-label',good?'Atrapar corazón':'Estrella de decoración');b.style.left=`${Math.random()*70}%`;b.style.top='8px';
         b.onclick=()=>{if(paused||!running)return;b.remove();count=Math.max(0,count+(good?1:-1));root.querySelector('[data-score]')!.textContent=`${count} / 14`;note(good?['Te adoro ♡','Me haces muy feliz','Me encantas, mi niña','Te mando un besito'][count%4]:'Esa era decoración, mi amor. Un corazón menos ✦');if(count>=14){stop();complete(2);}};
-        b.onanimationend=()=>b.remove();arena.appendChild(b);
+        arena.appendChild(b);falling.push({node:b,top:8});
       };
       add();spawn=window.setInterval(add,440);
-      interval=window.setInterval(()=>{const now=performance.now();if(!paused)remaining-=now-last;last=now;root.querySelector('[data-time]')!.textContent=`${Math.max(0,Math.ceil(remaining/1000))} s`;if(remaining<=0){stop();frame('Se escaparon unos besitos…','<div class="mission-win">♡</div><p>El primer sello sigue guardado. Respira y vamos otra vez, mi amor.</p><button type="button" class="mission-primary" data-action="retry">Intentarlo de nuevo</button>');bind('retry',hearts);}},100);
+      interval=window.setInterval(()=>{const now=performance.now(),elapsed=now-last;last=now;if(!paused){remaining-=elapsed;for(let i=falling.length-1;i>=0;i--){const item=falling[i];item.top+=elapsed*.14;item.node.style.top=`${item.top}px`;if(item.top>arena.clientHeight-58){item.node.remove();falling.splice(i,1);}}}root.querySelector('[data-time]')!.textContent=`${Math.max(0,Math.ceil(remaining/1000))} s`;if(remaining<=0){stop();frame('Se escaparon unos besitos…','<div class="mission-win">♡</div><p>El primer sello sigue guardado. Respira y vamos otra vez, mi amor.</p><button type="button" class="mission-primary" data-action="retry">Intentarlo de nuevo</button>');bind('retry',hearts);}},50);
     });
   }
   function puzzle(){
