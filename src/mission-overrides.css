@@ -78,10 +78,13 @@
 @media(prefers-reduced-motion:reduce){.maze-board-wrap,.maze-board-wrap:before,.maze-board-wrap:after,.maze-spark,.maze-piece-heart,.maze-piece-copito,.maze-board-wrap.bump{animation:none!important}.maze-cell,.maze-controls>button,.maze-sound{transition:none}}
 
 .mission-puzzle{position:relative;isolation:isolate}
-.mission-puzzle.is-complete{border-color:#fff;box-shadow:0 0 0 2px #efbdd2,0 0 0 7px #fff7,0 0 30px #df568e;animation:puzzle-photo-union .85s cubic-bezier(.2,.8,.25,1) both}
+.mission-puzzle.is-complete{border-color:#fff;box-shadow:0 0 0 2px #efbdd2,0 0 0 7px #fff7,0 0 30px #df568e;animation:puzzle-photo-union .85s cubic-bezier(.2,.8,.25,1) both,puzzle-frame-colors 1.55s ease-out both}
 .mission-puzzle.is-complete>button{opacity:1;animation:puzzle-piece-lock .58s cubic-bezier(.2,.8,.25,1.2) var(--piece-delay,0ms) both}
 .mission-puzzle.is-complete:before{content:'';position:absolute;z-index:4;inset:-35% -55%;pointer-events:none;background:linear-gradient(112deg,transparent 43%,#fff9 48%,#fff 50%,#f5c1d9 53%,transparent 59%);transform:translateX(-90%);animation:puzzle-photo-shine 1.2s cubic-bezier(.2,.7,.25,1) .08s both}
 .mission-puzzle.is-complete:after{content:'♡';position:absolute;z-index:5;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff9ff;font-size:clamp(38px,12vw,72px);line-height:1;text-shadow:0 0 9px #cf3673,0 0 27px #ffd98e;opacity:0;animation:puzzle-heart-join 1.05s ease-out .42s both}
+.puzzle-finale-burst{position:absolute;z-index:6;inset:0;overflow:hidden;pointer-events:none}
+.puzzle-finale-burst i{position:absolute;left:50%;top:50%;margin:-12px 0 0 -12px;font-style:normal;font-size:clamp(16px,5vw,25px);line-height:1;filter:drop-shadow(0 0 5px #fff);opacity:0;animation:puzzle-spark-burst 1.12s cubic-bezier(.15,.7,.25,1) var(--spark-delay,0ms) both}
+.puzzle-finale-burst i:nth-child(1){--spark-x:-108px;--spark-y:-152px;--spark-delay:0ms;color:#edb64e}.puzzle-finale-burst i:nth-child(2){--spark-x:104px;--spark-y:-123px;--spark-delay:45ms;color:#e94e8b}.puzzle-finale-burst i:nth-child(3){--spark-x:121px;--spark-y:74px;--spark-delay:90ms;color:#9a59c0}.puzzle-finale-burst i:nth-child(4){--spark-x:-105px;--spark-y:128px;--spark-delay:25ms;color:#dc477c}.puzzle-finale-burst i:nth-child(5){--spark-x:-133px;--spark-y:-22px;--spark-delay:110ms;color:#e3a943}.puzzle-finale-burst i:nth-child(6){--spark-x:133px;--spark-y:4px;--spark-delay:70ms;color:#df6399}.puzzle-finale-burst i:nth-child(7){--spark-x:-61px;--spark-y:154px;--spark-delay:135ms;color:#9a59c0}.puzzle-finale-burst i:nth-child(8){--spark-x:63px;--spark-y:-156px;--spark-delay:80ms;color:#edb64e}
 .puzzle-love-note{width:min(100%,390px);box-sizing:border-box;margin:20px auto 4px;padding:19px 16px 16px;border:1px solid #eac7d7;border-radius:22px;background:radial-gradient(ellipse at 50% 0,#fff6df 0,transparent 52%),linear-gradient(145deg,#fffaf6,#f9eaf2);box-shadow:0 9px 24px #6b315116;text-align:center;opacity:0;transform:translateY(12px) scale(.985)}
 .puzzle-love-note.is-visible{animation:puzzle-story-arrive .65s cubic-bezier(.2,.8,.25,1) both}
 .puzzle-love-kicker{display:block;color:#a56b84;font-size:10px;font-weight:700;letter-spacing:.12em;line-height:1.5}
@@ -90,8 +93,51 @@
 .puzzle-love-note p{margin:0!important;color:#654c5b;font-size:14px!important;line-height:1.65!important}
 .puzzle-love-note .mission-primary{margin-top:16px}
 @keyframes puzzle-photo-union{0%{transform:scale(.975);filter:saturate(.82)}45%{transform:scale(1.015);filter:saturate(1.28)}100%{transform:scale(1);filter:saturate(1.08)}}
+@keyframes puzzle-frame-colors{0%,100%{box-shadow:0 0 0 2px #efbdd2,0 0 0 7px #fff7,0 0 30px #df568e}30%{box-shadow:0 0 0 5px #f5d278,0 0 34px 9px #f5d27888}67%{box-shadow:0 0 0 6px #c88ddd,0 0 36px 11px #c88ddd88}}
 @keyframes puzzle-piece-lock{0%{transform:scale(.9);filter:brightness(1.1)}72%{transform:scale(1.035);filter:brightness(1.18)}100%{transform:scale(1);filter:saturate(1.16)}}
 @keyframes puzzle-photo-shine{to{transform:translateX(90%)}}
 @keyframes puzzle-heart-join{0%{opacity:0;transform:scale(.35)}24%{opacity:.94;transform:scale(1.08)}72%{opacity:.7;transform:scale(1.18)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes puzzle-spark-burst{0%{opacity:0;transform:scale(.2) rotate(-90deg)}28%{opacity:1}100%{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(1.15) rotate(210deg)}}
 @keyframes puzzle-story-arrive{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.mission-puzzle.is-complete,.mission-puzzle.is-complete>button,.mission-puzzle.is-complete:before,.mission-puzzle.is-complete:after,.puzzle-love-note.is-visible{animation:none!important}.puzzle-love-note.is-visible{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mission-puzzle.is-complete,.mission-puzzle.is-complete>button,.mission-puzzle.is-complete:before,.mission-puzzle.is-complete:after,.puzzle-finale-burst,.puzzle-love-note.is-visible{animation:none!important}.puzzle-finale-burst{display:none}.puzzle-love-note.is-visible{opacity:1;transform:none}}
+
+.coupon-earned{position:relative;display:grid;place-items:center;width:120px;height:116px;margin:14px auto 8px}
+.coupon-earned:before{content:'';position:absolute;inset:7px;border:1px solid #ebd18e;border-radius:50%;box-shadow:0 0 0 7px #f3e3b955;animation:coupon-earned-halo 1.5s ease-out 2 both}
+.coupon-earned-ticket{z-index:1;display:grid;place-content:center;width:74px;height:84px;box-sizing:border-box;border:2px dashed #c9944e;border-radius:12px;background:linear-gradient(145deg,#fff3d2,#ffe5ee);color:#87516c;font-size:9px;font-weight:700;letter-spacing:.12em;line-height:1.6;text-align:center;box-shadow:0 7px 14px #71455a22;transform:rotate(-7deg);animation:coupon-ticket-drop .78s cubic-bezier(.2,.8,.25,1.2) both}
+.coupon-earned-ticket b{color:#cb447a;font-size:30px;line-height:1}
+.coupon-earned>i{position:absolute;z-index:2;font-style:normal;color:#bb7e36;font-size:20px;opacity:0;animation:coupon-earned-star .75s ease-out var(--star-delay,0ms) both}
+.coupon-earned>i:nth-of-type(1){left:6px;top:18px;--star-delay:.12s;color:#e5ad4a}.coupon-earned>i:nth-of-type(2){right:6px;top:22px;--star-delay:.22s;color:#d9578d}.coupon-earned>i:nth-of-type(3){left:16px;bottom:14px;--star-delay:.3s;color:#9863b2}.coupon-earned>i:nth-of-type(4){right:17px;bottom:12px;--star-delay:.18s;color:#d59a42}
+.mission-shell:has(.coupon-earned)>.mission-primary{animation:coupon-button-arrive .45s ease-out .38s both}
+.coupon-reveal{position:relative;isolation:isolate;width:min(100%,440px);margin:10px auto 16px;perspective:900px}
+.coupon-stage{position:relative;z-index:1;height:94px;display:grid;place-items:center}
+.coupon-present{position:relative;width:92px;height:88px;filter:drop-shadow(0 8px 8px #6c315522);transform-origin:50% 85%}
+.coupon-present-box{position:absolute;left:14px;right:14px;bottom:5px;height:51px;box-sizing:border-box;display:grid;place-items:center;border:1px solid #ffdfa0;border-radius:10px;background:linear-gradient(90deg,#a72f5b 0 39%,#f3d078 40% 59%,#9c315d 60%);color:#fff8df;font-family:Georgia,'Times New Roman',serif;font-size:23px;box-shadow:inset 0 1px 3px #fff8,0 5px 12px #632d5125}
+.coupon-present-lid{position:absolute;z-index:2;left:7px;right:7px;bottom:47px;height:19px;border:1px solid #ffe6a9;border-radius:7px;background:linear-gradient(90deg,#b43c67 0 39%,#ffe08b 40% 59%,#aa365f 60%);box-shadow:inset 0 1px 3px #fff8;transform-origin:12% 80%}
+.coupon-present-bow{position:absolute;z-index:3;left:50%;top:-1px;font-size:30px;line-height:1;filter:drop-shadow(0 2px 2px #75425233);transform:translateX(-50%)}
+.coupon-present>i{position:absolute;right:0;top:20px;color:#e6b956;font-size:22px;font-style:normal;text-shadow:0 0 10px #fcecb9;animation:coupon-present-twinkle 1s ease-in-out infinite alternate}
+.coupon-confetti{position:absolute;z-index:4;inset:0;overflow:hidden;pointer-events:none}
+.coupon-confetti i{position:absolute;left:50%;top:46px;font-size:19px;font-style:normal;line-height:1;opacity:0;animation:coupon-confetti-burst 1.2s cubic-bezier(.12,.62,.25,1) .43s both}
+.coupon-confetti i:nth-child(1){--burst-x:-132px;--burst-y:-20px;color:#e5b44f}.coupon-confetti i:nth-child(2){--burst-x:-92px;--burst-y:-78px;color:#db4e83}.coupon-confetti i:nth-child(3){--burst-x:-48px;--burst-y:-104px;color:#9460b5}.coupon-confetti i:nth-child(4){--burst-x:5px;--burst-y:-118px;color:#dc477c}.coupon-confetti i:nth-child(5){--burst-x:59px;--burst-y:-94px;color:#e4b44b}.coupon-confetti i:nth-child(6){--burst-x:108px;--burst-y:-62px;color:#cb5f9a}.coupon-confetti i:nth-child(7){--burst-x:137px;--burst-y:-10px;color:#a66bb7}.coupon-confetti i:nth-child(8){--burst-x:32px;--burst-y:-135px;color:#e6bd5f}
+.coupon-reveal.is-opening .coupon-present{animation:coupon-present-open .88s cubic-bezier(.18,.75,.25,1) both}
+.coupon-reveal.is-opening .coupon-present-lid{animation:coupon-lid-pop .68s cubic-bezier(.15,.7,.2,1) .25s both}
+.coupon-reveal.is-opening .coupon-present-bow{animation:coupon-bow-pop .6s cubic-bezier(.2,.8,.25,1.2) .2s both}
+.coupon-reveal.is-opening .coupon-confetti i{animation:coupon-confetti-burst 1.2s cubic-bezier(.12,.62,.25,1) .43s both}
+.coupon-reveal.is-open .coupon-present{opacity:.22;transform:translateY(10px) scale(.6) rotate(8deg)}
+.coupon-reveal.is-open .coupon-present-lid,.coupon-reveal.is-open .coupon-present-bow{opacity:0}
+.coupon-reveal.is-open .mission-coupon{width:100%;box-sizing:border-box;margin:0;animation:coupon-card-unfurl .9s cubic-bezier(.16,.78,.25,1) both}
+.coupon-reveal.is-open .mission-coupon>*{animation:coupon-copy-arrive .48s cubic-bezier(.2,.8,.25,1) both}
+.coupon-reveal.is-open .mission-coupon>*:nth-child(1){animation-delay:.32s}.coupon-reveal.is-open .mission-coupon>*:nth-child(2){animation-delay:.42s}.coupon-reveal.is-open .mission-coupon>*:nth-child(3){animation-delay:.52s}.coupon-reveal.is-open .mission-coupon>*:nth-child(4){animation-delay:.62s}.coupon-reveal.is-open .mission-coupon>*:nth-child(5){animation-delay:.72s}
+@keyframes puzzle-frame-colors{0%,100%{box-shadow:0 0 0 2px #efbdd2,0 0 0 7px #fff7,0 0 30px #df568e}30%{box-shadow:0 0 0 5px #f5d278,0 0 34px 9px #f5d27888}67%{box-shadow:0 0 0 6px #c88ddd,0 0 36px 11px #c88ddd88}}
+@keyframes coupon-earned-halo{0%{transform:scale(.7);opacity:0}35%{opacity:.8}100%{transform:scale(1.25);opacity:0}}
+@keyframes coupon-ticket-drop{0%{opacity:0;transform:translateY(-20px) rotate(-20deg) scale(.55)}62%{opacity:1;transform:translateY(3px) rotate(5deg) scale(1.08)}100%{transform:translateY(0) rotate(-7deg) scale(1)}}
+@keyframes coupon-earned-star{0%{opacity:0;transform:scale(.2) rotate(-35deg)}45%{opacity:1;transform:scale(1.25) rotate(15deg)}100%{opacity:0;transform:scale(.75) rotate(55deg)}}
+@keyframes coupon-button-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes coupon-present-open{0%{opacity:0;transform:translateY(8px) scale(.62) rotate(-10deg)}28%{opacity:1;transform:translateY(0) scale(1.12) rotate(5deg)}52%{transform:scale(.96) rotate(-4deg)}76%{opacity:1;transform:translateY(-9px) scale(1.04) rotate(2deg)}100%{opacity:.22;transform:translateY(10px) scale(.6) rotate(8deg)}}
+@keyframes coupon-lid-pop{0%{opacity:1;transform:translateY(0) rotate(0)}62%{opacity:1;transform:translateY(-40px) rotate(-18deg)}100%{opacity:0;transform:translateY(-58px) rotate(-27deg)}}
+@keyframes coupon-bow-pop{0%{opacity:1;transform:translateX(-50%) scale(1)}55%{opacity:1;transform:translateX(-50%) translateY(-24px) rotate(18deg) scale(1.2)}100%{opacity:0;transform:translateX(-50%) translateY(-34px) rotate(25deg) scale(.8)}}
+@keyframes coupon-present-twinkle{to{transform:scale(1.35) rotate(12deg);opacity:.55}}
+@keyframes coupon-confetti-burst{0%{opacity:0;transform:translate(0,12px) scale(.2) rotate(-40deg)}27%{opacity:1}100%{opacity:0;transform:translate(var(--burst-x),var(--burst-y)) scale(.75) rotate(220deg)}}
+@keyframes coupon-card-unfurl{0%{opacity:0;transform:translateY(34px) rotateX(-14deg) scale(.92);filter:saturate(.72)}58%{opacity:1;transform:translateY(-5px) rotateX(2deg) scale(1.015);filter:saturate(1.18)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1);filter:saturate(1)}}
+@keyframes coupon-copy-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.mission-puzzle.is-complete,.mission-puzzle.is-complete>button,.mission-puzzle.is-complete:before,.mission-puzzle.is-complete:after,.puzzle-finale-burst,.puzzle-love-note.is-visible,.coupon-earned,.coupon-earned:before,.coupon-earned-ticket,.coupon-earned>i,.coupon-reveal.is-opening .coupon-present,.coupon-reveal.is-opening .coupon-present-lid,.coupon-reveal.is-opening .coupon-present-bow,.coupon-reveal.is-opening .coupon-confetti i,.coupon-reveal.is-open .mission-coupon,.coupon-reveal.is-open .mission-coupon>*,.mission-shell:has(.coupon-earned)>.mission-primary{animation:none!important}.puzzle-finale-burst{display:none}.puzzle-love-note.is-visible{opacity:1;transform:none}.coupon-reveal .mission-coupon{opacity:1;transform:none}.coupon-present,.coupon-confetti{display:none}}
+.no-effects .coupon-reveal .mission-coupon{opacity:1!important;transform:none!important;animation:none!important}

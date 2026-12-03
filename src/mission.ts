@@ -51,7 +51,8 @@ export function mountMission(root:HTMLElement, options:Options) {
   };
   const complete=(seal:number)=>{
     state.seals=Math.max(state.seals,seal);void persist().catch(()=>{});
-    frame('Un poquito más cerca ♡',`<div class="mission-win">${['✦','♥','♡'][seal-1]}</div><p>¡Sello ${seal} conseguido! ${seal===3?'Ya puedes abrir tu premio.':'Este pedacito de la misión ya es tuyo.'}</p><button type="button" class="mission-primary" data-action="next">${seal===3?'Abrir mi premio':'Vamos por el siguiente'} →</button>`);
+    const finalSeal=seal===3;
+    frame(finalSeal?'¡Te ganaste tu cupón! ♡':'Un poquito más cerca ♡',`${finalSeal?'<div class="coupon-earned" aria-hidden="true"><span class="coupon-earned-ticket">PARA ANA<br><b>♡</b></span><i>✦</i><i>♡</i><i>✧</i><i>✦</i></div>':`<div class="mission-win">${['✦','♥','♡'][seal-1]}</div>`}<p>${finalSeal?'Los tres sellitos ya son tuyos. Preparé una sorpresa muy especial para ti.':'¡Sello '+seal+' conseguido! Este pedacito de la misión ya es tuyo.'}</p><button type="button" class="mission-primary" data-action="next">${finalSeal?'Abrir mi cupón':'Vamos por el siguiente'} →</button>`);
     bind('next',next);
   };
   function intro(){
@@ -161,6 +162,7 @@ export function mountMission(root:HTMLElement, options:Options) {
     const grid=root.querySelector<HTMLElement>('.mission-puzzle')!;
     const enterFinish=()=>{
       if(finished)return;finished=true;selected=-1;screen='puzzle-finale';grid.classList.add('is-complete');grid.setAttribute('aria-label','Rompecabezas completo: nuestra foto quedó unida');
+      const burst=document.createElement('span');burst.className='puzzle-finale-burst';burst.setAttribute('aria-hidden','true');burst.innerHTML='<i>✦</i><i>♡</i><i>✧</i><i>♥</i><i>✦</i><i>♡</i><i>✧</i><i>✦</i>';grid.appendChild(burst);
       grid.querySelectorAll<HTMLButtonElement>('button').forEach((button,index)=>{button.disabled=true;button.setAttribute('aria-pressed','false');button.style.setProperty('--piece-delay',`${index*22}ms`);});
       revealTimer=window.setTimeout(()=>{if(!active||!grid.isConnected)return;const finale=root.querySelector<HTMLElement>('[data-puzzle-finale]');if(!finale)return;finale.hidden=false;requestAnimationFrame(()=>finale.classList.add('is-visible'));note('Qué bonito quedó nuestro recuerdo unido… quería contarte algo ♡');finale.scrollIntoView({behavior:'smooth',block:'nearest'});},1350);
     };
@@ -177,11 +179,20 @@ export function mountMission(root:HTMLElement, options:Options) {
     if(state.pieces.every((p,j)=>p===j))enterFinish();
     bind('puzzle-continue',()=>{screen='won';complete(3);});
   }
-  function reward(){
+  function reward(animateEntrance=true){
     screen='reward';
-    frame('¡Tu deseo está desbloqueado!',`<div class="mission-coupon"><span>✦ PARA ANA · DE RICARDO ✦</span><h3>Hoy mandas tú,<br>mi princesa ♡</h3><p>Este cupón vale por pedirme que <strong>haga algo por ti</strong>: tú eliges qué y cuándo. Un reto, una sorpresa o esa locura bonita que se te ocurra y podamos hacer a distancia.</p><b>UN DESEO · SIN FECHA DE VENCIMIENTO</b><small>Guárdalo hasta que llegue tu momento.</small></div><img class="mission-keepsake" src="${escape(safeImage)}" alt="Nuestra foto LOVE completa"><p>Me gustó muchísimo esta foto que armaste de nosotros. Ahora también guarda un premio para ti. Te amo demasiado ♡</p>${state.redeemed?`<div class="wish-sent"><h3>Tu deseo ya está pedido ♡</h3><p>${escape(state.wish)}</p><small>${options.preview?'Canje simulado en la vista previa.':'Quedó guardado para que Ricardo lo vea en su panel.'}</small></div>`:`<button type="button" class="mission-primary" data-action="keep">Guardar mi cupón ♡</button><details class="wish-form"><summary>Quiero usarlo ahora</summary><label for="mission-wish">Mi amor, quiero que hagas esto…</label><textarea id="mission-wish" maxlength="800" placeholder="Cuéntame qué quieres que haga y cuándo…">${escape(state.wish)}</textarea><button type="button" class="mission-primary" data-action="redeem">${options.preview?'Probar el canje':'Pedir mi deseo'} ✨</button><small>Cuando lo envíes, tu deseo quedará en el panel de Ricardo.</small></details>`}`);
+    frame('¡Tu deseo está desbloqueado!',`<div class="coupon-reveal" data-coupon-reveal><div class="coupon-stage" aria-hidden="true"><div class="coupon-present"><span class="coupon-present-box">♡</span><span class="coupon-present-lid"></span><span class="coupon-present-bow">🎀</span><i>✦</i></div></div><div class="coupon-confetti" aria-hidden="true"><i>✦</i><i>♡</i><i>✧</i><i>♥</i><i>✦</i><i>♡</i><i>✧</i><i>✦</i></div><div class="mission-coupon" data-coupon-card hidden><span>✦ PARA ANA · DE RICARDO ✦</span><h3>Hoy mandas tú,<br>mi princesa ♡</h3><p>Este cupón vale por pedirme que <strong>haga algo por ti</strong>: tú eliges qué y cuándo. Un reto, una sorpresa o esa locura bonita que se te ocurra y podamos hacer a distancia.</p><b>UN DESEO · SIN FECHA DE VENCIMIENTO</b><small>Guárdalo hasta que llegue tu momento.</small></div></div><img class="mission-keepsake" src="${escape(safeImage)}" alt="Nuestra foto LOVE completa"><p>Me gustó muchísimo esta foto que armaste de nosotros. Ahora también guarda un premio para ti. Te amo demasiado ♡</p>${state.redeemed?`<div class="wish-sent"><h3>Tu deseo ya está pedido ♡</h3><p>${escape(state.wish)}</p><small>${options.preview?'Canje simulado en la vista previa.':'Quedó guardado para que Ricardo lo vea en su panel.'}</small></div>`:`<button type="button" class="mission-primary" data-action="keep">Guardar mi cupón ♡</button><details class="wish-form"><summary>Quiero usarlo ahora</summary><label for="mission-wish">Mi amor, quiero que hagas esto…</label><textarea id="mission-wish" maxlength="800" placeholder="Cuéntame qué quieres que haga y cuándo…">${escape(state.wish)}</textarea><button type="button" class="mission-primary" data-action="redeem">${options.preview?'Probar el canje':'Pedir mi deseo'} ✨</button><small>Cuando lo envíes, tu deseo quedará en el panel de Ricardo.</small></details>`}`);
+    const reveal=root.querySelector<HTMLElement>('[data-coupon-reveal]')!;
+    const coupon=root.querySelector<HTMLElement>('[data-coupon-card]')!;
+    const reduceMotion=document.body.classList.contains('no-effects')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let deliveryTimer=0;
+    if(animateEntrance&&!reduceMotion){
+      requestAnimationFrame(()=>{reveal.scrollIntoView({behavior:'smooth',block:'start'});reveal.classList.add('is-opening');});
+      deliveryTimer=window.setTimeout(()=>{if(!active||!reveal.isConnected)return;coupon.hidden=false;reveal.classList.add('is-open');},920);
+      cleanup=()=>window.clearTimeout(deliveryTimer);
+    }else{coupon.hidden=false;reveal.classList.add('is-open');const rect=reveal.getBoundingClientRect();if(rect.top<0||rect.bottom>window.innerHeight)reveal.scrollIntoView({behavior:'auto',block:'start'});}
     bind('keep',()=>{void persist().then(()=>note('Guardado, mi amor. Vuelve al día 3 cuando quieras usarlo ♡')).catch(()=>{});});
-    bind('redeem',()=>{const text=root.querySelector<HTMLTextAreaElement>('#mission-wish')!.value.trim();if(!text){note('Escribe qué quieres que haga, mi amor ♡');return;}state.wish=text;state.redeemed=true;const button=root.querySelector<HTMLButtonElement>('[data-action="redeem"]')!;button.disabled=true;void persist().then(reward).catch(()=>{state.redeemed=false;try{localStorage.setItem(key,JSON.stringify(state));}catch{}button.disabled=false;note('No se pudo enviar. Tu deseo sigue escrito; intenta de nuevo.');});});
+    bind('redeem',()=>{const text=root.querySelector<HTMLTextAreaElement>('#mission-wish')!.value.trim();if(!text){note('Escribe qué quieres que haga, mi amor ♡');return;}state.wish=text;state.redeemed=true;const button=root.querySelector<HTMLButtonElement>('[data-action="redeem"]')!;button.disabled=true;void persist().then(()=>reward(false)).catch(()=>{state.redeemed=false;try{localStorage.setItem(key,JSON.stringify(state));}catch{}button.disabled=false;note('No se pudo enviar. Tu deseo sigue escrito; intenta de nuevo.');});});
   }
   intro();
   return ()=>{active=false;cleanup();};
