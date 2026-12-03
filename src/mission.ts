@@ -18,6 +18,30 @@ export function mountMission(root:HTMLElement, options:Options) {
   const remote=parse(options.saved);
   let state=remote&&(!cached||remote.updated>=cached.updated)?remote:cached||initial();
   let active=true, cleanup=()=>{}, queued=Promise.resolve(), screen='intro';
+  let mazeSoundEnabled=true, mazeAudio:AudioContext|null=null;
+  const playMazeSound=(cue:'step'|'bump'|'trap'|'checkpoint'|'caught'|'win')=>{
+    if(!active||!mazeSoundEnabled)return;
+    const notes:Record<typeof cue,[number,number,number][]>={
+      step:[[520,0,.045]],bump:[[170,0,.11]],trap:[[330,0,.07],[196,.075,.15]],
+      checkpoint:[[660,0,.08],[880,.09,.16]],caught:[[240,0,.1],[155,.09,.18]],
+      win:[[523,0,.09],[659,.1,.09],[784,.2,.22]]
+    };
+    try{
+      const context=mazeAudio??=new AudioContext();
+      if(context.state==='suspended')void context.resume();
+      const start=context.currentTime;
+      for(const[frequency,delay,duration]of notes[cue]){
+        const oscillator=context.createOscillator(),gain=context.createGain();
+        oscillator.type=cue==='bump'||cue==='caught'?'triangle':'sine';
+        oscillator.frequency.setValueAtTime(frequency,start+delay);
+        gain.gain.setValueAtTime(.0001,start+delay);
+        gain.gain.exponentialRampToValueAtTime(cue==='step'?.014:.035,start+delay+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+delay+duration);
+        oscillator.connect(gain);gain.connect(context.destination);
+        oscillator.start(start+delay);oscillator.stop(start+delay+duration+.02);
+      }
+    }catch{}
+  };
   const safeImage=options.image.startsWith('/')&&!options.image.startsWith('//')?options.image:'/images/dia-03-love.jpg';
   const persist=()=>{
     state.updated=Date.now();
@@ -75,20 +99,33 @@ export function mountMission(root:HTMLElement, options:Options) {
     }
     trapCandidates.sort(()=>random()-.5).slice(0,9).forEach(index=>traps.push(index));
     let x=1,y=1,lives=4,checkpointIndex=-1;
-    frame('1 · La persecución de los copitos',`<p>Encuentra la salida sin dejar que los dos copitos te alcancen. Puedes elegir entre varios caminos. Una pared, trampa o persecución fallida cuesta una vida; las luciérnagas guardan tu avance. <strong data-lives>♥ ♥ ♥ ♥</strong></p><div class="maze-legend"><span>✦ Tú</span><span>👾 Copitos</span><span>❄ Trampa</span><span>✧ Refugio</span><span>🎁 Salida</span></div><div class="mission-maze" role="group" aria-label="Laberinto con dos perseguidores de 15 por 15">${map.flatMap((row,ry)=>row.map((v,rx)=>{const trap=traps.includes(ry*size+rx),safe=checkpoints.includes(`${rx},${ry}`);const mark=v==='E'?'🎁':trap?'❄':safe?'✧':'';return `<button type="button" data-x="${rx}" data-y="${ry}" data-base="${mark}" aria-label="${v==='E'?'Salida':trap?'Copo trampa':safe?'Luciérnaga refugio':v==='#'?'Pared':'Camino'}" class="maze-cell ${v==='#'?'wall':'path'} ${trap?'trap':''} ${safe?'checkpoint':''}">${mark}</button>`})).join('')}</div><div class="maze-controls"><button type="button" data-dx="0" data-dy="-1" aria-label="Arriba">↑</button><div><button type="button" data-dx="-1" data-dy="0" aria-label="Izquierda">←</button><button type="button" data-dx="0" data-dy="1" aria-label="Abajo">↓</button><button type="button" data-dx="1" data-dy="0" aria-label="Derecha">→</button></div></div><button type="button" class="mission-secondary" data-action="restart-maze">Reiniciar el laberinto</button>`);
+    frame('1 · El bosque de los copitos',`<div class="maze-stage">
+      <div class="maze-topbar"><span class="maze-medallion" aria-hidden="true">❄</span><span class="maze-title"><b>El bosque nevado</b><small>Encuentra el regalo y esquiva a los copitos</small></span><button type="button" class="maze-sound" data-action="maze-sound" aria-pressed="${mazeSoundEnabled}" aria-label="${mazeSoundEnabled?'Silenciar sonidos':'Activar sonidos'}">${mazeSoundEnabled?'🔔':'🔕'}</button></div>
+      <div class="maze-statusbar"><div class="maze-lives"><small>TUS VIDAS</small><strong data-lives aria-label="4 vidas">♥ ♥ ♥ ♥</strong></div><span class="maze-destination"><i>✧</i> refugios <b>·</b> 🎁 salida</span></div>
+      <div class="maze-legend"><span><i class="legend-you">♥</i> Tú</span><span><i class="legend-chaser">👾</i> Copitos</span><span><i class="legend-trap">❄</i> Nieve</span><span><i class="legend-safe">✧</i> Refugio</span></div>
+      <div class="maze-board-wrap"><span class="maze-spark maze-spark-one" aria-hidden="true">✦</span><span class="maze-spark maze-spark-two" aria-hidden="true">❄</span><div class="mission-maze" role="group" aria-label="Laberinto con dos perseguidores de 15 por 15">${map.flatMap((row,ry)=>row.map((v,rx)=>{const trap=traps.includes(ry*size+rx),safe=checkpoints.includes(`${rx},${ry}`);const mark=v==='E'?'🎁':trap?'❄':safe?'✧':'';return `<button type="button" data-x="${rx}" data-y="${ry}" data-base="${mark}" aria-label="${v==='E'?'Salida':trap?'Copo trampa':safe?'Luciérnaga refugio':v==='#'?'Pared':'Camino'}" class="maze-cell ${v==='#'?'wall':'path'} ${trap?'trap':''} ${safe?'checkpoint':''}">${mark}</button>`})).join('')}</div></div>
+      <div class="maze-controls" role="group" aria-label="Controles de movimiento"><button type="button" data-dx="0" data-dy="-1" aria-label="Arriba">↑</button><button type="button" data-dx="-1" data-dy="0" aria-label="Izquierda">←</button><button type="button" data-dx="0" data-dy="1" aria-label="Abajo">↓</button><button type="button" data-dx="1" data-dy="0" aria-label="Derecha">→</button></div>
+      <p class="maze-hint">Desliza por el tablero o usa las flechas. ¡Los copitos se acercan a cada paso!</p><button type="button" class="mission-secondary maze-reset" data-action="restart-maze">Volver a empezar</button>
+    </div>`);
     const grid=root.querySelector<HTMLElement>('.mission-maze')!;
+    const boardWrap=root.querySelector<HTMLElement>('.maze-board-wrap')!;
+    const soundButton=root.querySelector<HTMLButtonElement>('[data-action="maze-sound"]')!;
+    bind('maze-sound',()=>{mazeSoundEnabled=!mazeSoundEnabled;soundButton.textContent=mazeSoundEnabled?'🔔':'🔕';soundButton.setAttribute('aria-pressed',String(mazeSoundEnabled));soundButton.setAttribute('aria-label',mazeSoundEnabled?'Silenciar sonidos':'Activar sonidos');if(mazeSoundEnabled)playMazeSound('checkpoint');note(mazeSoundEnabled?'Sonidos encendidos: campanitas y copitos ♡':'Sonido silenciado');});
     const paint=()=>{grid.querySelectorAll<HTMLButtonElement>('.star,.enemy').forEach(cell=>{cell.classList.remove('star','enemy');cell.textContent=cell.dataset.base||'';});for(const[ex,ey]of enemies){const cell=grid.querySelector<HTMLButtonElement>(`[data-x="${ex}"][data-y="${ey}"]`);cell?.classList.add('enemy');if(cell)cell.textContent='👾';}const cell=grid.querySelector<HTMLButtonElement>(`[data-x="${x}"][data-y="${y}"]`);cell?.classList.add('star');if(cell)cell.textContent='💗';};
-    const lose=(message:string)=>{lives--;const label=root.querySelector('[data-lives]');if(label)label.textContent=lives?'♥ '.repeat(lives).trim():'♡';x=1;y=1;if(checkpoints[checkpointIndex]){const[sx,sy]=checkpoints[checkpointIndex].split(',').map(Number);x=sx;y=sy;}enemies.forEach((enemy,i)=>{const start=enemyStarts[i]?.split(',').map(Number);if(start){enemy[0]=start[0];enemy[1]=start[1];}});grid.classList.remove('bump');void grid.offsetWidth;grid.classList.add('bump');paint();if(lives<=0){screen='lost';frame('Los copitos te alcanzaron…',`<div class="mission-win">👾</div><p>Se acabaron tus cuatro oportunidades. El sello queda guardado en tu luciérnaga. Descansa un momentico y vuelve a intentarlo, mi amor.</p><button type="button" class="mission-primary" data-action="retry-maze">Volver a empezar ♡</button>`);bind('retry-maze',maze);}else note(message);};
-    const enemyStep=()=>{for(let i=0;i<enemies.length;i++){const path=routeFrom(enemies[i][0],enemies[i][1],x,y);if(path.length>1){enemies[i][0]=Number(path[1].split(',')[0]);enemies[i][1]=Number(path[1].split(',')[1]);}if(enemies[i][0]===x&&enemies[i][1]===y){lose('¡Te alcanzó un copito! Perdiste una vida; la luciérnaga te devuelve al refugio ✧');return true;}}return false;};
+    const lose=(message:string)=>{lives--;const label=root.querySelector<HTMLElement>('[data-lives]');if(label){label.textContent=lives?'♥ '.repeat(lives).trim():'♡';label.setAttribute('aria-label',`${lives} ${lives===1?'vida':'vidas'}`);}x=1;y=1;if(checkpoints[checkpointIndex]){const[sx,sy]=checkpoints[checkpointIndex].split(',').map(Number);x=sx;y=sy;}enemies.forEach((enemy,i)=>{const start=enemyStarts[i]?.split(',').map(Number);if(start){enemy[0]=start[0];enemy[1]=start[1];}});boardWrap.classList.remove('bump');void boardWrap.offsetWidth;boardWrap.classList.add('bump');paint();if(lives<=0){screen='lost';frame('Los copitos te alcanzaron…',`<div class="mission-win">👾</div><p>Se acabaron tus cuatro oportunidades. El sello queda guardado en tu luciérnaga. Descansa un momentico y vuelve a intentarlo, mi amor.</p><button type="button" class="mission-primary" data-action="retry-maze">Volver a empezar ♡</button>`);bind('retry-maze',maze);}else note(message);};
+    const enemyStep=()=>{for(let i=0;i<enemies.length;i++){const path=routeFrom(enemies[i][0],enemies[i][1],x,y);if(path.length>1){enemies[i][0]=Number(path[1].split(',')[0]);enemies[i][1]=Number(path[1].split(',')[1]);}if(enemies[i][0]===x&&enemies[i][1]===y){playMazeSound('caught');navigator.vibrate?.([25,35,25]);lose('¡Te alcanzó un copito! Perdiste una vida; la luciérnaga te devuelve al refugio ✧');return true;}}return false;};
     const move=(dx:number,dy:number)=>{
       if(screen!=='maze')return;
-      const next=map[y+dy]?.[x+dx];if(!next||next==='#'){lose('¡Pum! Choque con la pared. Una oportunidad menos; te devuelvo al último refugio ♡');return;}
-      x+=dx;y+=dy;if(traps.includes(y*size+x)){lose('¡Pisaste una trampa de nieve! Pierdes una vida y vuelves al último refugio ❄');return;}
-      if(checkpoints.includes(`${x},${y}`)){checkpointIndex=Math.max(checkpointIndex,checkpoints.indexOf(`${x},${y}`));note('¡Refugio guardado! Esa luciérnaga te protegerá ✧');}
-      if(next==='E'){paint();screen='won';complete(1);return;}if(enemyStep())return;paint();note('Los copitos se mueven detrás de ti… cambia de camino para despistarlos 👾');
+      const next=map[y+dy]?.[x+dx];if(!next||next==='#'){playMazeSound('bump');navigator.vibrate?.(12);lose('¡Pum! Choque con la pared. Una oportunidad menos; te devuelvo al último refugio ♡');return;}
+      x+=dx;y+=dy;if(traps.includes(y*size+x)){playMazeSound('trap');navigator.vibrate?.([22,28,22]);lose('¡Pisaste una trampa de nieve! Pierdes una vida y vuelves al último refugio ❄');return;}
+      if(checkpoints.includes(`${x},${y}`)){checkpointIndex=Math.max(checkpointIndex,checkpoints.indexOf(`${x},${y}`));playMazeSound('checkpoint');navigator.vibrate?.(14);note('¡Refugio guardado! Esa luciérnaga te protegerá ✧');}
+      if(next==='E'){playMazeSound('win');paint();screen='won';complete(1);return;}if(enemyStep())return;playMazeSound('step');paint();note('Los copitos se mueven detrás de ti… cambia de camino para despistarlos 👾');
     };
     root.querySelectorAll<HTMLButtonElement>('[data-dx]').forEach(b=>b.onclick=()=>move(Number(b.dataset.dx),Number(b.dataset.dy)));
-    grid.querySelectorAll<HTMLButtonElement>('.path').forEach(cell=>cell.onclick=()=>{const nx=Number(cell.dataset.x),ny=Number(cell.dataset.y),distance=Math.abs(nx-x)+Math.abs(ny-y);if(distance===1)move(nx-x,ny-y);});
+    let swipeStart:{x:number;y:number}|null=null,swiped=false;
+    grid.addEventListener('pointerdown',event=>{if(event.pointerType!=='mouse')swipeStart={x:event.clientX,y:event.clientY};});
+    grid.addEventListener('pointerup',event=>{if(!swipeStart)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;event.preventDefault();swiped=true;if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1,0);else move(0,dy>0?1:-1);});
+    grid.querySelectorAll<HTMLButtonElement>('.path').forEach(cell=>cell.onclick=()=>{if(swiped){swiped=false;return;}const nx=Number(cell.dataset.x),ny=Number(cell.dataset.y),distance=Math.abs(nx-x)+Math.abs(ny-y);if(distance===1)move(nx-x,ny-y);});
     bind('restart-maze',()=>maze());
     const keyboard=(e:KeyboardEvent)=>{const moves:Record<string,number[]>={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(moves[e.key]){e.preventDefault();move(moves[e.key][0],moves[e.key][1]);}};
     document.addEventListener('keydown',keyboard);cleanup=()=>document.removeEventListener('keydown',keyboard);paint();
