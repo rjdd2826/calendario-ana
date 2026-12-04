@@ -71,7 +71,7 @@ export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
   countdown: { target: "2026-12-24T00:00:00-05:00", label: "Falta poquito" },
   scratch: { cover: "Raspa con el dedo", reveal: "Siempre pienso en ti" },
   puzzle: { mediaId: "", pieces: 9, fallback: "Un pequeño rompecabezas para ti" },
-  constellation: { items: ["Te pienso", "Te elijo", "Te abrazo", "Te quiero"] },
+  constellation: { items: ["Te pienso", "Te elijo", "Te abrazo", "Te quiero"], finalTitle: "Una canción que me llevó a ti", videoSource: "", videoTitle: "Una canción para ti", videoCaption: "Dale play cuando estés tranquila ♡", finalNote: "Cada lucecita guarda algo bonito de nosotros. ♡" },
   garden: { items: ["Tu ternura", "Tu risa", "Tu paciencia", "Tu manera de ser"] },
   envelope: { salutation: "Mi amor,", text: "Una carta escondida para ti.", signature: "Ricardo" },
   universe: { items: ["Un planeta para tus sueños", "Otro para tus sonrisas", "Uno para nosotros"] },

@@ -1,4 +1,5 @@
 import './style.css';
+import './constellation.css';
 import { mountMission } from './mission';
 let disposeMission: (() => void) | undefined;
 import type { Block, Gift } from './shared';
@@ -22,6 +23,16 @@ const api = async (path:string, init?:RequestInit):Promise<any> => { const res=a
 const post = (path:string,data?:unknown) => api(path,{method:'POST',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});
 const media=(id:string)=>`/api/media/${encodeURIComponent(id)}`;
 const target=(day:number)=>`/api/gifts/${day}`;
+const videoPlayer=(source:string,title:string)=>{
+ try{
+   const url=new URL(source,location.origin);let videoId='';
+   if(url.hostname==='youtu.be')videoId=url.pathname.slice(1);
+   else if(['youtube.com','www.youtube.com','m.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(url.hostname))videoId=url.pathname==='/watch'?url.searchParams.get('v')||'':url.pathname.startsWith('/embed/')?url.pathname.split('/')[2]:'';
+   if(/^[\w-]{11}$/.test(videoId))return `<iframe class="constellation-youtube" src="https://www.youtube-nocookie.com/embed/${videoId}?rel=0" title="${esc(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+   if(url.origin===location.origin)return `<video controls playsinline preload="metadata" src="${esc(url.href)}" aria-label="${esc(title)}"></video>`;
+ }catch{}
+ return '<div class="empty-media">El video no está disponible. Revisa el enlace en el estudio.</div>';
+};
 
 function homeView(){
   disposeMission?.(); disposeMission=undefined;
@@ -46,7 +57,8 @@ async function openGift(day:number){
 previewChannel?.addEventListener('message',async event=>{if(event.data?.type!=='saved')return;const day=Number(new URLSearchParams(location.search).get('day'));await loadCalendar();if(day){try{const result=await api(`${target(day)}?preview=1`);giftView(result.gift,true);}catch{}}});
 function giftView(g:Gift,isPreview:boolean){
   disposeMission?.(); disposeMission=undefined;
-  app.innerHTML=`${isPreview?'<div class="preview-badge">Vista previa privada · sin guardar progreso ni respuestas</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending">✦<br>${esc(g.finalMessage)}</div></div></article>`;
+  const endingWaitsForConstellation=g.blocks.some(b=>b.type==='constellation'&&Boolean(s(b.data,'videoSource')));
+  app.innerHTML=`${isPreview?'<div class="preview-badge">Vista previa privada · sin guardar progreso ni respuestas</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''}" ${endingWaitsForConstellation?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
   wireBlocks(g,isPreview);scrollTo({top:0,behavior:'smooth'});
 }
@@ -63,7 +75,8 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
  else if(type==='divider')html=`<div style="text-align:center;color:#b89265">${esc(s(d,'symbol')||'✦')}</div>`;
  else if(type==='image')html=`${mediaBox(s(d,'source')||s(d,'mediaId'),'image',s(d,'caption'))}<p class="hint">${esc(s(d,'caption'))}</p>`;
  else if(['gallery','album','polaroids'].includes(type)){const ids=arr(d.mediaIds),captions=arr(d.captions);html=`${s(d,'title')?`<h3>${esc(s(d,'title'))}</h3>`:''}${ids.length?`<div class="gallery">${ids.map((mid,i)=>`<figure class="${type==='polaroids'?'polaroid':''}">${mediaBox(mid,'image',captions[i]||'Recuerdo')}<figcaption>${esc(captions[i]||'')}</figcaption></figure>`).join('')}</div>`:mediaBox('','image')}`;}
- else if(['audio','player','video'].includes(type)){const audioUrl=s(d,'source')|| (s(d,'mediaId')?media(s(d,'mediaId')):'');html=`<div class="audio-gift-card"><span class="audio-spark">♫</span><div class="audio-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="audio-copy"><h3>${esc(s(d,'title'))}</h3><p>${esc(s(d,'caption')||'Escúchalo cuando tengas un ratito tranquilo ♡')}</p></div>${audioUrl?`<audio controls preload="metadata" src="${esc(audioUrl)}"></audio>`:`<div class="empty-media">Aquí podrás escuchar una nota de voz</div>`}</div>`;}
+ else if(['audio','player'].includes(type)){const audioUrl=s(d,'source')|| (s(d,'mediaId')?media(s(d,'mediaId')):'');html=`<div class="audio-gift-card"><span class="audio-spark">♫</span><div class="audio-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="audio-copy"><h3>${esc(s(d,'title'))}</h3><p>${esc(s(d,'caption')||'Escúchalo cuando tengas un ratito tranquilo ♡')}</p></div>${audioUrl?`<audio controls preload="metadata" src="${esc(audioUrl)}"></audio>`:`<div class="empty-media">Aquí podrás escuchar una nota de voz</div>`}</div>`;}
+ else if(type==='video'){const videoUrl=s(d,'source')||(s(d,'mediaId')?media(s(d,'mediaId')):'');html=`<figure class="video-gift-card">${videoUrl?videoPlayer(videoUrl,s(d,'title')||'Video especial'):'<div class="empty-media">Añade un video desde el estudio.</div>'}<figcaption><strong>${esc(s(d,'title'))}</strong><span>${esc(s(d,'caption'))}</span></figcaption></figure>`;}
  else if(['link','music'].includes(type))html=`<h3>${esc(s(d,'title'))}</h3><p>${esc(s(d,'note'))}</p>${/^https:\/\//.test(s(d,'url'))?`<a class="secondary" href="${esc(s(d,'url'))}" target="_blank" rel="noopener noreferrer">${esc(s(d,'label')||'Escuchar / abrir')} ↗</a>`:'<p class="hint">La dedicatoria se añadirá aquí.</p>'}`;
  else if(type==='button'||type==='hidden'){const imageSource=s(d,'imageSource');html=imageSource?`<div class="secret-memory" aria-live="polite"><button class="reveal-card secret-memory-trigger" data-reveal="${id}" type="button"><span class="secret-memory-seal" aria-hidden="true">♡</span><span class="secret-memory-label">${esc(s(d,'cover')||s(d,'label')||'Toca para descubrir')}</span><span class="secret-memory-hint">un recuerdo guardado para ti <b>✧</b></span></button><figure class="secret-memory-photo" data-secret-photo hidden>${mediaBox(imageSource,'image',s(d,'imageAlt'))}<figcaption>${esc(s(d,'imageCaption'))}</figcaption></figure><p class="special-note" id="reveal-${id}" hidden>${esc(s(d,'reveal')||s(d,'text'))}</p></div>`:`<button class="reveal-card" data-reveal="${id}" type="button">${esc(s(d,'cover')||s(d,'label'))} &nbsp; ✧</button><p class="special-note" id="reveal-${id}" hidden>${esc(s(d,'reveal')||s(d,'text'))}</p>`;}
  else if(type==='scratch')html=`<div class="scratch"><strong>${esc(s(d,'reveal'))}</strong><canvas width="620" height="130" aria-label="Raspa para descubrir el mensaje"></canvas></div><p class="hint" style="text-align:center">${esc(s(d,'cover'))}</p>`;
@@ -74,7 +87,8 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
    const choices=['poll','multi','quiz','truth','imageVote','rating'].includes(type);
    html=`<div class="response-box"><h3>${prompt||'Una respuesta para guardar'}</h3>${choices?`<div class="choice-grid">${options.map((o,i)=>`<button type="button" class="choice" data-choice="${i}" aria-pressed="false">${type==='imageVote'?`<img src="${media(esc(o))}" alt="Opción ${i+1}" style="width:110px;height:110px;object-fit:cover">`:esc(o)}</button>`).join('')}</div>`:type==='reaction'?`<button type="button" class="choice" data-choice="0">♡ Enviar un corazón</button>`:type==='drawing'?`<canvas class="draw-canvas" width="600" height="210" style="width:100%;height:210px;background:white;border:1px solid #d4ded0;touch-action:none"></canvas><button class="secondary clear-drawing" type="button">Borrar dibujo</button>`:`<textarea placeholder="${esc(s(d,'placeholder')||'Escribe aquí, sin prisa…')}">${typeof saved==='string'?esc(saved):''}</textarea>`}<button class="primary save-response" type="button" ${isPreview?'disabled title="Solo disponible en la página real"':''}>${saved!==undefined?'Actualizar respuesta':'Guardar respuesta'}</button><div class="response-note">${saved!==undefined?'Tu respuesta está guardada. Puedes cambiarla si quieres.':'Solo tú y Ricardo podrán leer lo que envíes.'}</div></div>`;
  }
- else if(type==='reasons'||type==='constellation'||type==='universe'||type==='garden'||type==='hiddenHearts')html=`<div class="garden-grid">${arr(d.items).map((item,i)=>`<button type="button" class="garden-item" data-plant="${i}"><b>${type==='garden'?'✿':type==='constellation'?'✦':'♡'}</b><span>${esc(item)}</span></button>`).join('')}</div>`;
+ else if(type==='constellation'){const items=arr(d.items).slice(0,8),points=[[50,25],[31,10],[13,23],[20,46],[50,78],[80,46],[87,23],[69,10]],edges=points.map((p,i)=>{const next=points[(i+1)%points.length];return `<path class="constellation-link" data-a="${i}" data-b="${(i+1)%points.length}" d="M${p[0]} ${p[1]} L${next[0]} ${next[1]}"/>`}).join('');html=`<div class="constellation-experience" data-constellation><p class="constellation-instruction">Toca las estrellas para encenderlas y descubrir lo que guardan. Cuando estén todas, mira cómo se unen. ♡</p><div class="constellation-status"><span data-star-count>0 de ${items.length} estrellas</span><div class="constellation-meter" role="progressbar" aria-label="Estrellas encendidas" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="0"><span data-star-progress></span></div></div><div class="constellation-stage" aria-label="Cielo interactivo con ${items.length} estrellas"><div class="constellation-nebula nebula-one"></div><div class="constellation-nebula nebula-two"></div><i class="sky-dust dust-one">✧</i><i class="sky-dust dust-two">✦</i><i class="sky-dust dust-three">·</i><i class="sky-comet" aria-hidden="true"></i><svg class="constellation-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${edges}</svg>${items.map((_,i)=>`<button class="constellation-star star-color-${i%4}" type="button" data-star="${i}" aria-label="Encender estrella ${i+1}" aria-pressed="false" style="left:${points[i][0]}%;top:${points[i][1]}%;--star-delay:${i*90}ms"><span>✦</span><small>${String(i+1).padStart(2,'0')}</small></button>`).join('')}</div><p class="constellation-fragment" data-star-fragment role="status" aria-live="polite">Una constelación empieza con una sola luz…</p><section class="constellation-finale" data-constellation-finale hidden><div class="constellation-confetti" aria-hidden="true"><i>✦</i><i>♡</i><i>✧</i><i>♥</i><i>✦</i><i>♡</i><i>✧</i><i>✦</i><i>♡</i><i>✧</i></div><div class="constellation-heart-glow" aria-hidden="true">♡</div><p class="constellation-finale-kicker">NUESTRA CONSTELACIÓN YA ESTÁ COMPLETA</p><h3>${esc(s(d,'finalTitle')||'Una canción que me llevó a ti')}</h3>${s(d,'videoSource')?`<figure class="constellation-video">${videoPlayer(s(d,'videoSource'),s(d,'videoTitle')||'Una canción para ti')}<figcaption><strong>${esc(s(d,'videoTitle')||'Una canción para ti')}</strong><span>${esc(s(d,'videoCaption')||'Dale play cuando estés tranquila ♡')}</span></figcaption></figure>`:''}<p class="constellation-love-note">${fmt(s(d,'finalNote'))}</p></section></div>`;}
+ else if(type==='reasons'||type==='universe'||type==='garden'||type==='hiddenHearts')html=`<div class="garden-grid">${arr(d.items).map((item,i)=>`<button type="button" class="garden-item" data-plant="${i}"><b>${type==='garden'?'✿':'♡'}</b><span>${esc(item)}</span></button>`).join('')}</div>`;
  else if(type==='memory'){const pairs=arr(d.pairs),tiles=[...pairs,...pairs].map((x,i)=>({x,k:i})).sort((a,b)=>(a.k*17%13)-(b.k*17%13));html=`<p class="hint">Encuentra las parejas</p><div class="play-surface memory-game">${tiles.map(t=>`<button type="button" data-symbol="${esc(t.x)}">?</button>`).join('')}</div><p class="special-note game-message"></p>`;}
  else if(type==='hug'||type==='kisses')html=`<div class="play-surface"><button type="button" class="big-interaction">${type==='hug'?'♡ Abrir un abrazo':'♡ Un besito'}</button></div><p class="special-note interaction-message">${esc(s(d,'text'))}</p>`;
  else if(type==='roulette')html=`<div class="play-surface"><button type="button" class="big-interaction">✧ Gira la ruleta</button></div><p class="special-note interaction-message"></p>`;
@@ -88,6 +102,36 @@ function wireBlocks(g:Gift,isPreview:boolean){
   app.querySelectorAll<HTMLElement>('.block').forEach(el=>{
     const block=g.blocks.find(b=>b.id===el.dataset.block)!; const d=block.data;
     if(block.type==='mission') disposeMission=mountMission(el.querySelector<HTMLElement>('.love-mission')!, { preview:isPreview, saved:responses[block.id], image:s(d,'imageSource')||'/images/dia-03-love.jpg', save:async value=>{await post('/api/respond',{id:crypto.randomUUID(),day:g.day,blockId:block.id,value});responses[block.id]=value;} });
+    if(block.type==='constellation'){
+      const experience=el.querySelector<HTMLElement>('[data-constellation]')!;
+      const stars=Array.from(experience.querySelectorAll<HTMLButtonElement>('[data-star]'));
+      const links=Array.from(experience.querySelectorAll<SVGPathElement>('.constellation-link'));
+      const found=new Set<number>();let finished=false;
+      stars.forEach(star=>star.addEventListener('click',()=>{
+        if(finished)return;
+        const index=Number(star.dataset.star);if(found.has(index))return;
+        found.add(index);star.classList.add('is-lit');star.setAttribute('aria-pressed','true');
+        const fragment=experience.querySelector<HTMLElement>('[data-star-fragment]')!;
+        fragment.classList.remove('is-revealing');fragment.textContent=arr(d.items)[index]||'Cada luz me recuerda algo bonito de ti. ♡';
+        requestAnimationFrame(()=>fragment.classList.add('is-revealing'));
+        const count=experience.querySelector<HTMLElement>('[data-star-count]')!;
+        count.textContent=`${found.size} de ${stars.length} estrellas`;
+        experience.querySelector<HTMLElement>('.constellation-meter')!.setAttribute('aria-valuenow',String(found.size));
+        experience.querySelector<HTMLElement>('[data-star-progress]')!.style.width=`${found.size/stars.length*100}%`;
+        links.forEach(link=>{if(found.has(Number(link.dataset.a))&&found.has(Number(link.dataset.b)))link.classList.add('is-lit')});
+        if(found.size===stars.length){
+          finished=true;experience.classList.add('is-complete');stars.forEach(button=>button.disabled=true);
+          window.setTimeout(()=>{
+            if(!experience.isConnected)return;
+            const finale=experience.querySelector<HTMLElement>('[data-constellation-finale]')!;finale.hidden=false;
+            requestAnimationFrame(()=>finale.classList.add('is-visible'));
+            const ending=el.closest('.gift-paper')?.querySelector<HTMLElement>('.constellation-ending');
+            if(ending){ending.hidden=false;requestAnimationFrame(()=>ending.classList.add('is-revealed'))}
+            finale.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+          },720);
+        }
+      }));
+    }
     const audioPlayer=el.querySelector<HTMLAudioElement>('.audio-gift-card audio');if(audioPlayer){audioPlayer.onplay=()=>el.querySelector('.audio-gift-card')?.classList.add('is-playing');audioPlayer.onpause=()=>el.querySelector('.audio-gift-card')?.classList.remove('is-playing');audioPlayer.onended=()=>el.querySelector('.audio-gift-card')?.classList.remove('is-playing');}
     el.querySelector<HTMLButtonElement>('[data-reveal]')?.addEventListener('click',e=>{const b=e.currentTarget as HTMLButtonElement;b.classList.add('revealed');b.hidden=true;const photo=el.querySelector<HTMLElement>('[data-secret-photo]');if(photo){photo.hidden=false;photo.classList.add('is-revealed');el.querySelector('.secret-memory')?.classList.add('is-opened');}const note=el.querySelector<HTMLElement>(`#reveal-${CSS.escape(block.id)}`);if(note){note.hidden=false;note.classList.add('is-revealed');}});
     el.querySelectorAll<HTMLButtonElement>('[data-plant]').forEach(b=>b.onclick=()=>{b.classList.add('discovered');b.style.transform='scale(1.08)';setTimeout(()=>b.style.transform='',350);});

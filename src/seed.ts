@@ -28,9 +28,26 @@ export const initialGifts: Gift[] = [
   gift(3, "Misión del cupón", "Un deseo en tus manos", "star", "box", [
     ["mission", { imageSource: "/images/dia-03-love.jpg", editable: true }],
   ], "Me encanta inventar formas de hacerte sonreír. Te amo demasiado, mi princesa ♡"),
-  gift(4, "Carta previa al encuentro", "Antes de mañana", "moon", "envelope", [
-    ["letter", { salutation: "Mi amor,", text: "Mañana podremos estar cerca de verdad. Hoy quiero que descanses y sepas que me hace ilusión verte. No necesito un plan perfecto; me basta con compartir ese rato contigo.", signature: "Ricardo" }],
-  ]),
+  gift(4, "Nuestra constelación", "Bajo el mismo cielo", "star", "box", [
+    ["text", { text: "Hoy vamos a encender unas lucecitas juntos. Toca cada estrella y descubre un pedacito de lo que me hace pensar en ti. Al final, el cielo va a guardar una canción que anoche me llevó derechito a ti. ♡" }],
+    ["constellation", {
+      items: [
+        "Me haces reír hasta en los días más largos.",
+        "Me encanta la forma tan bonita en que me hablas.",
+        "Guardo con cariño cada cosa linda que me dices.",
+        "Admiro tu forma de ser, tan tuya y tan especial.",
+        "Hablar contigo hace que la distancia pese menos.",
+        "Te extraño, pero también me siento muy afortunado de tenerte.",
+        "Me ilusiona todo lo bonito que quiero vivir contigo.",
+        "Te elijo y te amo, incluso desde lejos. ♡",
+      ],
+      finalTitle: "Anoche una canción me llevó a ti",
+      videoSource: "https://www.youtube.com/watch?v=mMGZjwvBg5M",
+      videoTitle: "Te hacen falta dos · Manuel Turizo",
+      videoCaption: "Dale play cuando estés tranquila. Quería compartirla contigo ♡",
+      finalNote: "Anoche escuché esta canción y me acordé de ti. Varias cositas de ella me hicieron pensar en cuánto te amo y en todos esos momentos bonitos que sueño compartir contigo: volver a vernos, abrazarte, bailar y reírnos juntos. Mientras sonaba, imaginé esos momentos a tu lado y quise guardarte la canción aquí. Te amo demasiado, mi niña hermosa. ♡",
+    }],
+  ], "Anoche la escuché y terminé pensando en ti. La música se acaba, pero yo sigo aquí, amándote y soñando con todo lo bonito que vamos a vivir juntos. ♡"),
   gift(5, "Primer encuentro", "Hoy el abrazo sí llega", "ribbon", "box", [
     ["text", { text: "Hoy por fin nos vemos. Guardé este regalo para que lo abras cuando quieras, antes o después de encontrarnos." }],
     ["voucher", { title: "Vale por un abrazo sin afán", detail: "Para usarlo hoy, tantas veces como quieras." }],
