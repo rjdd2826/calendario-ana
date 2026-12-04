@@ -13,6 +13,7 @@ let calendar:Calendar|null = null;
 let responses:Record<string,unknown> = {};
 const previewOpened = new Set<number>();
 let effects = localStorage.getItem('ana-effects') !== 'off';
+let constellationAudio:AudioContext|undefined;
 const icons:Record<string,string> = {star:'✦',heart:'♡',note:'♫',moon:'☾',ribbon:'❀',camera:'▣',spark:'✧',flower:'✿',letter:'✉',book:'▤',sealed:'✦'};
 const esc = (v:unknown) => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const s = (d:Record<string,unknown>,k:string) => String(d[k]??'');
@@ -23,6 +24,23 @@ const api = async (path:string, init?:RequestInit):Promise<any> => { const res=a
 const post = (path:string,data?:unknown) => api(path,{method:'POST',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});
 const media=(id:string)=>`/api/media/${encodeURIComponent(id)}`;
 const target=(day:number)=>`/api/gifts/${day}`;
+function playConstellationChime(index:number){
+  if(!effects)return;
+  try{
+    const AudioContextCtor=window.AudioContext||(window as Window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
+    if(!AudioContextCtor)return;
+    const context=constellationAudio??=new AudioContextCtor();
+    if(context.state==='suspended')void context.resume().catch(()=>{});
+    const notes=[523.25,587.33,659.25,783.99,880,783.99,659.25,1046.5];
+    const pitch=notes[Math.min(index,notes.length-1)],now=context.currentTime;
+    [[pitch,.038],[pitch*2,.008]].forEach(([frequency,volume])=>{
+      const oscillator=context.createOscillator(),gain=context.createGain();
+      oscillator.type='sine';oscillator.frequency.setValueAtTime(frequency,now);
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.02);gain.gain.exponentialRampToValueAtTime(.0001,now+.3);
+      oscillator.connect(gain);gain.connect(context.destination);oscillator.start(now);oscillator.stop(now+.32);
+    });
+  }catch{}
+}
 const videoPlayer=(source:string,title:string)=>{
  try{
    const url=new URL(source,location.origin);let videoId='';
@@ -37,9 +55,9 @@ function constellationBlock(d:Record<string,unknown>):string{
   const items=arr(d.items).slice(0,8),points=[[50,25],[31,10],[13,23],[20,46],[50,78],[80,46],[87,23],[69,10]];
   const links=points.map((point,index)=>{
     const next=points[(index+1)%points.length],path=`M${point[0]} ${point[1]} L${next[0]} ${next[1]}`;
-    return `<path class="constellation-link" data-a="${index}" data-b="${(index+1)%points.length}" pathLength="1" d="${path}"/><circle class="constellation-trace-head" r="1.5" opacity="0"><animateMotion dur="680ms" begin="indefinite" fill="freeze" calcMode="paced" path="${path}"/><animate attributeName="opacity" values="0;1;1;0" dur="680ms" begin="indefinite" fill="freeze"/></circle>`;
+    return `<path class="constellation-link" data-a="${index}" data-b="${(index+1)%points.length}" pathLength="1" d="${path}"/><circle class="constellation-trace-head" r="1.5" opacity="0"><animateMotion dur="520ms" begin="indefinite" fill="freeze" calcMode="paced" path="${path}"/><animate attributeName="opacity" values="0;1;1;0" dur="520ms" begin="indefinite" fill="freeze"/></circle>`;
   }).join('');
-  return `<div class="constellation-experience" data-constellation><p class="constellation-instruction">Toca cada estrella para descubrir un pedacito de nosotros. Cuando estén todas, mira cómo la luz recorre cada punto y forma nuestro corazón. ♡</p><div class="constellation-status"><span data-star-count>0 de ${items.length} estrellas</span><div class="constellation-meter" role="progressbar" aria-label="Estrellas encendidas" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="0"><span data-star-progress></span></div></div><div class="constellation-stage" aria-label="Cielo interactivo con ${items.length} estrellas"><div class="constellation-nebula nebula-one"></div><div class="constellation-nebula nebula-two"></div><i class="sky-dust dust-one">✧</i><i class="sky-dust dust-two">✦</i><i class="sky-dust dust-three">·</i><i class="sky-comet" aria-hidden="true"></i><svg class="constellation-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${links}</svg>${items.map((_,i)=>`<button class="constellation-star star-color-${i%4}" type="button" data-star="${i}" aria-label="Encender estrella ${i+1}" aria-pressed="false" style="left:${points[i][0]}%;top:${points[i][1]}%;--star-delay:${i*90}ms"><span>✦</span><small>${String(i+1).padStart(2,'0')}</small></button>`).join('')}</div><p class="constellation-fragment" data-star-fragment role="status" aria-live="polite">Una constelación empieza con una sola luz…</p><section class="constellation-finale" data-constellation-finale hidden><div class="constellation-confetti" aria-hidden="true"><i>✦</i><i>♡</i><i>✧</i><i>♥</i><i>✦</i><i>♡</i><i>✧</i><i>✦</i><i>♡</i><i>✧</i></div><div class="constellation-heart-glow" aria-hidden="true">♡</div><p class="constellation-finale-kicker">NUESTRA CONSTELACIÓN YA ESTÁ COMPLETA</p><h3>${esc(s(d,'finalTitle')||'Una canción que me llevó a ti')}</h3>${s(d,'videoSource')?`<figure class="constellation-video">${videoPlayer(s(d,'videoSource'),s(d,'videoTitle')||'Una canción para ti')}<figcaption><strong>${esc(s(d,'videoTitle')||'Una canción para ti')}</strong><span>${esc(s(d,'videoCaption')||'Dale play cuando estés tranquila ♡')}</span></figcaption></figure>`:''}<p class="constellation-love-note">${fmt(s(d,'finalNote'))}</p></section></div>`;
+  return `<div class="constellation-experience" data-constellation><p class="constellation-instruction">Sigue las estrellas del 01 al 08 para ir trazando nuestro corazón. Cada una guarda un pedacito de nosotros. ♡</p><div class="constellation-status"><span data-star-count>0 de ${items.length} estrellas</span><div class="constellation-meter" role="progressbar" aria-label="Estrellas encendidas" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="0"><span data-star-progress></span></div></div><div class="constellation-stage" aria-label="Cielo interactivo con ${items.length} estrellas"><div class="constellation-nebula nebula-one"></div><div class="constellation-nebula nebula-two"></div><i class="sky-dust dust-one">✧</i><i class="sky-dust dust-two">✦</i><i class="sky-dust dust-three">·</i><i class="sky-comet" aria-hidden="true"></i><svg class="constellation-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${links}</svg>${items.map((_,i)=>`<button class="constellation-star star-color-${i%4}" type="button" data-star="${i}" aria-label="Encender estrella ${i+1}" aria-pressed="false" ${i>0?'disabled':''} style="left:${points[i][0]}%;top:${points[i][1]}%;--star-delay:${i*90}ms"><span>✦</span><small>${String(i+1).padStart(2,'0')}</small></button>`).join('')}</div><p class="constellation-fragment" data-star-fragment role="status" aria-live="polite">Una constelación empieza con una sola luz…</p><section class="constellation-finale" data-constellation-finale hidden><div class="constellation-confetti" aria-hidden="true"><i>✦</i><i>♡</i><i>✧</i><i>♥</i><i>✦</i><i>♡</i><i>✧</i><i>✦</i><i>♡</i><i>✧</i></div><div class="constellation-heart-glow" aria-hidden="true">♡</div><p class="constellation-finale-kicker">NUESTRA CONSTELACIÓN YA ESTÁ COMPLETA</p><h3>${esc(s(d,'finalTitle')||'Una canción que me llevó a ti')}</h3>${s(d,'videoSource')?`<figure class="constellation-video">${videoPlayer(s(d,'videoSource'),s(d,'videoTitle')||'Una canción para ti')}<figcaption><strong>${esc(s(d,'videoTitle')||'Una canción para ti')}</strong><span>${esc(s(d,'videoCaption')||'Dale play cuando estés tranquila ♡')}</span></figcaption></figure>`:''}<p class="constellation-love-note">${fmt(s(d,'finalNote'))}</p></section></div>`;
 }
 
 function homeView(){
@@ -114,39 +132,47 @@ function wireBlocks(g:Gift,isPreview:boolean){
       const experience=el.querySelector<HTMLElement>('[data-constellation]')!;
       const stars=Array.from(experience.querySelectorAll<HTMLButtonElement>('[data-star]'));
       const links=Array.from(experience.querySelectorAll<SVGPathElement>('.constellation-link'));
-      const found=new Set<number>();let finished=false;
+      const found=new Set<number>();let finished=false,traceQueue:Promise<void>=Promise.resolve();
+      const pause=(duration:number)=>new Promise<void>(resolve=>window.setTimeout(resolve,duration));
+      const traceLink=async(link:SVGPathElement)=>{
+        if(!experience.isConnected)return;
+        const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('no-effects');
+        link.classList.add('is-tracing');
+        const head=link.nextElementSibling;
+        if(!reduceMotion&&head)head.querySelectorAll('animate').forEach(animation=>{try{(animation as SVGElement&{beginElement:()=>void}).beginElement();}catch{}});
+        await pause(reduceMotion?0:520);
+        if(!experience.isConnected)return;
+        link.classList.remove('is-tracing');link.classList.add('is-lit');
+      };
+      const queueTrace=(link:SVGPathElement)=>{traceQueue=traceQueue.then(()=>traceLink(link));};
       stars.forEach(star=>star.addEventListener('click',()=>{
         if(finished)return;
-        const index=Number(star.dataset.star);if(found.has(index))return;
-        found.add(index);star.classList.add('is-lit');star.setAttribute('aria-pressed','true');
+        const index=Number(star.dataset.star);if(found.has(index)||index!==found.size)return;
+        const moveFocus=document.activeElement===star;
+        found.add(index);playConstellationChime(index);star.classList.add('is-lit');star.setAttribute('aria-pressed','true');
+        stars.forEach((button,buttonIndex)=>button.disabled=buttonIndex!==index+1);
+        if(moveFocus&&stars[index+1])stars[index+1].focus({preventScroll:true});
         const fragment=experience.querySelector<HTMLElement>('[data-star-fragment]')!;
         const message=arr(d.items)[index]||'Cada luz me recuerda algo bonito de ti. ♡';
         const letters:Node[]=[];
         Array.from(message).forEach((character,letterIndex)=>{
           if(character===' '){letters.push(document.createTextNode(' '));return;}
-          const letter=document.createElement('span');letter.className='constellation-letter';letter.textContent=character;letter.style.setProperty('--letter-index',String(Math.min(letterIndex,54)));letters.push(letter);
+          const letter=document.createElement('span');letter.className='constellation-letter';letter.textContent=character;letter.style.setProperty('--letter-index',String(Math.min(letterIndex,32)));letters.push(letter);
         });
         fragment.classList.remove('is-revealing');fragment.setAttribute('aria-label',message);fragment.replaceChildren(...letters);
-        requestAnimationFrame(()=>fragment.classList.add('is-revealing'));
+        void fragment.offsetWidth;requestAnimationFrame(()=>fragment.classList.add('is-revealing'));
         const count=experience.querySelector<HTMLElement>('[data-star-count]')!;
         count.textContent=`${found.size} de ${stars.length} estrellas`;
         experience.querySelector<HTMLElement>('.constellation-meter')!.setAttribute('aria-valuenow',String(found.size));
         experience.querySelector<HTMLElement>('[data-star-progress]')!.style.width=`${found.size/stars.length*100}%`;
+        if(index>0)queueTrace(links[index-1]);
         if(found.size===stars.length){
-          finished=true;experience.classList.add('is-complete');stars.forEach(button=>button.disabled=true);
-          void (async()=>{
-            const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('no-effects');
-            for(const link of links){
-              if(!experience.isConnected)return;
-              link.classList.add('is-tracing');
-              const head=link.nextElementSibling;
-              if(!reduceMotion&&head)head.querySelectorAll('animate').forEach(animation=>{try{(animation as SVGElement&{beginElement:()=>void}).beginElement();}catch{}});
-              await new Promise(resolve=>window.setTimeout(resolve,reduceMotion?0:680));
-              if(!experience.isConnected)return;
-              link.classList.remove('is-tracing');link.classList.add('is-lit');
-            }
-            experience.classList.add('is-woven');
-            await new Promise(resolve=>window.setTimeout(resolve,reduceMotion?0:280));
+          finished=true;stars.forEach(button=>button.disabled=true);
+          queueTrace(links[links.length-1]);
+          traceQueue=traceQueue.then(async()=>{
+            if(!experience.isConnected)return;
+            experience.classList.add('is-complete','is-woven');
+            await pause(1100);
             if(!experience.isConnected)return;
             const finale=experience.querySelector<HTMLElement>('[data-constellation-finale]')!;finale.hidden=false;
             requestAnimationFrame(()=>finale.classList.add('is-visible'));
@@ -154,8 +180,9 @@ function wireBlocks(g:Gift,isPreview:boolean){
             if(ending){ending.hidden=false;requestAnimationFrame(()=>ending.classList.add('is-revealed'))}
             const finaleBounds=finale.getBoundingClientRect();
             const scrollDelta=finaleBounds.top>window.innerHeight*.75?finaleBounds.top-window.innerHeight*.2:finaleBounds.bottom<window.innerHeight*.2?finaleBounds.bottom-window.innerHeight*.8:0;
-            if(scrollDelta)window.scrollBy({top:scrollDelta,behavior:reduceMotion?'auto':'smooth'});
-          })();
+            const reduceScrollMotion=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('no-effects');
+            if(scrollDelta)window.scrollBy({top:scrollDelta,behavior:reduceScrollMotion?'auto':'smooth'});
+          });
         }
       }));
     }
