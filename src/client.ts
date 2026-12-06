@@ -1,5 +1,6 @@
 import './style.css';
 import './constellation.css';
+import './album.css';
 import { mountMission } from './mission';
 let disposeMission: (() => void) | undefined;
 import type { Block, Gift } from './shared';
@@ -12,6 +13,7 @@ const previewChannel = preview && 'BroadcastChannel' in window ? new BroadcastCh
 let calendar:Calendar|null = null;
 let responses:Record<string,unknown> = {};
 const previewOpened = new Set<number>();
+let photoRefreshTimers:number[]=[];
 let effects = localStorage.getItem('ana-effects') !== 'off';
 let constellationAudio:AudioContext|undefined;
 const icons:Record<string,string> = {star:'✦',heart:'♡',note:'♫',moon:'☾',ribbon:'❀',camera:'▣',spark:'✧',flower:'✿',letter:'✉',book:'▤',sealed:'✦'};
@@ -24,6 +26,18 @@ const api = async (path:string, init?:RequestInit):Promise<any> => { const res=a
 const post = (path:string,data?:unknown) => api(path,{method:'POST',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});
 const media=(id:string)=>`/api/media/${encodeURIComponent(id)}`;
 const target=(day:number)=>`/api/gifts/${day}`;
+const MAX_SHARED_PHOTOS=8;
+async function optimizeSharedPhoto(file:File):Promise<Blob>{
+  if(!file.type.startsWith('image/'))throw new Error('Elige un archivo de imagen.');
+  if(file.size>30*1024*1024)throw new Error('La foto es muy grande. Prueba con una imagen de hasta 30 MB.');
+  let image:ImageBitmap;
+  try{image=await createImageBitmap(file)}catch{throw new Error('No pude abrir esa foto. Prueba con una imagen JPG o PNG.');}
+  const scale=Math.min(1,1800/Math.max(image.width,image.height)),canvas=document.createElement('canvas');
+  canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d')!.drawImage(image,0,0,canvas.width,canvas.height);image.close();
+  const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('No pude preparar esta imagen. Prueba con otra foto.')),'image/webp',.84));
+  if(blob.size>12*1024*1024)throw new Error('Esta foto todavía supera 12 MB. Elige otra imagen.');
+  return blob;
+}
 function playConstellationChime(index:number){
   if(!effects)return;
   try{
@@ -83,6 +97,7 @@ async function openGift(day:number){
 previewChannel?.addEventListener('message',async event=>{if(event.data?.type!=='saved')return;const day=Number(new URLSearchParams(location.search).get('day'));await loadCalendar();if(day){try{const result=await api(`${target(day)}?preview=1`);giftView(result.gift,true);}catch{}}});
 function giftView(g:Gift,isPreview:boolean){
   disposeMission?.(); disposeMission=undefined;
+  photoRefreshTimers.forEach(timer=>window.clearInterval(timer));photoRefreshTimers=[];
   const endingWaitsForConstellation=g.blocks.some(b=>b.type==='constellation'&&Boolean(s(b.data,'videoSource')));
   app.innerHTML=`${isPreview?'<div class="preview-badge">Vista previa privada · sin guardar progreso ni respuestas</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''}" ${endingWaitsForConstellation?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
@@ -100,6 +115,7 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
  else if(type==='quote')html=`<p>“${esc(s(d,'text'))}”</p><p class="hint">${esc(s(d,'by'))}</p>`;
  else if(type==='divider')html=`<div style="text-align:center;color:#b89265">${esc(s(d,'symbol')||'✦')}</div>`;
  else if(type==='image')html=`${mediaBox(s(d,'source')||s(d,'mediaId'),'image',s(d,'caption'))}<p class="hint">${esc(s(d,'caption'))}</p>`;
+ else if(type==='album'&&day===6){const ids=arr(d.mediaIds),captions=arr(d.captions);html=`<div class="shared-album" data-shared-album><div class="shared-album-top"><span class="shared-album-stamp" aria-hidden="true">♡</span><div><h3>${esc(s(d,'title')||'Nuestro pedacito de ayer')}</h3><p>Las fotos que nos tomamos juntos, para volver a ese día cuando queramos.</p></div></div><div class="shared-album-upload"><button class="shared-album-add" type="button" data-choose-photos>＋ Subir fotos de ayer</button><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden data-photo-files><span class="shared-album-limit" data-photo-count>0 de ${MAX_SHARED_PHOTOS} fotos</span></div><p class="shared-album-status" data-photo-status role="status" aria-live="polite">Cargando nuestro álbum…</p><div class="shared-photo-grid" data-photo-grid>${ids.map((mid,i)=>`<figure class="shared-photo"><a href="${media(esc(mid))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir recuerdo ${i+1}"><img src="${media(esc(mid))}" alt="Foto de nosotros, recuerdo ${i+1}" loading="lazy"></a><figcaption>${esc(captions[i]||'Un recuerdo de ayer ♡')}</figcaption></figure>`).join('')}<div class="shared-album-empty" data-photo-empty hidden><span aria-hidden="true">♡</span><p>Todavía no hay fotos. Sube una de ayer y aparecerá aquí para que los dos podamos verla.</p></div></div><p class="shared-album-footnote">Puedes elegir varias fotos. Se guardarán aquí para que ambos puedan volver a verlas. ♡</p></div>`;}
  else if(['gallery','album','polaroids'].includes(type)){const ids=arr(d.mediaIds),captions=arr(d.captions);html=`${s(d,'title')?`<h3>${esc(s(d,'title'))}</h3>`:''}${ids.length?`<div class="gallery">${ids.map((mid,i)=>`<figure class="${type==='polaroids'?'polaroid':''}">${mediaBox(mid,'image',captions[i]||'Recuerdo')}<figcaption>${esc(captions[i]||'')}</figcaption></figure>`).join('')}</div>`:mediaBox('','image')}`;}
  else if(['audio','player'].includes(type)){const audioUrl=s(d,'source')|| (s(d,'mediaId')?media(s(d,'mediaId')):'');html=`<div class="audio-gift-card"><span class="audio-spark">♫</span><div class="audio-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="audio-copy"><h3>${esc(s(d,'title'))}</h3><p>${esc(s(d,'caption')||'Escúchalo cuando tengas un ratito tranquilo ♡')}</p></div>${audioUrl?`<audio controls preload="metadata" src="${esc(audioUrl)}"></audio>`:`<div class="empty-media">Aquí podrás escuchar una nota de voz</div>`}</div>`;}
  else if(type==='video'){const videoUrl=s(d,'source')||(s(d,'mediaId')?media(s(d,'mediaId')):'');html=`<figure class="video-gift-card">${videoUrl?videoPlayer(videoUrl,s(d,'title')||'Video especial'):'<div class="empty-media">Añade un video desde el estudio.</div>'}<figcaption><strong>${esc(s(d,'title'))}</strong><span>${esc(s(d,'caption'))}</span></figcaption></figure>`;}
@@ -128,6 +144,32 @@ function wireBlocks(g:Gift,isPreview:boolean){
   app.querySelectorAll<HTMLElement>('.block').forEach(el=>{
     const block=g.blocks.find(b=>b.id===el.dataset.block)!; const d=block.data;
     if(block.type==='mission') disposeMission=mountMission(el.querySelector<HTMLElement>('.love-mission')!, { preview:isPreview, saved:responses[block.id], image:s(d,'imageSource')||'/images/dia-03-love.jpg', save:async value=>{await post('/api/respond',{id:crypto.randomUUID(),day:g.day,blockId:block.id,value});responses[block.id]=value;} });
+    if(block.type==='album'&&g.day===6){
+      const album=el.querySelector<HTMLElement>('[data-shared-album]')!,input=album.querySelector<HTMLInputElement>('[data-photo-files]')!,choose=album.querySelector<HTMLButtonElement>('[data-choose-photos]')!,grid=album.querySelector<HTMLElement>('[data-photo-grid]')!,empty=album.querySelector<HTMLElement>('[data-photo-empty]')!,status=album.querySelector<HTMLElement>('[data-photo-status]')!,counter=album.querySelector<HTMLElement>('[data-photo-count]')!;
+      let photos:{id:string;createdAt:string}[]=[],busy=false;const staticCount=arr(d.mediaIds).length,photoPath=`${target(g.day)}/photos${isPreview?'?preview=1':''}`;
+      const paint=()=>{
+        const available=Math.max(0,MAX_SHARED_PHOTOS-staticCount-photos.length);counter.textContent=`${staticCount+photos.length} de ${MAX_SHARED_PHOTOS} fotos`;choose.disabled=busy||available===0;choose.textContent=available===0?'El álbum está completo':'＋ Subir fotos de ayer';empty.hidden=staticCount+photos.length>0;
+        const remote=photos.map((photo,index)=>`<figure class="shared-photo" style="--photo-index:${Math.min(index,7)}"><a href="${media(esc(photo.id))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir foto de ayer ${index+1}"><img src="${media(esc(photo.id))}" alt="Foto de nosotros de ayer, recuerdo ${index+1}" loading="lazy"></a><figcaption>Un recuerdo de ayer ♡</figcaption></figure>`).join('');
+        const staticPhotos=arr(d.mediaIds).map((mid,index)=>{const captions=arr(d.captions);return `<figure class="shared-photo"><a href="${media(esc(mid))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir recuerdo ${index+1}"><img src="${media(esc(mid))}" alt="Foto de nosotros, recuerdo ${index+1}" loading="lazy"></a><figcaption>${esc(captions[index]||'Un recuerdo de ayer ♡')}</figcaption></figure>`}).join('');
+        grid.querySelectorAll('.shared-photo').forEach(node=>node.remove());grid.insertAdjacentHTML('afterbegin',staticPhotos+remote);
+      };
+      const refresh=async(announce=true)=>{try{const result=await api(photoPath),next:Array<{id:string;createdAt:string}>=Array.isArray(result.photos)?result.photos:[],changed=next.map(photo=>photo.id).join('|')!==photos.map(photo=>photo.id).join('|');photos=next;if(announce||changed){paint();status.textContent=photos.length?`Ya guardamos ${photos.length} ${photos.length===1?'foto':'fotos'} en este álbum. ♡`:'Este álbum está listo para nuestras fotos de ayer.';}}catch(err){if(announce)status.textContent=`${(err as Error).message} Puedes volver a intentarlo en un momento.`;}};
+      choose.addEventListener('click',()=>input.click());
+      input.addEventListener('change',async()=>{
+        const files=Array.from(input.files||[]);input.value='';if(!files.length||busy)return;
+        const remaining=Math.max(0,MAX_SHARED_PHOTOS-staticCount-photos.length);if(files.length>remaining){status.textContent=`Quedan ${remaining} ${remaining===1?'espacio':'espacios'} en el álbum. Elige menos fotos.`;return;}
+        busy=true;paint();let uploaded=0;const failures:string[]=[];
+        for(let i=0;i<files.length;i++){
+          const file=files[i];status.textContent=`Preparando la foto ${i+1} de ${files.length}…`;
+          try{const blob=await optimizeSharedPhoto(file);status.textContent=`Guardando la foto ${i+1} de ${files.length}…`;await api(photoPath,{method:'POST',headers:{'Content-Type':blob.type},body:blob});uploaded++;}
+          catch(err){failures.push((err as Error).message);}
+        }
+        busy=false;await refresh();if(uploaded)toast(`${uploaded===1?'Foto guardada':'Fotos guardadas'} en nuestro álbum ♡`);if(failures.length)status.textContent=failures.join(' ');paint();
+      });
+      if(isPreview)album.querySelector<HTMLElement>('.shared-album-footnote')!.textContent='En esta vista previa, las fotos se guardan solo en este equipo. En el calendario real podrán verlas los dos. ♡';
+      void refresh();
+      photoRefreshTimers.push(window.setInterval(()=>{if(document.visibilityState==='visible'&&!busy)void refresh(false)},8000));
+    }
     if(block.type==='constellation'){
       const experience=el.querySelector<HTMLElement>('[data-constellation]')!;
       const stars=Array.from(experience.querySelectorAll<HTMLButtonElement>('[data-star]'));

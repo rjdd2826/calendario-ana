@@ -1,0 +1,31 @@
+.shared-album{position:relative;padding:clamp(17px,4vw,28px);overflow:hidden;border:1px solid #e7d4b6;border-radius:20px;background:linear-gradient(145deg,#fffaf0 0%,#fff6e9 55%,#f5efe0 100%);box-shadow:0 8px 20px #76563712}
+.shared-album:before{position:absolute;inset:9px;border:1px dashed #dfc694;border-radius:14px;content:"";pointer-events:none}
+.shared-album-top,.shared-album-upload,.shared-album-status,.shared-photo-grid,.shared-album-footnote{position:relative;z-index:1}
+.shared-album-top{display:flex;align-items:center;gap:14px;margin-bottom:19px}
+.shared-album-stamp{display:grid;flex:0 0 48px;place-items:center;width:48px;height:48px;border:1px solid #eccdbe;border-radius:50%;background:#fff1e8;color:#b5405c;font-size:25px;box-shadow:0 0 0 4px #fffaf0}
+.shared-album-top h3{margin:0 0 3px;color:#713f4e;font-family:'Playfair Display',Georgia,serif;font-size:clamp(21px,4vw,27px)}
+.shared-album-top p{margin:0;color:#738173;font-size:13px;line-height:1.55}
+.shared-album-upload{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 6px;border-top:1px solid #e9dcc5}
+.shared-album-add{min-height:45px;padding:10px 17px;border:1px solid #a64059;border-radius:999px;background:linear-gradient(115deg,#a63253,#c14c64);box-shadow:0 4px 0 #e7c0a7;color:#fffaf0;font:inherit;font-size:14px;font-weight:650;line-height:1.2;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.shared-album-add:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 #e7c0a7,0 9px 18px #a6325324}
+.shared-album-add:focus-visible{outline:3px solid #d8a852;outline-offset:3px}
+.shared-album-add:disabled{border-color:#b8c3b2;background:#d8dfd4;box-shadow:none;color:#68786c;cursor:default}
+.shared-album-limit{color:#8a8f80;font-size:12px;font-variant-numeric:tabular-nums}
+.shared-album-status{min-height:21px;margin:8px 0;color:#756b5c;font-size:12px;line-height:1.5}
+.shared-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:13px;align-items:start;margin-top:5px}
+.block figure.shared-photo{padding:7px;border:1px solid #e9dfce;border-radius:8px;background:#fffdf8;box-shadow:0 5px 12px #493b2b16;transform:rotate(-.7deg);animation:album-photo-arrive .45s cubic-bezier(.2,.75,.25,1) calc(var(--photo-index,0)*45ms) both}
+.block figure.shared-photo:nth-child(even){transform:rotate(.8deg)}
+.shared-photo a{position:relative;display:block;overflow:hidden;border-radius:4px;background:#ece6d9}
+.shared-photo a:after{position:absolute;right:8px;bottom:8px;display:grid;width:26px;height:26px;place-items:center;border:1px solid #fff9;border-radius:50%;background:#493840a6;color:white;font-size:14px;content:"↗";opacity:0;transition:opacity .2s ease}
+.shared-photo a:hover:after,.shared-photo a:focus-visible:after{opacity:1}
+.shared-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#eee8db;transition:transform .35s ease}
+.shared-photo a:hover img{transform:scale(1.025)}
+.block figure.shared-photo figcaption{padding:7px 3px 2px;color:#82635c;font-family:'Playfair Display',Georgia,serif;font-size:12px;text-align:center}
+.shared-album-empty{grid-column:1/-1;display:grid;justify-items:center;gap:5px;min-height:120px;padding:20px 15px;border:1px dashed #dfc694;border-radius:14px;background:#fffaf0a6;color:#808a7d;text-align:center}
+.shared-album-empty[hidden]{display:none}
+.shared-album-empty span{color:#bf6271;font-size:26px;line-height:1}
+.shared-album-empty p{max-width:340px;margin:0;font-size:13px;line-height:1.6}
+.shared-album-footnote{margin:12px 0 0;color:#8a8f80;font-size:11px;line-height:1.5;text-align:center}
+@keyframes album-photo-arrive{from{opacity:0;transform:translateY(12px) rotate(-2deg) scale(.96)}to{opacity:1;transform:translateY(0) rotate(-.7deg) scale(1)}}
+@media(max-width:520px){.shared-album{padding:16px 13px 15px;border-radius:17px}.shared-album:before{inset:7px;border-radius:12px}.shared-album-top{gap:11px}.shared-album-stamp{flex-basis:42px;width:42px;height:42px}.shared-album-top p{font-size:12px}.shared-album-upload{gap:9px}.shared-album-add{min-height:44px;padding:10px 14px;font-size:13px}.shared-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.block figure.shared-photo{padding:5px}.block figure.shared-photo figcaption{font-size:11px}.shared-album-empty{min-height:108px;padding:16px 10px}}
+@media(prefers-reduced-motion:reduce){.block figure.shared-photo{animation:none!important}.shared-album-add,.shared-photo img,.shared-photo a:after{transition:none!important}}

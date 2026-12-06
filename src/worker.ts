@@ -14,6 +14,10 @@ interface Env {
 const PRIVATE_HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
 const RESPONSE_TYPES = new Set(["poll", "question", "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish", "drawing", "capsule", "voucher", "mission"]);
 const MAX_UPLOAD = 12 * 1024 * 1024;
+const SHARED_ALBUM_DAY = 6;
+const SHARED_ALBUM_BLOCK = "shared-album";
+const SHARED_ALBUM_LIMIT = 8;
+const SHARED_PHOTO_TYPES = new Set(["image/webp", "image/png", "image/jpeg", "image/avif"]);
 
 function json(value: unknown, status = 200, headers: HeadersInit = {}): Response {
   return Response.json(value, { status, headers: { ...PRIVATE_HEADERS, ...headers } });
@@ -125,8 +129,74 @@ async function saveResponse(request: Request, env: Env): Promise<Response> {
 async function guestResponses(env: Env, day: number): Promise<Response> {
   const gift = await getGift(env.DB, day);
   if (!gift?.published || !isGiftAvailable(gift.published)) return error("Este regalo aún está cerrado.", 403);
-  const rows = await env.DB.prepare("SELECT block_id,value_json,updated_at FROM responses WHERE day=?1").bind(day).all<{ block_id: string; value_json: string; updated_at: string }>();
+  const rows = await env.DB.prepare("SELECT block_id,value_json,updated_at FROM responses WHERE day=?1 AND block_id!=?2").bind(day, SHARED_ALBUM_BLOCK).all<{ block_id: string; value_json: string; updated_at: string }>();
   return json({ responses: rows.results.map((row) => ({ blockId: row.block_id, value: JSON.parse(row.value_json), updatedAt: row.updated_at })) });
+}
+
+async function sharedAlbumGift(env: Env, day: number, preview: boolean): Promise<Gift | null> {
+  if (day !== SHARED_ALBUM_DAY) return null;
+  const stored = await getGift(env.DB, day);
+  const gift = preview ? stored?.draft : stored?.published;
+  if (!gift || (!preview && !isGiftAvailable(gift)) || !gift.blocks.some((block) => block.type === "album")) return null;
+  return gift;
+}
+
+async function sharedAlbumPhotoIds(env: Env): Promise<string[]> {
+  const row = await env.DB.prepare("SELECT value_json FROM responses WHERE day=?1 AND block_id=?2").bind(SHARED_ALBUM_DAY, SHARED_ALBUM_BLOCK).first<{ value_json: string }>();
+  if (!row) return [];
+  try {
+    const value: unknown = JSON.parse(row.value_json);
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id)) : [];
+  } catch { return []; }
+}
+
+async function guestAlbumPhotos(env: Env, day: number, preview: boolean): Promise<Response> {
+  if (day !== SHARED_ALBUM_DAY) return error("Álbum no encontrado.", 404);
+  if (!await sharedAlbumGift(env, day, preview)) return error("El álbum todavía está cerrado.", 403);
+  const ids = await sharedAlbumPhotoIds(env);
+  if (!ids.length) return json({ photos: [], limit: SHARED_ALBUM_LIMIT });
+  const placeholders = ids.map(() => "?").join(",");
+  const rows = await env.DB.prepare(`SELECT id,size,created_at FROM media WHERE mime LIKE 'image/%' AND id IN (${placeholders})`).bind(...ids).all<{ id: string; size: number; created_at: string }>();
+  const byId = new Map(rows.results.map((row) => [row.id, row]));
+  return json({
+    photos: ids.flatMap((id) => { const row = byId.get(id); return row ? [{ id, size: row.size, createdAt: row.created_at }] : []; }),
+    limit: SHARED_ALBUM_LIMIT,
+  });
+}
+
+async function uploadGuestAlbumPhoto(request: Request, env: Env, day: number, preview: boolean): Promise<Response> {
+  if (day !== SHARED_ALBUM_DAY) return error("Álbum no encontrado.", 404);
+  if (!await sharedAlbumGift(env, day, preview)) return error("El álbum todavía está cerrado.", 403);
+  const mime = (request.headers.get("Content-Type") || "").split(";")[0].toLowerCase();
+  const sizeHeader = Number(request.headers.get("Content-Length") || 0);
+  if (!SHARED_PHOTO_TYPES.has(mime) || sizeHeader > MAX_UPLOAD) return error("Elige una foto JPG, PNG, WebP o AVIF de hasta 12 MB.", 413);
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (!bytes.length || bytes.length > MAX_UPLOAD || !sniffMime(bytes, mime)) return error("Esta foto no se pudo leer. Prueba con otra imagen.", 415);
+
+  const currentIds = await sharedAlbumPhotoIds(env);
+  if (currentIds.length >= SHARED_ALBUM_LIMIT) return error("El álbum ya tiene sus 8 fotos. ♡", 409);
+
+  const id = crypto.randomUUID();
+  const extension = mime === "image/jpeg" ? "jpg" : mime.slice("image/".length);
+  const name = `recuerdo-de-ayer-${id.slice(0, 8)}.${extension}`;
+  const key = `media/${id}`;
+  const now = new Date().toISOString();
+  await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: mime } });
+  try {
+    await env.DB.prepare("INSERT INTO media(id,object_key,name,mime,size,created_at) VALUES(?1,?2,?3,?4,?5,?6)").bind(id, key, name, mime, bytes.length, now).run();
+    const result = await env.DB.prepare("INSERT INTO responses(id,day,block_id,kind,value_json,editable,created_at,updated_at) VALUES(?1,?2,?3,'album',json_array(?4),1,?5,?5) ON CONFLICT(day,block_id) DO UPDATE SET value_json=json_insert(responses.value_json,'$[#]',?4),updated_at=?5 WHERE json_array_length(responses.value_json)<?6")
+      .bind(crypto.randomUUID(), day, SHARED_ALBUM_BLOCK, id, now, SHARED_ALBUM_LIMIT).run();
+    if (result.meta.changes === 0) {
+      await env.DB.prepare("DELETE FROM media WHERE id=?1").bind(id).run();
+      await env.MEDIA.delete(key);
+      return error("El álbum ya tiene sus 8 fotos. ♡", 409);
+    }
+  } catch (cause) {
+    await env.DB.prepare("DELETE FROM media WHERE id=?1").bind(id).run();
+    await env.MEDIA.delete(key);
+    throw cause;
+  }
+  return json({ ok: true, id }, 201);
 }
 
 async function missYou(env: Env): Promise<Response> {
@@ -143,7 +213,10 @@ async function serveMedia(env: Env, id: string, admin: boolean): Promise<Respons
   if (!media) return error("Archivo no encontrado.", 404);
   if (!admin) {
     const gifts = await allGifts(env.DB);
-    const permitted = gifts.some(({ published }) => published && isGiftAvailable(published) && (published.coverMediaId === id || mediaIds(published.blocks).has(id)));
+    const listedInGift = gifts.some(({ published }) => published && isGiftAvailable(published) && (published.coverMediaId === id || mediaIds(published.blocks).has(id)));
+    const sharedAlbumIds = listedInGift ? [] : await sharedAlbumPhotoIds(env);
+    const sharedAlbum = sharedAlbumIds.includes(id) && Boolean(await sharedAlbumGift(env, SHARED_ALBUM_DAY, false));
+    const permitted = listedInGift || sharedAlbum;
     if (!permitted) return forbidden();
   }
   const object = await env.MEDIA.get(media.object_key);
@@ -199,6 +272,7 @@ async function mediaList(env: Env): Promise<Response> {
 async function removeMedia(env: Env, id: string): Promise<Response> {
   const row = await env.DB.prepare("SELECT object_key FROM media WHERE id=?1").bind(id).first<{ object_key: string }>();
   if (!row) return error("Archivo no encontrado.", 404);
+  if ((await sharedAlbumPhotoIds(env)).includes(id)) return error("Esta foto pertenece al álbum de ayer y no se puede borrar desde aquí.", 409);
   const gifts = await allGifts(env.DB);
   if (gifts.some(({ draft, published }) => draft.coverMediaId === id || mediaIds(draft.blocks).has(id) || (published && (published.coverMediaId === id || mediaIds(published.blocks).has(id))))) return error("Este archivo está en un regalo. Retíralo antes de eliminarlo.", 409);
   await env.MEDIA.delete(row.object_key);
@@ -207,7 +281,7 @@ async function removeMedia(env: Env, id: string): Promise<Response> {
 }
 
 async function adminResponses(env: Env): Promise<Response> {
-  const rows = await env.DB.prepare("SELECT id,day,block_id,kind,value_json,created_at,updated_at FROM responses ORDER BY updated_at DESC LIMIT 500").all<{ id: string; day: number; block_id: string; kind: string; value_json: string; created_at: string; updated_at: string }>();
+  const rows = await env.DB.prepare("SELECT id,day,block_id,kind,value_json,created_at,updated_at FROM responses WHERE block_id!=?1 ORDER BY updated_at DESC LIMIT 500").bind(SHARED_ALBUM_BLOCK).all<{ id: string; day: number; block_id: string; kind: string; value_json: string; created_at: string; updated_at: string }>();
   return json({ responses: rows.results.map((row) => ({ id: row.id, day: row.day, blockId: row.block_id, kind: row.kind, value: JSON.parse(row.value_json), createdAt: row.created_at, updatedAt: row.updated_at })) });
 }
 
@@ -349,6 +423,13 @@ export default {
         if (request.method === "GET" && !giftMatch[2]) return guestGift(env, day, preview, false);
         if (request.method === "POST" && giftMatch[2] === "open") return guestGift(env, day, preview, !preview);
         if (request.method === "GET" && giftMatch[2] === "responses") return guestResponses(env, day);
+      }
+      const albumMatch = path.match(/^\/api\/gifts\/(\d{1,2})\/photos$/);
+      if (albumMatch) {
+        const day = giftDay(albumMatch[1]);
+        if (!day) return error("Día inválido.");
+        if (request.method === "GET") return guestAlbumPhotos(env, day, preview);
+        if (request.method === "POST") return uploadGuestAlbumPhoto(request, env, day, preview);
       }
       if (path === "/api/respond" && request.method === "POST") return saveResponse(request, env);
       if (path === "/api/miss-you" && request.method === "POST") return missYou(env);

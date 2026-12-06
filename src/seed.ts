@@ -53,10 +53,10 @@ export const initialGifts: Gift[] = [
     ["voucher", { title: "Vale por un abrazo sin afán", detail: "Para usarlo hoy, tantas veces como quieras." }],
     ["polaroids", { mediaIds: [], captions: ["Aquí podrás guardar una foto de hoy cuando la tengamos."] }],
   ], "Ojalá podamos guardar este día con una sonrisa."),
-  gift(6, "Recuerdos", "Un álbum por llenar juntos", "camera", "box", [
-    ["album", { title: "Nuestros recuerdos", mediaIds: [], captions: [] }],
-    ["text", { text: "No voy a inventar una foto que todavía no he puesto aquí. Este espacio queda listo para nuestros recuerdos de verdad." }],
-  ]),
+  gift(6, "Fotos de ayer", "Ayer, en fotos", "camera", "box", [
+    ["text", { text: "Ayer compartimos un día muy bonito. Sube aquí las fotos que nos tomamos juntos para guardar este recuerdo y volver a verlo cuando queramos. ♡" }],
+    ["album", { title: "Nuestro álbum de ayer", mediaIds: [], captions: [] }],
+  ], "Ayer terminó, pero aquí nos queda un pedacito para volver a mirarlo cuando queramos. Gracias por hacerlo tan bonito. ♡"),
   gift(7, "Juego de memoria", "Encuentra las parejas", "spark", "box", [
     ["text", { text: "Un juego pequeño para pasar un rato bonito, sin horarios ni conexión compartida." }],
     ["memory", { pairs: ["♡", "✦", "☾", "❀", "♪", "☕"] }],

@@ -9,7 +9,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith(fetch(request).then(async response=>{await caches.delete(PRIVATE);return response}));return;
  }
  if(request.method==='GET'&&url.pathname.startsWith('/assets/')){event.respondWith((async()=>{const cache=await caches.open(SHELL),saved=await cache.match(request);if(saved)return saved;const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response})());return;}
- const privateGet=request.method==='GET'&&(/^\/api\/(session|calendar|gifts\/\d{1,2}|media\/[0-9a-f-]{36})$/.test(url.pathname));
+ const privateGet=request.method==='GET'&&(/^\/api\/(session|calendar|gifts\/\d{1,2}|gifts\/\d{1,2}\/photos|media\/[0-9a-f-]{36})$/.test(url.pathname));
  const giftOpen=request.method==='POST'&&/^\/api\/gifts\/\d{1,2}\/open$/.test(url.pathname);
  if(giftOpen){event.respondWith((async()=>{const cache=await caches.open(PRIVATE);try{const response=await fetch(request);if(response.ok){const key=new Request(url.pathname.replace(/\/open$/,'')+url.search,{credentials:'same-origin'});await cache.put(key,response.clone())}return response}catch{const key=new Request(url.pathname.replace(/\/open$/,'')+url.search,{credentials:'same-origin'});const cached=await cache.match(key);return cached||Response.json({error:'Este regalo necesita conexión para abrirse por primera vez.'},{status:503})}})());return;}
  if(privateGet){event.respondWith((async()=>{const cache=await caches.open(PRIVATE);try{const response=await fetch(request);if(response.ok)await cache.put(request,response.clone());return response}catch{return await cache.match(request)||Response.json({error:'Sin conexión.'},{status:503})}})());return;}

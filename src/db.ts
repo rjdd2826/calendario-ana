@@ -59,6 +59,15 @@ export async function ensureDatabase(db: D1Database): Promise<void> {
       db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES(?1,?2)").bind("day4_constellation_song_v1", "1"),
     ]);
   }
+  const daySixRevision = await db.prepare("SELECT value FROM settings WHERE key=?1").bind("day6_shared_photo_album_v2").first<{ value: string }>();
+  if (!daySixRevision) {
+    const sixthGift = JSON.stringify(initialGifts[5]);
+    const now = new Date().toISOString();
+    await db.batch([
+      db.prepare("UPDATE gifts SET draft_json=?1,published_json=?1,updated_at=?2,published_at=?2 WHERE day=6 AND NOT EXISTS (SELECT 1 FROM settings WHERE key=?3)").bind(sixthGift, now, "day6_shared_photo_album_v2"),
+      db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES(?1,?2)").bind("day6_shared_photo_album_v2", "1"),
+    ]);
+  }
 }
 
 export function bogotaDate(date = new Date()): string {
