@@ -1,9 +1,9 @@
 import type { Block, BlockType, Gift } from "./shared";
 
 type SeedBlock = [BlockType, Record<string, unknown>];
-const gift = (day: number, internalName: string, title: string, cover: string, wrap: string, blocks: SeedBlock[], finalMessage = "Gracias por abrir este pedacito de mí."): Gift => ({
+const gift = (day: number, internalName: string, title: string, cover: string, wrap: string, blocks: SeedBlock[], finalMessage = "Gracias por abrir este pedacito de mí.", background?: Gift["background"]): Gift => ({
   day, internalName, title, unlockDate: `2026-12-${String(day).padStart(2, "0")}`,
-  cover, palette: ["wine", "pine", "rose", "gold"][day % 4], wrap,
+  cover, palette: ["wine", "pine", "rose", "gold"][day % 4], wrap, ...(background ? { background } : {}),
   animation: day === 24 ? "finale" : wrap === "envelope" ? "fold" : "ribbon",
   effects: "gentle", finalMessage,
   blocks: blocks.map(([type, data], i): Block => ({ id: `d${day}-b${i + 1}`, type, data })),
@@ -61,9 +61,30 @@ export const initialGifts: Gift[] = [
     ["text", { text: "Un juego pequeño para pasar un rato bonito, sin horarios ni conexión compartida." }],
     ["memory", { pairs: ["♡", "✦", "☾", "❀", "♪", "☕"] }],
   ]),
-  gift(8, "Jardín", "Un jardín para ti", "flower", "box", [
-    ["garden", { items: ["Tu risa", "Tu curiosidad", "Tu ternura", "Lo bonito de hablar contigo", "Tu forma de cuidar"] }],
-  ]),
+  gift(8, "Velita de diciembre", "Una luz encendida para ti", "flower", "box", [
+    ["vela", {
+      nombre: "Ana",
+      firma: "Ricardo",
+      lineas: [
+        "Ana, esta noche de velitas enciendo una luz por ti.",
+        "Dicen que las velitas se prenden para pedir deseos, y yo ya sé cuál es el mío: pasar la vida contigo.",
+        "Quiero hacerte feliz en los días fáciles y también en los difíciles, abrazarte cuando el mundo pese y reírme contigo cuando todo salga mal.",
+        "Aunque ahora nos separe la distancia, cada kilómetro me recuerda lo mucho que te amo. Te amo inconmensurablemente, Ana, más de lo que alcanzan a decir las palabras.",
+        "Gracias por ser mi calma, mi risa y mi hogar.",
+        "Hoy, mañana y en cada diciembre que nos toque: te amo.",
+      ],
+      deseos: [
+        "Que nunca se apague tu sonrisa.",
+        "Que cada diciembre lo encendamos juntos, y cada velita sea por algo que ya cumplimos.",
+        "Que la distancia se vuelva cada vez más corta.",
+        "Que te sientas amada todos los días, incluso en los grises.",
+        "Que la vida entera nos alcance para querernos.",
+      ],
+      photos: ["/images/day-08/foto-1.jpg", "/images/day-08/foto-2.jpg", "/images/day-08/foto-3.jpg", "/images/day-08/foto-4.jpg"],
+      captions: ["Mi lugar favorito", "Contigo todo se calma", "Besos sin prisa", "Mil días así"],
+      positions: ["50% 40%", "72% 50%", "50% 50%", "50% 50%"],
+    }],
+  ], "Hoy enciendo esta lucecita por ti, por nosotros y por todos los diciembres bonitos que todavía nos esperan. Te amo demasiado, Ana. ♡", "midnight"),
   gift(9, "Abrazo", "Un abrazo que puedes llevar contigo", "heart", "box", [
     ["hug", { text: "Cierra un momento los ojos. Si estuviera ahí, te abrazaría así de fuerte." }],
   ]),

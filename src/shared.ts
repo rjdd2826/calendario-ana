@@ -4,7 +4,7 @@ export const BLOCK_TYPES = [
   "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish",
   "hidden", "reasons", "drawing", "countdown", "scratch", "puzzle", "constellation",
   "garden", "envelope", "universe", "memory", "hug", "polaroids", "roulette",
-  "kisses", "player", "book", "hiddenHearts", "capsule", "mission",
+  "kisses", "player", "book", "hiddenHearts", "capsule", "mission", "vela",
 ] as const;
 
 export type BlockType = typeof BLOCK_TYPES[number];
@@ -35,7 +35,7 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   reaction: "Reacción", message: "Mensaje de vuelta", wish: "Deseo", hidden: "Mensaje oculto",
   reasons: "Razones", drawing: "Dibujo o firma", countdown: "Cuenta regresiva interna",
   scratch: "Raspa y descubre", puzzle: "Rompecabezas", constellation: "Constelación",
-  garden: "Jardín", envelope: "Sobre secreto", universe: "Pequeño universo",
+  garden: "Jardín", envelope: "Sobre secreto", universe: "Pequeño universo", vela: "Velita encendida",
   memory: "Juego de memoria", hug: "Abrazo virtual", polaroids: "Polaroids",
   roulette: "Ruleta", kisses: "Máquina de besitos", player: "Reproductor de voz",
   book: "Libro de nuestra historia", hiddenHearts: "Encuentra corazones", capsule: "Cápsula del tiempo",
@@ -84,6 +84,7 @@ export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
   book: { pages: ["Un capítulo de nuestra historia", "Lo que me gusta de estar contigo", "Lo que sueño para nosotros"] },
   hiddenHearts: { items: ["Aquí estoy", "Te pienso", "Te quiero"] },
   capsule: { question: "¿Qué deseo quieres guardar para nuestro futuro?", editable: true },
+  vela: { nombre: "Ana", firma: "Ricardo", lineas: ["Enciendo esta velita pensando en ti."], deseos: ["Que nunca se apague tu sonrisa."], photos: [], captions: [], positions: [] },
 };
 
 export function newBlock(type: BlockType): Block {

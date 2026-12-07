@@ -44,6 +44,10 @@
 @keyframes voice-wave{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
 @media(max-width:680px){.door.is-wrapped{min-height:143px;padding:11px 4px 8px;gap:8px}.gift-package{width:min(86%,125px);height:90px;margin-top:7px}.gift-bow{top:-21px;transform:translateX(-50%) scale(.84)}.gift-tag{top:8px;left:8px}.gift-tag b{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.gift-package,.gift-glint,.audio-wave i{animation:none!important}.door.is-wrapped:hover .gift-package{animation:none!important}}
+.gift-ending.vela-ending{opacity:0;transform:translateY(10px);transition:opacity .65s ease-out,transform .65s cubic-bezier(.23,1,.32,1)}
+.gift-ending.vela-ending.is-revealed{opacity:1;transform:none}
+.gift-ending.vela-ending[hidden]{display:none!important}
+.guest-body.vela-page:after{content:none!important;animation:none!important}
 
 /* Regalos con papeles distintos y cajas que quedan abiertas al descubrirse. */
 .door.is-wrapped{border:1px dashed #dfa987;border-radius:21px;background:linear-gradient(145deg,#fffdf8d9,#fff1e7b8)!important;box-shadow:inset 0 0 0 4px #fff9,0 6px 17px #764c3316;overflow:visible}

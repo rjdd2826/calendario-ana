@@ -1,8 +1,10 @@
 import './style.css';
 import './constellation.css';
 import './album.css';
+import { mountVela } from './vela';
 import { mountMission } from './mission';
 let disposeMission: (() => void) | undefined;
+let disposeVela: (() => void) | undefined;
 import type { Block, Gift } from './shared';
 
 type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:string; coverMediaId?:string|null; palette:string; wrap:string; today:boolean };
@@ -76,6 +78,8 @@ function constellationBlock(d:Record<string,unknown>):string{
 
 function homeView(){
   disposeMission?.(); disposeMission=undefined;
+  disposeVela?.(); disposeVela=undefined;
+  document.body.classList.remove('vela-page');
   if(!calendar)return; const c=calendar;
   document.body.dataset.theme=c.settings.theme||'paper';
   const recipient=esc(c.settings.recipient||'Ana');
@@ -97,9 +101,12 @@ async function openGift(day:number){
 previewChannel?.addEventListener('message',async event=>{if(event.data?.type!=='saved')return;const day=Number(new URLSearchParams(location.search).get('day'));await loadCalendar();if(day){try{const result=await api(`${target(day)}?preview=1`);giftView(result.gift,true);}catch{}}});
 function giftView(g:Gift,isPreview:boolean){
   disposeMission?.(); disposeMission=undefined;
+  disposeVela?.(); disposeVela=undefined;
   photoRefreshTimers.forEach(timer=>window.clearInterval(timer));photoRefreshTimers=[];
   const endingWaitsForConstellation=g.blocks.some(b=>b.type==='constellation'&&Boolean(s(b.data,'videoSource')));
-  app.innerHTML=`${isPreview?'<div class="preview-badge">Vista previa privada · sin guardar progreso ni respuestas</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''}" ${endingWaitsForConstellation?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
+  const endingWaitsForVela=g.blocks.some(b=>b.type==='vela');
+  document.body.classList.toggle('vela-page',endingWaitsForVela);
+  app.innerHTML=`${isPreview?'<div class="preview-badge">Vista previa privada · sin guardar progreso ni respuestas</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
   wireBlocks(g,isPreview);scrollTo({top:0,behavior:'smooth'});
 }
@@ -108,6 +115,7 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
  const prompt=esc(s(d,'question')||s(d,'prompt')||s(d,'label'));
  const mediaBox=(mid:string,kind:'image'|'audio'|'video',alt='')=>{if(!mid)return `<div class="empty-media">${kind==='image'?'Aquí irá una foto especial':kind==='audio'?'Aquí podrás escuchar una nota de voz':'Aquí irá un video corto'}</div>`;const src=kind==='image'&&mid.startsWith('/')&&!mid.startsWith('//')?esc(mid):media(mid);return kind==='image'?`<div class="media-frame"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div>`:`<${kind} controls preload="none" src="${src}"></${kind}>`;};
  if(type==='mission')html='<div class="love-mission"></div>';
+ else if(type==='vela')html='<div class="day8-vela" data-vela></div>';
  else if(type==='title')html=`<h2>${esc(s(d,'text'))}</h2>`;
  else if(type==='subtitle')html=`<h3>${esc(s(d,'text'))}</h3>`;
  else if(type==='text')html=`<p>${fmt(s(d,'text'))}</p>`;
@@ -143,6 +151,11 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
 function wireBlocks(g:Gift,isPreview:boolean){
   app.querySelectorAll<HTMLElement>('.block').forEach(el=>{
     const block=g.blocks.find(b=>b.id===el.dataset.block)!; const d=block.data;
+    if(block.type==='vela') disposeVela=mountVela(el.querySelector<HTMLElement>('[data-vela]')!, {
+      nombre:s(d,'nombre')||'Ana', firma:s(d,'firma')||'Ricardo', lineas:arr(d.lineas), deseos:arr(d.deseos),
+      photos:arr(d.photos), captions:arr(d.captions), positions:arr(d.positions),
+      onComplete:()=>{const ending=el.closest('.gift-paper')?.querySelector<HTMLElement>('.vela-ending');if(ending){ending.hidden=false;requestAnimationFrame(()=>ending.classList.add('is-revealed'));}},
+    });
     if(block.type==='mission') disposeMission=mountMission(el.querySelector<HTMLElement>('.love-mission')!, { preview:isPreview, saved:responses[block.id], image:s(d,'imageSource')||'/images/dia-03-love.jpg', save:async value=>{await post('/api/respond',{id:crypto.randomUUID(),day:g.day,blockId:block.id,value});responses[block.id]=value;} });
     if(block.type==='album'&&g.day===6){
       const album=el.querySelector<HTMLElement>('[data-shared-album]')!,input=album.querySelector<HTMLInputElement>('[data-photo-files]')!,choose=album.querySelector<HTMLButtonElement>('[data-choose-photos]')!,grid=album.querySelector<HTMLElement>('[data-photo-grid]')!,empty=album.querySelector<HTMLElement>('[data-photo-empty]')!,status=album.querySelector<HTMLElement>('[data-photo-status]')!,counter=album.querySelector<HTMLElement>('[data-photo-count]')!;
