@@ -90,7 +90,7 @@ async function calendar(env: Env, preview: boolean): Promise<Response> {
         today: today === `2026-12-${String(day).padStart(2, "0")}`,
       };
     }),
-    openedCount: openedDays.size,
+    openedCount: preview ? 0 : openedDays.size,
     preview,
   });
 }
@@ -166,6 +166,7 @@ async function guestAlbumPhotos(env: Env, day: number, preview: boolean): Promis
 
 async function uploadGuestAlbumPhoto(request: Request, env: Env, day: number, preview: boolean): Promise<Response> {
   if (day !== SHARED_ALBUM_DAY) return error("Álbum no encontrado.", 404);
+  if (preview) return error("En la vista de revisión no se guardan fotos.", 403);
   if (!await sharedAlbumGift(env, day, preview)) return error("El álbum todavía está cerrado.", 403);
   const mime = (request.headers.get("Content-Type") || "").split(";")[0].toLowerCase();
   const sizeHeader = Number(request.headers.get("Content-Length") || 0);
@@ -207,15 +208,18 @@ async function missYou(env: Env): Promise<Response> {
   return json({ ok: true, count });
 }
 
-async function serveMedia(env: Env, id: string, admin: boolean): Promise<Response> {
+async function serveMedia(env: Env, id: string, admin: boolean, preview: boolean): Promise<Response> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return error("Archivo no encontrado.", 404);
   const media = await env.DB.prepare("SELECT object_key,mime,name FROM media WHERE id=?1").bind(id).first<{ object_key: string; mime: string; name: string }>();
   if (!media) return error("Archivo no encontrado.", 404);
   if (!admin) {
     const gifts = await allGifts(env.DB);
-    const listedInGift = gifts.some(({ published }) => published && isGiftAvailable(published) && (published.coverMediaId === id || mediaIds(published.blocks).has(id)));
+    const listedInGift = gifts.some(({ draft, published }) => {
+      const gift = preview ? draft : published;
+      return Boolean(gift && (preview || isGiftAvailable(gift)) && (gift.coverMediaId === id || mediaIds(gift.blocks).has(id)));
+    });
     const sharedAlbumIds = listedInGift ? [] : await sharedAlbumPhotoIds(env);
-    const sharedAlbum = sharedAlbumIds.includes(id) && Boolean(await sharedAlbumGift(env, SHARED_ALBUM_DAY, false));
+    const sharedAlbum = sharedAlbumIds.includes(id) && Boolean(await sharedAlbumGift(env, SHARED_ALBUM_DAY, preview));
     const permitted = listedInGift || sharedAlbum;
     if (!permitted) return forbidden();
   }
@@ -407,14 +411,20 @@ export default {
       if (path === "/") return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
       if (path === "/admin") return Response.redirect(new URL(localDemo ? "/admin.html" : "/", url), 302);
       if (path === "/admin.html") return localDemo ? env.ASSETS.fetch(new Request(new URL("/admin.html", url), request)) : Response.redirect(new URL("/", url), 302);
-      if (path === "/preview") return Response.redirect(new URL(localDemo ? "/?preview=1" : "/", url), 302);
+      if (path === "/preview") {
+        const page = await env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
+        const headers = new Headers(page.headers);
+        headers.set("Cache-Control", "no-store");
+        headers.set("X-Robots-Tag", "noindex, nofollow");
+        return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
+      }
       if (!path.startsWith("/api/")) return error("Ruta no encontrada.", 404);
       if (!sameOriginMutation(request)) return forbidden();
       await ensureDatabase(env.DB);
       if (path === "/api/session" && request.method === "GET") return json({ authenticated: false, role: null, date: bogotaDate(), greeting: greeting(bogotaHour()) });
       if (path === "/api/admin" || path.startsWith("/api/admin/")) return localDemo ? adminApi(request, env, path) : error("Ruta no encontrada.", 404);
       if (path === "/api/login" || path === "/api/logout") return error("Ruta no encontrada.", 404);
-      const preview = localDemo && url.searchParams.get("preview") === "1";
+      const preview = url.searchParams.get("preview") === "1";
       if (path === "/api/calendar" && request.method === "GET") return calendar(env, preview);
       const giftMatch = path.match(/^\/api\/gifts\/(\d{1,2})(?:\/(open|responses))?$/);
       if (giftMatch) {
@@ -431,10 +441,10 @@ export default {
         if (request.method === "GET") return guestAlbumPhotos(env, day, preview);
         if (request.method === "POST") return uploadGuestAlbumPhoto(request, env, day, preview);
       }
-      if (path === "/api/respond" && request.method === "POST") return saveResponse(request, env);
-      if (path === "/api/miss-you" && request.method === "POST") return missYou(env);
+      if (path === "/api/respond" && request.method === "POST") return preview ? error("La vista de revisión no guarda respuestas.", 403) : saveResponse(request, env);
+      if (path === "/api/miss-you" && request.method === "POST") return preview ? error("La vista de revisión no cambia el calendario.", 403) : missYou(env);
       const mediaMatch = path.match(/^\/api\/media\/([0-9a-f-]{36})$/i);
-      if (mediaMatch && request.method === "GET") return serveMedia(env, mediaMatch[1], localDemo);
+      if (mediaMatch && request.method === "GET") return serveMedia(env, mediaMatch[1], localDemo, preview);
       return error("Ruta no encontrada.", 404);
     } catch (cause) {
       console.error(JSON.stringify({ event: "request_error", path, method: request.method, message: cause instanceof Error ? cause.message : "unknown" }));
