@@ -6,6 +6,12 @@
 .caj-stage{width:min(100%,360px);margin:14px auto 2px}
 .caj-svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 15px 22px #0007);animation:caj-arrive .78s cubic-bezier(.23,1,.32,1) both}
 @keyframes caj-arrive{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.caj-start{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,250px);min-height:50px;margin:0 auto 3px;padding:8px 18px;border:1px solid #fff0c0;border-radius:999px;background:linear-gradient(135deg,#ffe8a6,#d6a84f 58%,#f5d58a);color:#332516;box-shadow:0 4px 0 #996c31,0 9px 18px #080d0870;font-size:14px;font-weight:800;transition:transform .14s ease,box-shadow .14s ease,filter .14s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.caj-start:active{transform:translateY(2px);box-shadow:0 2px 0 #996c31,0 5px 12px #080d0866}
+.caj-start:focus-visible{outline:3px solid #fff0c0;outline-offset:4px}
+.caj-start-icon{display:grid;width:27px;height:27px;place-items:center;border:1px solid #795324;border-radius:50%;background:#fff2c4;color:#805923;font-size:19px;line-height:1}
+.day11-cajita.is-playing .caj-start-icon{animation:caj-spin 5s linear infinite}
+@media(hover:hover) and (pointer:fine){.caj-start:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 6px 0 #996c31,0 12px 20px #080d0870}}
 .caj-platter{transform-box:fill-box;transform-origin:center;transition:filter .25s ease}
 .day11-cajita.is-playing .caj-platter{animation:caj-spin 7.5s linear infinite;filter:drop-shadow(0 0 8px #ffd88970)}
 @keyframes caj-spin{to{transform:rotate(360deg)}}

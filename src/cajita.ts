@@ -48,7 +48,7 @@ export function mountCajita(host: HTMLElement, options: MusicBoxOptions = {}): (
         <p>${esc(options.caption || 'Dale cuerda a la llave dorada y deja que esta melodía te acompañe. ♡')}</p>
       </header>
       <div class="caj-stage">
-        <svg class="caj-svg" viewBox="0 0 320 300" role="img" aria-label="Cajita musical de madera con un disco de vino tinto y detalles dorados">
+        <svg class="caj-svg" viewBox="0 0 320 300" aria-hidden="true">
           <defs>
             <linearGradient id="caj-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#69452e"/><stop offset=".48" stop-color="#37251d"/><stop offset="1" stop-color="#1d1514"/></linearGradient>
             <linearGradient id="caj-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c0"/><stop offset=".48" stop-color="#c9953c"/><stop offset="1" stop-color="#f4d58d"/></linearGradient>
@@ -86,7 +86,8 @@ export function mountCajita(host: HTMLElement, options: MusicBoxOptions = {}): (
           <text class="caj-key-label" x="268" y="205">dale cuerda</text>
         </svg>
       </div>
-      <p class="caj-status" data-caj-status role="status" aria-live="polite">Toca la llave dorada para escucharla. 🎵</p>
+      <button class="caj-start" data-caj-key type="button"><span class="caj-start-icon" aria-hidden="true">↻</span><span data-caj-label>Dale cuerda</span></button>
+      <p class="caj-status" data-caj-status role="status" aria-live="polite">Pulsa el botón dorado para escucharla. 🎵</p>
       <audio class="caj-audio" controls preload="metadata" playsinline src="${esc(audioUrl)}" aria-label="${esc(`Canción para ${nombre}`)}"></audio>
       <div class="caj-finale" data-caj-finale aria-live="polite" hidden>
         <span aria-hidden="true">✦　♡　✦</span>
@@ -97,14 +98,15 @@ export function mountCajita(host: HTMLElement, options: MusicBoxOptions = {}): (
   const root = host.querySelector<HTMLElement>('.day11-cajita')!;
   const svg = root.querySelector<SVGSVGElement>('.caj-svg')!;
   const audio = root.querySelector<HTMLAudioElement>('.caj-audio')!;
-  const key = root.querySelector<SVGGElement>('[data-caj-key]')!;
+  const key = root.querySelector<HTMLButtonElement>('[data-caj-key]')!;
+  const keyLabel = root.querySelector<HTMLElement>('[data-caj-label]')!;
   const progress = root.querySelector<SVGCircleElement>('.caj-progress')!;
   const status = root.querySelector<HTMLElement>('[data-caj-status]')!;
   const finale = root.querySelector<HTMLElement>('[data-caj-finale]')!;
   let windTimer = 0;
 
   const play = async () => {
-    if (audio.ended) audio.currentTime = 0;
+    if (audio.ended || !audio.paused) audio.currentTime = 0;
     svg.classList.add('is-winding');
     window.clearTimeout(windTimer);
     windTimer = window.setTimeout(() => svg.classList.remove('is-winding'), 720);
@@ -117,21 +119,18 @@ export function mountCajita(host: HTMLElement, options: MusicBoxOptions = {}): (
     }
   };
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    void play();
-  };
   const onPlay = () => {
     svg.classList.remove('is-winding', 'is-finished');
     root.classList.add('is-playing');
     finale.hidden = true;
     finale.classList.remove('is-visible');
+    keyLabel.textContent = 'Reiniciar canción';
     status.textContent = 'La melodía ya está sonando. Quédate un ratito con ella. ♡';
   };
   const onPause = () => {
     if (audio.ended) return;
     root.classList.remove('is-playing');
+    keyLabel.textContent = 'Seguir escuchando';
     status.textContent = 'La cajita quedó en pausa. Puedes seguir cuando quieras. ♡';
   };
   const onTimeUpdate = () => {
@@ -143,13 +142,13 @@ export function mountCajita(host: HTMLElement, options: MusicBoxOptions = {}): (
     root.classList.remove('is-playing');
     svg.classList.add('is-finished');
     progress.setAttribute('stroke-dashoffset', '0');
+    keyLabel.textContent = 'Volver a escuchar';
     status.textContent = 'La canción terminó, pero este pedacito de cariño se queda contigo. ♡';
     finale.hidden = false;
     requestAnimationFrame(() => finale.classList.add('is-visible'));
   };
 
   key.addEventListener('click', play);
-  key.addEventListener('keydown', onKeyDown);
   audio.addEventListener('play', onPlay);
   audio.addEventListener('pause', onPause);
   audio.addEventListener('timeupdate', onTimeUpdate);
@@ -158,7 +157,6 @@ export function mountCajita(host: HTMLElement, options: MusicBoxOptions = {}): (
   return () => {
     window.clearTimeout(windTimer);
     key.removeEventListener('click', play);
-    key.removeEventListener('keydown', onKeyDown);
     audio.removeEventListener('play', onPlay);
     audio.removeEventListener('pause', onPause);
     audio.removeEventListener('timeupdate', onTimeUpdate);
