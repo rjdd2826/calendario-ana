@@ -88,10 +88,19 @@ export const initialGifts: Gift[] = [
   gift(9, "Abrazo", "Un abrazo que puedes llevar contigo", "heart", "box", [
     ["hug", { text: "Cierra un momento los ojos. Si estuviera ahí, te abrazaría así de fuerte." }],
   ]),
-  gift(10, "Preguntas", "Unas preguntas para conocernos más", "moon", "box", [
-    ["poll", { question: "¿Qué plan tranquilo te gustaría compartir conmigo?", options: ["Cocinar algo rico", "Caminar sin afán", "Escuchar música", "Mirar el cielo"], editable: true }],
-    ["question", { question: "¿Qué cosa pequeña te ha hecho sonreír últimamente?", placeholder: "Cuéntamela si te nace...", editable: true }],
-  ]),
+  gift(10, "Boleto al reencuentro", "Una fecha para volver a abrazarte", "plane", "box", [
+    ["boleto", {
+      nombre: "Ana",
+      firma: "Ricardo",
+      encuentro: "2026-12-19",
+      incluye: [
+        "Un abrazo largo, de esos que no se sueltan hasta que tú digas.",
+        "Un plan bonito que tú elijas para disfrutar juntos.",
+        "Un ratito sin afán para hablar, reírnos y estar cerquita.",
+      ],
+      coupon: "Con este boleto tienes un cupón para pedirme un plan o un detalle que te haga ilusión cuando nos veamos el 19. Tú eliges y yo lo preparo con todo mi cariño. TE AMO, Ana. ♡",
+    }],
+  ], "El 19 aterriza este vuelo y empieza nuestro reencuentro. Con este boleto tienes un cupón para pedirme un plan o un detalle que te haga ilusión cuando nos veamos; tú eliges y yo lo preparo con todo mi cariño. Te amo demasiado, Ana. ♡", "midnight"),
   gift(11, "Nota de voz", "Una voz para cuando la necesites", "note", "box", [
     ["audio", { mediaId: "", title: "Una nota de voz especial" }],
     ["letter", { salutation: "Mientras llega el audio,", text: "Te dejo escrito algo que también quisiera decirte: estoy aquí, incluso en los días en que la distancia pesa un poco más.", signature: "Ricardo" }],

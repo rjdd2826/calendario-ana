@@ -2,9 +2,11 @@ import './style.css';
 import './constellation.css';
 import './album.css';
 import { mountVela } from './vela';
+import { mountBoleto } from './boleto';
 import { mountMission } from './mission';
 let disposeMission: (() => void) | undefined;
 let disposeVela: (() => void) | undefined;
+let disposeBoleto: (() => void) | undefined;
 import type { Block, Gift } from './shared';
 
 type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:string; coverMediaId?:string|null; palette:string; wrap:string; today:boolean };
@@ -18,7 +20,7 @@ const previewOpened = new Set<number>();
 let photoRefreshTimers:number[]=[];
 let effects = localStorage.getItem('ana-effects') !== 'off';
 let constellationAudio:AudioContext|undefined;
-const icons:Record<string,string> = {star:'✦',heart:'♡',note:'♫',moon:'☾',ribbon:'❀',camera:'▣',spark:'✧',flower:'✿',letter:'✉',book:'▤',sealed:'✦'};
+const icons:Record<string,string> = {star:'✦',heart:'♡',note:'♫',moon:'☾',ribbon:'❀',camera:'▣',spark:'✧',flower:'✿',letter:'✉',book:'▤',sealed:'✦',plane:'✈'};
 const esc = (v:unknown) => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const s = (d:Record<string,unknown>,k:string) => String(d[k]??'');
 const arr = (v:unknown):string[] => Array.isArray(v)?v.map(String):[];
@@ -79,7 +81,8 @@ function constellationBlock(d:Record<string,unknown>):string{
 function homeView(){
   disposeMission?.(); disposeMission=undefined;
   disposeVela?.(); disposeVela=undefined;
-  document.body.classList.remove('vela-page');
+  disposeBoleto?.(); disposeBoleto=undefined;
+  document.body.classList.remove('vela-page','boleto-page');
   if(!calendar)return; const c=calendar;
   document.body.dataset.theme=c.settings.theme||'paper';
   const recipient=esc(c.settings.recipient||'Ana');
@@ -102,11 +105,14 @@ previewChannel?.addEventListener('message',async event=>{if(event.data?.type!=='
 function giftView(g:Gift,isPreview:boolean){
   disposeMission?.(); disposeMission=undefined;
   disposeVela?.(); disposeVela=undefined;
+  disposeBoleto?.(); disposeBoleto=undefined;
   photoRefreshTimers.forEach(timer=>window.clearInterval(timer));photoRefreshTimers=[];
   const endingWaitsForConstellation=g.blocks.some(b=>b.type==='constellation'&&Boolean(s(b.data,'videoSource')));
   const endingWaitsForVela=g.blocks.some(b=>b.type==='vela');
+  const endingWaitsForBoleto=g.blocks.some(b=>b.type==='boleto');
   document.body.classList.toggle('vela-page',endingWaitsForVela);
-  app.innerHTML=`${isPreview?'<div class="preview-badge">Vista previa privada · sin guardar progreso ni respuestas</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
+  document.body.classList.toggle('boleto-page',endingWaitsForBoleto);
+  app.innerHTML=`${isPreview?'<div class="preview-badge">Vista previa privada · sin guardar progreso ni respuestas</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''} ${endingWaitsForBoleto?'boleto-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela||endingWaitsForBoleto)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
   wireBlocks(g,isPreview);scrollTo({top:0,behavior:'smooth'});
 }
@@ -116,6 +122,7 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
  const mediaBox=(mid:string,kind:'image'|'audio'|'video',alt='')=>{if(!mid)return `<div class="empty-media">${kind==='image'?'Aquí irá una foto especial':kind==='audio'?'Aquí podrás escuchar una nota de voz':'Aquí irá un video corto'}</div>`;const src=kind==='image'&&mid.startsWith('/')&&!mid.startsWith('//')?esc(mid):media(mid);return kind==='image'?`<div class="media-frame"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div>`:`<${kind} controls preload="none" src="${src}"></${kind}>`;};
  if(type==='mission')html='<div class="love-mission"></div>';
  else if(type==='vela')html='<div class="day8-vela" data-vela></div>';
+ else if(type==='boleto')html='<div class="day10-boleto" data-boleto></div>';
  else if(type==='title')html=`<h2>${esc(s(d,'text'))}</h2>`;
  else if(type==='subtitle')html=`<h3>${esc(s(d,'text'))}</h3>`;
  else if(type==='text')html=`<p>${fmt(s(d,'text'))}</p>`;
@@ -155,6 +162,11 @@ function wireBlocks(g:Gift,isPreview:boolean){
       nombre:s(d,'nombre')||'Ana', firma:s(d,'firma')||'Ricardo', lineas:arr(d.lineas), deseos:arr(d.deseos),
       photos:arr(d.photos), captions:arr(d.captions), positions:arr(d.positions),
       onComplete:()=>{const ending=el.closest('.gift-paper')?.querySelector<HTMLElement>('.vela-ending');if(ending){ending.hidden=false;requestAnimationFrame(()=>ending.classList.add('is-revealed'));}},
+    });
+    if(block.type==='boleto') disposeBoleto=mountBoleto(el.querySelector<HTMLElement>('[data-boleto]')!, {
+      nombre:s(d,'nombre')||'Ana', firma:s(d,'firma')||'Ricardo', encuentro:s(d,'encuentro')||'2026-12-19',
+      incluye:arr(d.incluye), coupon:s(d,'coupon'),
+      onComplete:()=>{const ending=el.closest('.gift-paper')?.querySelector<HTMLElement>('.boleto-ending');if(ending){ending.hidden=false;requestAnimationFrame(()=>ending.classList.add('is-revealed'));}},
     });
     if(block.type==='mission') disposeMission=mountMission(el.querySelector<HTMLElement>('.love-mission')!, { preview:isPreview, saved:responses[block.id], image:s(d,'imageSource')||'/images/dia-03-love.jpg', save:async value=>{await post('/api/respond',{id:crypto.randomUUID(),day:g.day,blockId:block.id,value});responses[block.id]=value;} });
     if(block.type==='album'&&g.day===6){
