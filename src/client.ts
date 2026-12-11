@@ -3,10 +3,12 @@ import './constellation.css';
 import './album.css';
 import { mountVela } from './vela';
 import { mountBoleto } from './boleto';
+import { mountCajita } from './cajita';
 import { mountMission } from './mission';
 let disposeMission: (() => void) | undefined;
 let disposeVela: (() => void) | undefined;
 let disposeBoleto: (() => void) | undefined;
+let disposeCajita: (() => void) | undefined;
 import type { Block, Gift } from './shared';
 
 type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:string; coverMediaId?:string|null; palette:string; wrap:string; today:boolean };
@@ -81,6 +83,7 @@ function homeView(){
   disposeMission?.(); disposeMission=undefined;
   disposeVela?.(); disposeVela=undefined;
   disposeBoleto?.(); disposeBoleto=undefined;
+  disposeCajita?.(); disposeCajita=undefined;
   document.body.classList.remove('vela-page','boleto-page');
   if(!calendar)return; const c=calendar;
   document.body.dataset.theme=c.settings.theme||'paper';
@@ -105,6 +108,7 @@ function giftView(g:Gift,isPreview:boolean){
   disposeMission?.(); disposeMission=undefined;
   disposeVela?.(); disposeVela=undefined;
   disposeBoleto?.(); disposeBoleto=undefined;
+  disposeCajita?.(); disposeCajita=undefined;
   photoRefreshTimers.forEach(timer=>window.clearInterval(timer));photoRefreshTimers=[];
   const endingWaitsForConstellation=g.blocks.some(b=>b.type==='constellation'&&Boolean(s(b.data,'videoSource')));
   const endingWaitsForVela=g.blocks.some(b=>b.type==='vela');
@@ -122,6 +126,7 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
  if(type==='mission')html='<div class="love-mission"></div>';
  else if(type==='vela')html='<div class="day8-vela" data-vela></div>';
  else if(type==='boleto')html='<div class="day10-boleto" data-boleto></div>';
+ else if(type==='audio'&&day===11)html='<div class="day11-musicbox" data-musicbox></div>';
  else if(type==='title')html=`<h2>${esc(s(d,'text'))}</h2>`;
  else if(type==='subtitle')html=`<h3>${esc(s(d,'text'))}</h3>`;
  else if(type==='text')html=`<p>${fmt(s(d,'text'))}</p>`;
@@ -157,6 +162,9 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
 function wireBlocks(g:Gift,isPreview:boolean){
   app.querySelectorAll<HTMLElement>('.block').forEach(el=>{
     const block=g.blocks.find(b=>b.id===el.dataset.block)!; const d=block.data;
+    if(block.type==='audio'&&g.day===11)disposeCajita=mountCajita(el.querySelector<HTMLElement>('[data-musicbox]')!, {
+      nombre:'Ana', audioUrl:s(d,'source')||'/audio/dia-11-cajita.mp3', title:s(d,'title'), caption:s(d,'caption'), reunion:s(d,'reunion')||'2026-12-19',
+    });
     if(block.type==='vela') disposeVela=mountVela(el.querySelector<HTMLElement>('[data-vela]')!, {
       nombre:s(d,'nombre')||'Ana', firma:s(d,'firma')||'Ricardo', lineas:arr(d.lineas), deseos:arr(d.deseos),
       photos:arr(d.photos), captions:arr(d.captions), positions:arr(d.positions),

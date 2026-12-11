@@ -101,10 +101,10 @@ export const initialGifts: Gift[] = [
       coupon: "Con este boleto tienes un cupón para pedirme un plan o un detalle que te haga ilusión cuando nos veamos el 19. Tú eliges y yo lo preparo con todo mi cariño. TE AMO, Ana. ♡",
     }],
   ], "El 19 aterriza este vuelo y empieza nuestro reencuentro. Con este boleto tienes un cupón para pedirme un plan o un detalle que te haga ilusión cuando nos veamos; tú eliges y yo lo preparo con todo mi cariño. Te amo demasiado, Ana. ♡", "midnight"),
-  gift(11, "Nota de voz", "Una voz para cuando la necesites", "note", "box", [
-    ["audio", { mediaId: "", title: "Una nota de voz especial" }],
-    ["letter", { salutation: "Mientras llega el audio,", text: "Te dejo escrito algo que también quisiera decirte: estoy aquí, incluso en los días en que la distancia pesa un poco más.", signature: "Ricardo" }],
-  ]),
+  gift(11, "Cajita musical", "Una melodía que me llevó a ti", "note", "box", [
+    ["text", { text: "Anoche escuché esta canción y me acordé de ti. Su sonido de cajita me hizo querer guardarla para ti; también me recordó cuánto te amo y todas las cosas bonitas que quiero vivir a tu lado. ♡" }],
+    ["audio", { source: "/audio/dia-11-cajita.mp3", title: "Una cajita de música para ti", caption: "Dale cuerda a la llave dorada y deja que esta melodía te acompañe. ♡", reunion: "2026-12-19" }],
+  ], "Ya falta poquito para volver a vernos el 19 de diciembre. Te guardo un abrazo enorme y te amo demasiado, Ana. ♡", "midnight"),
   gift(12, "Constelación", "Bajo el mismo cielo", "star", "box", [
     ["constellation", { items: ["Te pienso", "Te admiro", "Te acompaño", "Te extraño", "Te elijo", "Te quiero"] }],
   ]),
