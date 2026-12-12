@@ -12,14 +12,14 @@ type SnowglobeOptions = {
 
 type Flake = {
   x: number; y: number; vx: number; vy: number; angle: number; spin: number;
-  phase: number; size: number; shape: number; tint: number; alpha: number; awake: boolean;
+  phase: number; size: number; shape: number; tint: number; alpha: number;
 };
 
 const TAU = Math.PI * 2;
 const CENTER = 260;
 const RADIUS = 242;
 const COLORS = ['#fffaf0', '#e5f2f0', '#ffe4ad'];
-const SIZES = [1.4, 1.9, 2.6, 3.5, 4.7];
+const SIZES = [1.8, 2.4, 3.1, 4, 5.2, 6.6];
 const htmlEscapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => htmlEscapes[character]);
 
@@ -96,14 +96,14 @@ function makeScene(): string {
         <path d="M248 220l25-70 26 70z"/><path d="M250 194l23-64 24 64z"/><path d="M254 169l19-51 20 51z"/><path d="M270 219v16h8v-16z" fill="#68432b"/>
       </g>
       <g class="cgl-cabin">
-        <rect x="132" y="165" width="71" height="53" rx="2" fill="#cb765e"/>
-        <path d="M122 169l45-39 47 39z" fill="#793e46"/>
+        <rect x="132" y="165" width="71" height="53" rx="2" fill="#e994ad"/>
+        <path d="M122 169l45-39 47 39z" fill="#b64770"/>
         <path d="M126 168l41-35 43 35" fill="none" stroke="#f4e9d2" stroke-width="4" stroke-linejoin="round"/>
         <rect x="182" y="142" width="8" height="21" fill="#d7e6df"/><path d="M179 143h14v-4h-14z" fill="#fffaf0"/>
         <rect class="cgl-window cgl-window-one" x="142" y="180" width="16" height="15" rx="2" fill="#294553"/>
         <rect class="cgl-window cgl-window-two" x="178" y="180" width="16" height="15" rx="2" fill="#294553"/>
-        <path d="M150 181v13m-7-6h14m29-7v13m-7-6h14" stroke="#914d4a" stroke-width="1.4"/>
-        <rect x="161" y="190" width="15" height="28" rx="7" fill="#754b3a"/><circle cx="172" cy="204" r="1.3" fill="#edcf8d"/>
+        <path d="M150 181v13m-7-6h14m29-7v13m-7-6h14" stroke="#a94c6e" stroke-width="1.4"/>
+        <rect x="161" y="190" width="15" height="28" rx="7" fill="#99506c"/><circle cx="172" cy="204" r="1.3" fill="#edcf8d"/>
         <path d="M126 169q41-7 83 0" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/>
       </g>
       <g class="cgl-smoke" fill="none" stroke="#eaf4ed" stroke-width="2" stroke-linecap="round" opacity="0">
@@ -154,7 +154,7 @@ export function mountSnowglobe(host: HTMLElement, options: SnowglobeOptions): ()
   const plans = options.planes.slice(0, 6);
   host.innerHTML = `<div class="cgl-wrap">
     <div class="cgl-head"><span class="cgl-eyebrow">un pedacito de nuestros planes</span><h2>Nuestra casita de nieve</h2><p>${escapeHtml(options.intro)}</p></div>
-    <div class="cgl-globe" data-snowglobe-touch>${makeScene()}<canvas class="cgl-canvas" aria-hidden="true"></canvas><span class="cgl-shine" aria-hidden="true"></span></div>
+    <div class="cgl-globe" data-snowglobe-touch><div class="cgl-inner">${makeScene()}<canvas class="cgl-canvas" aria-hidden="true"></canvas><span class="cgl-shine" aria-hidden="true"></span></div></div>
     <button class="cgl-button" type="button"><span class="cgl-button-icon" aria-hidden="true">✧</span><span data-button-label>Agitar el globo</span><span class="cgl-button-tail" aria-hidden="true">↗</span></button>
     <p class="cgl-hint">También puedes moverlo con el dedo, mi amor ♡</p>
     <div class="cgl-progress-row"><span data-count>0 de ${plans.length} planes</span><span class="cgl-progress" role="progressbar" aria-label="Planes descubiertos" aria-valuemin="0" aria-valuemax="${plans.length}" aria-valuenow="0"><i data-progress style="--progress:0"></i></span></div>
@@ -164,7 +164,7 @@ export function mountSnowglobe(host: HTMLElement, options: SnowglobeOptions): ()
   </div>`;
 
   const globe = host.querySelector<HTMLElement>('[data-snowglobe-touch]')!;
-  const mover = host.querySelector<SVGSVGElement>('.cgl-svg')!;
+  const mover = host.querySelector<HTMLElement>('.cgl-inner')!;
   const canvas = host.querySelector<HTMLCanvasElement>('.cgl-canvas')!;
   const ctx = canvas.getContext('2d', { alpha: true })!;
   const button = host.querySelector<HTMLButtonElement>('.cgl-button')!;
@@ -183,11 +183,13 @@ export function mountSnowglobe(host: HTMLElement, options: SnowglobeOptions): ()
   let seed = 12021926;
   const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const flakes: Flake[] = [];
-  for (let i = 0; i < 245; i++) {
-    const y = CENTER + 40 + random() * 190;
-    const halfWidth = Math.sqrt(Math.max(0, RADIUS * RADIUS - (y - CENTER) ** 2));
-    const x = CENTER + (random() * 2 - 1) * halfWidth;
-    flakes.push({ x, y, vx: 0, vy: 0, angle: random() * TAU, spin: (random() - .5) * 1.1, phase: random() * TAU, size: Math.floor(random() * SIZES.length), shape: random() < .52 ? 0 : random() < .72 ? 1 : 2, tint: random() < .14 ? 2 : random() < .52 ? 1 : 0, alpha: .5 + random() * .48, awake: false });
+  const flakeCount = window.matchMedia('(max-width: 560px)').matches ? 760 : 1020;
+  for (let i = 0; i < flakeCount; i++) {
+    const angle = random() * TAU;
+    const radius = Math.pow(random(), .78) * (RADIUS - 5);
+    const x = CENTER + Math.cos(angle) * radius;
+    const y = CENTER + Math.sin(angle) * radius;
+    flakes.push({ x, y, vx: 0, vy: 0, angle: random() * TAU, spin: (random() - .5) * 1.1, phase: random() * TAU, size: Math.floor(random() * SIZES.length), shape: random() < .42 ? 0 : random() < .72 ? 1 : 2, tint: random() < .14 ? 2 : random() < .52 ? 1 : 0, alpha: .62 + random() * .38 });
   }
   const draw = () => {
     ctx.clearRect(0, 0, 520, 520);
@@ -209,10 +211,15 @@ export function mountSnowglobe(host: HTMLElement, options: SnowglobeOptions): ()
   let lastTime = 0;
   let energy = 0;
   let windX = 0;
-  let travelX = 0;
-  let travelY = 0;
+  let globeX = 0;
+  let globeY = 0;
+  let globeAngle = 0;
+  let globeVelocityX = 0;
+  let globeVelocityY = 0;
+  let globeAngularVelocity = 0;
   let aimX = 0;
   let aimY = 0;
+  let aimAngle = 0;
   let pointerDown = false;
   let pointerStartX = 0;
   let pointerStartY = 0;
@@ -224,62 +231,81 @@ export function mountSnowglobe(host: HTMLElement, options: SnowglobeOptions): ()
   const motionAllowed = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('no-effects');
 
   const animate = (now: number) => {
-    if (destroyed) return;
+    frame = 0;
+    if (destroyed || document.hidden || !motionAllowed()) { lastTime = 0; return; }
     const dt = Math.min(.04, Math.max(0, (now - (lastTime || now)) / 1000));
     lastTime = now;
-    const motion = motionAllowed();
-    if (motion) {
-      const spring = 1 - Math.exp(-dt * 11);
-      travelX += (aimX - travelX) * spring;
-      travelY += (aimY - travelY) * spring;
-      mover.style.transform = `translate3d(${travelX.toFixed(1)}px,${travelY.toFixed(1)}px,0) rotate(${(travelX * .11).toFixed(2)}deg)`;
-      energy *= Math.exp(-dt / 2.4);
-      windX *= Math.exp(-dt / 1.2);
-      const time = now / 1000;
-      for (const flake of flakes) {
-        if (!flake.awake) continue;
-        const swirl = energy * 66;
-        const ux = windX + swirl * (Math.sin(flake.y * .018 + time * 1.8 + flake.phase) + .36 * Math.sin(flake.x * .029 - time * 2.1));
-        const uy = 8 + flake.size * 2.5 + swirl * .34 * Math.cos(flake.x * .021 + time * 1.5 + flake.phase);
-        const follow = 1 - Math.exp(-dt * (1.4 + energy * .8));
-        flake.vx += (ux - flake.vx) * follow;
-        flake.vy += (uy - flake.vy) * follow;
-        flake.vy += (12 + flake.size * 3) * dt;
-        flake.x += (flake.vx + Math.sin(time * .8 + flake.phase) * (1 + energy * 5)) * dt;
-        flake.y += flake.vy * dt;
-        flake.angle += flake.spin * dt * (1 + Math.hypot(flake.vx, flake.vy) * .012);
-        const dx = flake.x - CENTER, dy = flake.y - CENTER, distance = Math.hypot(dx, dy), limit = RADIUS - 3;
-        if (distance > limit) {
-          const nx = dx / distance, ny = dy / distance;
-          flake.x = CENTER + nx * limit; flake.y = CENTER + ny * limit;
-          const normalSpeed = flake.vx * nx + flake.vy * ny;
-          if (normalSpeed > 0) { flake.vx -= normalSpeed * nx * 1.12; flake.vy -= normalSpeed * ny * 1.12; }
-          flake.vx *= .76; flake.vy *= .72;
-        }
-        const floor = CENTER + Math.sqrt(Math.max(0, limit * limit - (flake.x - CENTER) ** 2)) - 4;
-        if (flake.y >= floor) {
-          flake.y = floor; flake.vy = -Math.abs(flake.vy) * .12; flake.vx *= .71;
-          if (Math.abs(flake.vy) < 9 && Math.abs(flake.vx) < 9 && energy < .12) { flake.vy = 0; flake.vx = 0; flake.awake = false; }
-        }
+    const time = now / 1000;
+    const accelX = (aimX - globeX) * 170 - globeVelocityX * 19;
+    const accelY = (aimY - globeY) * 170 - globeVelocityY * 19;
+    const angularAccel = (aimAngle - globeAngle) * 190 - globeAngularVelocity * 18;
+    globeVelocityX += accelX * dt; globeVelocityY += accelY * dt; globeAngularVelocity += angularAccel * dt;
+    globeX += globeVelocityX * dt; globeY += globeVelocityY * dt; globeAngle += globeAngularVelocity * dt;
+    const floatX = Math.sin(time * .43) * 1.2, floatY = Math.sin(time * .7) * 1.8;
+    const floatAngle = Math.sin(time * .5) * .45;
+    mover.style.transform = `translate3d(${(globeX + floatX).toFixed(2)}px,${(globeY + floatY).toFixed(2)}px,0) rotate(${(globeAngle + floatAngle).toFixed(2)}deg)`;
+
+    energy *= Math.exp(-dt / 2.8);
+    windX *= Math.exp(-dt / 1.6);
+    for (const flake of flakes) {
+      const dx = flake.x - CENTER, dy = flake.y - CENTER;
+      const distance = Math.max(1, Math.hypot(dx, dy));
+      const nx = dx / distance, ny = dy / distance;
+      const swirl = (30 + 17 * Math.sin(time * .43 + flake.phase)) * (1 + energy * 3.8);
+      const radial = Math.sin(time * .57 + flake.phase) * (25 + energy * 105)
+        + Math.sin(time * .89 + flake.x * .018 + flake.phase) * (9 + energy * 18);
+      const breeze = Math.sin(time * .71 + flake.phase + flake.y * .012) * (9 + energy * 20) + windX * .22;
+      const ux = -ny * swirl + nx * radial + breeze;
+      const uy = nx * swirl + ny * radial + 4 + Math.sin(time * .83 + flake.phase + flake.x * .01) * (8 + energy * 20);
+      const follow = 1 - Math.exp(-dt * 2.1);
+      flake.vx += (ux - flake.vx) * follow;
+      flake.vy += (uy - flake.vy) * follow;
+      flake.x += flake.vx * dt;
+      flake.y += flake.vy * dt;
+      flake.angle += flake.spin * dt * (1 + Math.hypot(flake.vx, flake.vy) * .02);
+
+      const bx = flake.x - CENTER, by = flake.y - CENTER, nextDistance = Math.hypot(bx, by), limit = RADIUS - 5;
+      if (nextDistance > limit) {
+        const nx2 = bx / nextDistance, ny2 = by / nextDistance;
+        flake.x = CENTER + nx2 * limit; flake.y = CENTER + ny2 * limit;
+        const normalSpeed = flake.vx * nx2 + flake.vy * ny2;
+        if (normalSpeed > 0) { flake.vx -= normalSpeed * nx2 * 1.6; flake.vy -= normalSpeed * ny2 * 1.6; }
+        flake.vx *= .96; flake.vy *= .96;
       }
-      draw();
     }
-    const stillMoving = energy > .012 || Math.abs(travelX - aimX) > .2 || Math.abs(travelY - aimY) > .2 || flakes.some((flake) => flake.awake);
-    if (stillMoving && motion) frame = requestAnimationFrame(animate);
-    else { frame = 0; lastTime = 0; }
+    draw();
+    frame = requestAnimationFrame(animate);
+  };
+  const startAnimation = () => {
+    if (!frame && !destroyed && !document.hidden && motionAllowed()) frame = requestAnimationFrame(animate);
   };
   const wakeSnow = (force: number, direction = 0) => {
     if (!motionAllowed()) return;
     energy = Math.min(1.8, energy + force);
     windX = Math.max(-200, Math.min(200, windX + direction * 85 + (random() - .5) * 30));
     for (const flake of flakes) {
-      if (flake.awake) continue;
-      flake.awake = true;
-      flake.vx = (random() - .5) * (28 + force * 42) + direction * (40 + force * 24);
-      flake.vy = -(14 + random() * (28 + force * 30));
+      flake.vx += (random() - .5) * (30 + force * 64) + direction * (48 + force * 42);
+      flake.vy -= 18 + random() * (25 + force * 65);
     }
-    if (!frame) frame = requestAnimationFrame(animate);
+    globeVelocityX += (random() - .5) * 340 + direction * 210;
+    globeVelocityY -= 105 + force * 95;
+    globeAngularVelocity += (random() - .5) * 6.8 + direction * 2.5;
+    startAnimation();
   };
+  const handleVisibility = () => {
+    if (document.hidden) { if (frame) cancelAnimationFrame(frame); frame = 0; lastTime = 0; }
+    else startAnimation();
+  };
+  const handleMotionPreference = () => {
+    if (motionAllowed()) startAnimation();
+    else { if (frame) cancelAnimationFrame(frame); frame = 0; lastTime = 0; }
+  };
+  const effectsObserver = new MutationObserver(handleMotionPreference);
+  effectsObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  reducedMotion.addEventListener('change', handleMotionPreference);
+  document.addEventListener('visibilitychange', handleVisibility);
+  startAnimation();
 
   const revealPlan = () => {
     if (destroyed || stage >= plans.length) return;
@@ -333,18 +359,19 @@ export function mountSnowglobe(host: HTMLElement, options: SnowglobeOptions): ()
     if (!pointerDown || !motionAllowed()) return;
     const dx = event.clientX - pointerStartX, dy = event.clientY - pointerStartY;
     pointerMoved = Math.max(pointerMoved, Math.hypot(dx, dy));
-    aimX = Math.max(-28, Math.min(28, dx * .46)); aimY = Math.max(-20, Math.min(20, dy * .34));
+    aimX = Math.max(-42, Math.min(42, dx * .58)); aimY = Math.max(-33, Math.min(33, dy * .48));
+    aimAngle = Math.max(-10, Math.min(10, dx * .12));
     windX = Math.max(-210, Math.min(210, windX + (event.movementX || 0) * 2.2));
     energy = Math.min(1.8, energy + Math.hypot(event.movementX || 0, event.movementY || 0) * .008);
     wakeSnow(.04, Math.sign(event.movementX || 0));
   };
   const handlePointerUp = (event: PointerEvent) => {
     if (!pointerDown) return;
-    pointerDown = false; aimX = aimY = 0;
+    pointerDown = false; aimX = aimY = aimAngle = 0;
     try { if (globe.hasPointerCapture(event.pointerId)) globe.releasePointerCapture(event.pointerId); } catch { /* Pointer capture was already released. */ }
     if (!busy && stage < plans.length) revealPlan();
   };
-  const handleCancel = () => { pointerDown = false; aimX = aimY = 0; };
+  const handleCancel = () => { pointerDown = false; aimX = aimY = aimAngle = 0; };
   const handleButton = () => revealPlan();
 
   mover.style.transformOrigin = '50% 88%';
@@ -366,6 +393,9 @@ export function mountSnowglobe(host: HTMLElement, options: SnowglobeOptions): ()
     globe.removeEventListener('pointerup', handlePointerUp);
     globe.removeEventListener('pointercancel', handleCancel);
     globe.removeEventListener('lostpointercapture', handleCancel);
+    effectsObserver.disconnect();
+    reducedMotion.removeEventListener('change', handleMotionPreference);
+    document.removeEventListener('visibilitychange', handleVisibility);
     host.replaceChildren();
   };
 }
