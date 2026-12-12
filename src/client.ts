@@ -1,6 +1,7 @@
 import './style.css';
 import './constellation.css';
 import './album.css';
+import { mountSnowglobe } from './snowglobe';
 import { mountVela } from './vela';
 import { mountBoleto } from './boleto';
 import { mountCajita } from './cajita';
@@ -9,6 +10,7 @@ let disposeMission: (() => void) | undefined;
 let disposeVela: (() => void) | undefined;
 let disposeBoleto: (() => void) | undefined;
 let disposeCajita: (() => void) | undefined;
+let disposeSnowglobe: (() => void) | undefined;
 import type { Block, Gift } from './shared';
 
 type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:string; coverMediaId?:string|null; palette:string; wrap:string; today:boolean };
@@ -21,7 +23,7 @@ let responses:Record<string,unknown> = {};
 let photoRefreshTimers:number[]=[];
 let effects = localStorage.getItem('ana-effects') !== 'off';
 let constellationAudio:AudioContext|undefined;
-const icons:Record<string,string> = {star:'✦',heart:'♡',note:'♫',moon:'☾',ribbon:'❀',camera:'▣',spark:'✧',flower:'✿',letter:'✉',book:'▤',sealed:'✦',plane:'✈'};
+const icons:Record<string,string> = {star:'✦',heart:'♡',note:'♫',moon:'☾',ribbon:'❀',camera:'▣',spark:'✧',flower:'✿',letter:'✉',book:'▤',sealed:'✦',plane:'✈',snowglobe:'❄'};
 const esc = (v:unknown) => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const s = (d:Record<string,unknown>,k:string) => String(d[k]??'');
 const arr = (v:unknown):string[] => Array.isArray(v)?v.map(String):[];
@@ -84,6 +86,7 @@ function homeView(){
   disposeVela?.(); disposeVela=undefined;
   disposeBoleto?.(); disposeBoleto=undefined;
   disposeCajita?.(); disposeCajita=undefined;
+  disposeSnowglobe?.(); disposeSnowglobe=undefined;
   document.body.classList.remove('vela-page','boleto-page');
   if(!calendar)return; const c=calendar;
   document.body.dataset.theme=c.settings.theme||'paper';
@@ -109,13 +112,15 @@ function giftView(g:Gift,isPreview:boolean){
   disposeVela?.(); disposeVela=undefined;
   disposeBoleto?.(); disposeBoleto=undefined;
   disposeCajita?.(); disposeCajita=undefined;
+  disposeSnowglobe?.(); disposeSnowglobe=undefined;
   photoRefreshTimers.forEach(timer=>window.clearInterval(timer));photoRefreshTimers=[];
   const endingWaitsForConstellation=g.blocks.some(b=>b.type==='constellation'&&Boolean(s(b.data,'videoSource')));
   const endingWaitsForVela=g.blocks.some(b=>b.type==='vela');
   const endingWaitsForBoleto=g.blocks.some(b=>b.type==='boleto');
+  const endingWaitsForSnowglobe=g.blocks.some(b=>b.type==='snowglobe');
   document.body.classList.toggle('vela-page',endingWaitsForVela);
   document.body.classList.toggle('boleto-page',endingWaitsForBoleto);
-  app.innerHTML=`${isPreview?'<div class="preview-badge">Modo revisión · cualquiera con este enlace puede ver regalos futuros; las pruebas no se guardan</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''} ${endingWaitsForBoleto?'boleto-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela||endingWaitsForBoleto)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
+  app.innerHTML=`${isPreview?'<div class="preview-badge">Modo revisión · cualquiera con este enlace puede ver regalos futuros; las pruebas no se guardan</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''} ${endingWaitsForBoleto?'boleto-ending':''} ${endingWaitsForSnowglobe?'snowglobe-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela||endingWaitsForBoleto||endingWaitsForSnowglobe)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
   wireBlocks(g,isPreview);scrollTo({top:0,behavior:'smooth'});
 }
@@ -124,6 +129,7 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
  const prompt=esc(s(d,'question')||s(d,'prompt')||s(d,'label'));
  const mediaBox=(mid:string,kind:'image'|'audio'|'video',alt='')=>{if(!mid)return `<div class="empty-media">${kind==='image'?'Aquí irá una foto especial':kind==='audio'?'Aquí podrás escuchar una nota de voz':'Aquí irá un video corto'}</div>`;const src=kind==='image'&&mid.startsWith('/')&&!mid.startsWith('//')?esc(mid):media(mid);return kind==='image'?`<div class="media-frame"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div>`:`<${kind} controls preload="none" src="${src}"></${kind}>`;};
  if(type==='mission')html='<div class="love-mission"></div>';
+ else if(type==='snowglobe')html='<div data-snowglobe></div>';
  else if(type==='vela')html='<div class="day8-vela" data-vela></div>';
  else if(type==='boleto')html='<div class="day10-boleto" data-boleto></div>';
  else if(type==='audio'&&day===11)html='<div class="day11-musicbox" data-musicbox></div>';
@@ -162,6 +168,11 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
 function wireBlocks(g:Gift,isPreview:boolean){
   app.querySelectorAll<HTMLElement>('.block').forEach(el=>{
     const block=g.blocks.find(b=>b.id===el.dataset.block)!; const d=block.data;
+    if(block.type==='snowglobe') disposeSnowglobe=mountSnowglobe(el.querySelector<HTMLElement>('[data-snowglobe]')!, {
+      nombre:s(d,'nombre')||'Ana', firma:s(d,'firma')||'Ricardo', reunion:s(d,'reunion')||'2026-12-19',
+      intro:s(d,'intro')||'Agita el globito y descubre nuestros planes. ♡', planes:arr(d.planes), finalNote:s(d,'finalNote'),
+      onComplete:()=>{const ending=el.closest('.gift-paper')?.querySelector<HTMLElement>('.snowglobe-ending');if(ending){ending.hidden=false;requestAnimationFrame(()=>ending.classList.add('is-revealed'));}},
+    });
     if(block.type==='audio'&&g.day===11)disposeCajita=mountCajita(el.querySelector<HTMLElement>('[data-musicbox]')!, {
       nombre:'Ana', audioUrl:s(d,'source')||'/audio/dia-11-cajita.mp3', title:s(d,'title'), caption:s(d,'caption'), reunion:s(d,'reunion')||'2026-12-19',
     });

@@ -4,7 +4,7 @@ export const BLOCK_TYPES = [
   "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish",
   "hidden", "reasons", "drawing", "countdown", "scratch", "puzzle", "constellation",
   "garden", "envelope", "universe", "memory", "hug", "polaroids", "roulette",
-  "kisses", "player", "book", "hiddenHearts", "capsule", "mission", "vela", "boleto",
+  "kisses", "player", "book", "hiddenHearts", "capsule", "mission", "vela", "boleto", "snowglobe",
 ] as const;
 
 export type BlockType = typeof BLOCK_TYPES[number];
@@ -38,7 +38,7 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   garden: "Jardín", envelope: "Sobre secreto", universe: "Pequeño universo", vela: "Velita encendida", boleto: "Boleto al reencuentro",
   memory: "Juego de memoria", hug: "Abrazo virtual", polaroids: "Polaroids",
   roulette: "Ruleta", kisses: "Máquina de besitos", player: "Reproductor de voz",
-  book: "Libro de nuestra historia", hiddenHearts: "Encuentra corazones", capsule: "Cápsula del tiempo",
+  book: "Libro de nuestra historia", hiddenHearts: "Encuentra corazones", capsule: "Cápsula del tiempo", snowglobe: "Globo de nieve",
 };
 
 export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
@@ -86,6 +86,7 @@ export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
   capsule: { question: "¿Qué deseo quieres guardar para nuestro futuro?", editable: true },
   vela: { nombre: "Ana", firma: "Ricardo", lineas: ["Enciendo esta velita pensando en ti."], deseos: ["Que nunca se apague tu sonrisa."], photos: [], captions: [], positions: [] },
   boleto: { nombre: "Ana", firma: "Ricardo", encuentro: "2026-12-19", incluye: ["Un abrazo largo, de esos que no se sueltan hasta que tú digas.", "Un plan bonito que tú elijas para compartir juntos.", "Un ratito sin afán para hablar, reírnos y estar cerquita."], coupon: "Con este boleto tienes un cupón para pedirme un plan o un detalle que te haga ilusión cuando nos veamos el 19. Tú eliges y yo lo preparo con todo mi cariño. TE AMO, Ana. ♡" },
+  snowglobe: { nombre: "Ana", firma: "Ricardo", reunion: "2026-12-19", intro: "Agita el globito, mi amor. Cada vez que se mueva la nieve sale uno de esos planes que me hace ilusión hacer contigo. ♡", planes: ["Volver a verte el 19 y darte ese abrazo que te debo.", "Ir por algo rico y hablar de cualquier bobada.", "Tomarnos fotos para acordarnos de ese día.", "Reírnos juntos por cualquier bobada.", "Quedarme contigo un ratico más, aunque ya se haya acabado el plan.", "Seguir haciendo recuerdos así, poquito a poquito."], finalNote: "Lo que más quiero ahora es verte el 19, abrazarte mucho y pasar ese ratico contigo. Ya te extraño, pero saber que falta poquito me tiene feliz. Te amo demasiado, mi niña. ♡" },
 };
 
 export function newBlock(type: BlockType): Block {

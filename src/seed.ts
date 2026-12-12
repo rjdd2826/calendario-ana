@@ -105,9 +105,23 @@ export const initialGifts: Gift[] = [
     ["text", { text: "Anoche escuché esta canción y me acordé de ti. Su sonido de cajita me hizo querer guardarla para ti; también me recordó cuánto te amo y todas las cosas bonitas que quiero vivir a tu lado. ♡" }],
     ["audio", { source: "/audio/dia-11-cajita.mp3", title: "Una cajita de música para ti", caption: "Dale cuerda a la llave dorada y deja que esta melodía te acompañe. ♡", reunion: "2026-12-19" }],
   ], "Ya falta poquito para volver a vernos el 19 de diciembre. Te guardo un abrazo enorme y te amo demasiado, Ana. ♡", "midnight"),
-  gift(12, "Constelación", "Bajo el mismo cielo", "star", "box", [
-    ["constellation", { items: ["Te pienso", "Te admiro", "Te acompaño", "Te extraño", "Te elijo", "Te quiero"] }],
-  ]),
+  gift(12, "Nuestra casita de nieve", "Un montón de planes contigo", "snowglobe", "box", [
+    ["snowglobe", {
+      nombre: "Ana",
+      firma: "Ricardo",
+      reunion: "2026-12-19",
+      intro: "Agita el globito, mi amor. Cada vez que se mueva la nieve sale uno de esos planes que me hace ilusión hacer contigo. ♡",
+      planes: [
+        "Volver a verte el 19 y darte ese abrazo que te debo.",
+        "Ir por algo rico y hablar de cualquier bobada.",
+        "Tomarnos fotos para acordarnos de ese día.",
+        "Reírnos juntos por cualquier bobada.",
+        "Quedarme contigo un ratico más, aunque ya se haya acabado el plan.",
+        "Seguir haciendo recuerdos así, poquito a poquito.",
+      ],
+      finalNote: "Lo que más quiero ahora es verte el 19, abrazarte mucho y pasar ese ratico contigo. Ya te extraño, pero saber que falta poquito me tiene feliz. Te amo demasiado, mi niña. ♡",
+    }],
+  ], "Lo que más quiero es verte el 19 y disfrutar ese tiempo contigo sin afán. Ya falta poquito para volver a abrazarte. Te amo demasiado, Ana. ♡", "forest"),
   gift(13, "Cápsula de deseos", "Algo que queremos guardar", "moon", "box", [
     ["capsule", { question: "¿Qué deseo te gustaría dejar aquí para que lo leamos en otro momento?", editable: true }],
   ]),
