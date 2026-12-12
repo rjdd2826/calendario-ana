@@ -87,7 +87,7 @@ function homeView(){
   disposeBoleto?.(); disposeBoleto=undefined;
   disposeCajita?.(); disposeCajita=undefined;
   disposeSnowglobe?.(); disposeSnowglobe=undefined;
-  document.body.classList.remove('vela-page','boleto-page','snowglobe-page');
+  document.body.classList.remove('vela-page','boleto-page');
   if(!calendar)return; const c=calendar;
   document.body.dataset.theme=c.settings.theme||'paper';
   const recipient=esc(c.settings.recipient||'Ana');
@@ -120,7 +120,6 @@ function giftView(g:Gift,isPreview:boolean){
   const endingWaitsForSnowglobe=g.blocks.some(b=>b.type==='snowglobe');
   document.body.classList.toggle('vela-page',endingWaitsForVela);
   document.body.classList.toggle('boleto-page',endingWaitsForBoleto);
-  document.body.classList.toggle('snowglobe-page',endingWaitsForSnowglobe);
   app.innerHTML=`${isPreview?'<div class="preview-badge">Modo revisión · cualquiera con este enlace puede ver regalos futuros; las pruebas no se guardan</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''} ${endingWaitsForBoleto?'boleto-ending':''} ${endingWaitsForSnowglobe?'snowglobe-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela||endingWaitsForBoleto||endingWaitsForSnowglobe)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
   wireBlocks(g,isPreview);scrollTo({top:0,behavior:'smooth'});
