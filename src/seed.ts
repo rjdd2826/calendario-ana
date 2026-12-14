@@ -128,7 +128,7 @@ export const initialGifts: Gift[] = [
       firma: "Ricardo",
       anio: 2026,
       encuentros: [5, 19],
-      fotos: ["/images/day-13/foto-1.jpg", "/images/day-13/foto-2.jpg", "/images/day-13/foto-3.jpg", "/images/day-13/foto-4.jpg", "/images/dia-03-love.jpg"],
+      fotos: ["/images/day-13/foto-1.jpg", "/images/day-13/foto-2.jpg", "/images/day-13/foto-3.jpg", "/images/day-13/foto-4.jpg"],
       carta: [
         "Mi vida hermosa:",
         "Hoy quise escribirte una carta de verdad, hablándote como te hablo todos los días.",
@@ -141,9 +141,7 @@ export const initialGifts: Gift[] = [
         "Te amo, Ana. Más de lo que logro decirte.",
         "P. D.: duerme con Dios y la Virgen, como me dices tú casi todas las noches.",
       ],
-      notaChat: "Estas cifras salen del chat que conservamos, del 5 de noviembre al 12 de diciembre de 2026. Después de una pelea borré esa conversación y empezamos una nueva; por eso no incluyen lo que hemos hablado desde entonces. ♡",
-      imagenFrases: "/images/dia-02-corazon-frases.png",
-      pieFrases: "Son palabras lindas de nuestro chat, guardadas en este corazón. Cada frase me recuerda lo mucho que te amo, mi vida. ♡",
+      notaChat: "Estas cifras salen únicamente del chat que conservamos, del 5 de noviembre al 12 de diciembre de 2026. Después de una pelea borré el chat anterior y empezamos uno nuevo, así que aquí no aparecen los mensajes que hemos intercambiado desde entonces. ♡",
     }],
   ], "Estos números y recuerdos son solo una parte de todo lo que hemos vivido. Te amo demasiado, mi vida. ♡", "midnight"),
   gift(14, "Raspa y descubre", "Una frase escondida", "spark", "box", [

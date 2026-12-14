@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#162b26"><title>Una carta para ti · Día 13</title><style>/* carta.css */
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#162b26"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Dancing+Script:wght@600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet"><title>Para Ana · Día 13 · Una carta para ti</title><style>/* carta.css */
 .car-wrap{--oro:#f4d58d;text-align:center;color:#fff6e8}
 .car-tit{font-family:var(--vela-fuente,'Dancing Script',cursive);font-size:2.1rem;color:var(--oro);line-height:1.1}
 .car-sub{font-size:.85rem;opacity:.8;margin:4px 8px 12px}
+.car-note{display:grid;grid-template-columns:24px 1fr;gap:9px;align-items:start;margin:0 2px 13px;padding:10px 12px;border:1px solid rgba(244,213,141,.28);border-radius:14px;background:rgba(255,255,255,.04);color:rgba(255,246,232,.88);text-align:left}
+.car-note[hidden]{display:none}
+.car-note-icon{display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:50%;border:1px solid rgba(244,213,141,.45);color:var(--oro);font:600 12px/1 Georgia,serif}
+.car-note strong{display:block;margin:0 0 2px;color:var(--oro);font-family:'Playfair Display',Georgia,serif;font-size:.83rem;font-weight:600}
+.car-note p{margin:0;font-size:.75rem;line-height:1.45;opacity:.9}
 .car-esc{position:relative;width:100%;aspect-ratio:3/4.3;border-radius:22px;overflow:hidden;background:#150b12;box-shadow:0 22px 50px rgba(0,0,0,.55);border:1px solid rgba(244,213,141,.3);isolation:isolate;animation:car-in 1s cubic-bezier(.2,1.2,.4,1)}
 @keyframes car-in{from{opacity:0;transform:translateY(30px) scale(.95)}}
 .car-f{position:absolute;inset:-7%;background-size:cover;background-position:center;opacity:0;transition:opacity 2.8s ease;animation:car-kb 18s ease-in-out infinite alternate}
@@ -49,6 +54,7 @@
 .car-cand .c2{margin-top:6px;font-size:.85rem;opacity:.8}
 .car-cand.no{animation:car-sk .45s}
 @keyframes car-sk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:360px){.car-note{padding:9px 10px;grid-template-columns:22px 1fr}.car-note p{font-size:.72rem}.car-txt p{font-size:1.22rem}.car-papel{padding:18px 15px}}
 @media (prefers-reduced-motion:reduce){.car-wrap *{animation:none!important}}
 
 /* v2: números en historias, controles, corazones */
@@ -73,16 +79,12 @@
 .car-rel.on,.car-num.on,.car-aud.on{display:block}
 .car-h{position:absolute;z-index:5;bottom:-24px;color:#ff9eb5;pointer-events:none;opacity:0;animation:car-sube 7s ease-in forwards}
 @keyframes car-sube{10%{opacity:.85}to{opacity:0;transform:translateY(-520px) rotate(25deg)}}
-body{margin:0;padding:calc(24px + env(safe-area-inset-top,0px)) 14px calc(50px + env(safe-area-inset-bottom,0px));color:#fff6e8;font-family:'Nunito',system-ui,sans-serif;background:radial-gradient(ellipse at 50% 15%,#24493f,#162b26 60%,#0c1a17);background-attachment:fixed;min-height:100vh}#demo{max-width:420px;margin:0 auto}#rs{display:block;margin:26px auto 0;background:none;border:0;color:#f4d58d;opacity:.4;cursor:pointer;font-family:inherit}
+body{margin:0;padding:calc(24px + env(safe-area-inset-top,0px)) 14px calc(50px + env(safe-area-inset-bottom,0px));color:#fff6e8;font-family:'Nunito',system-ui,sans-serif;background:radial-gradient(ellipse at 50% 15%,#24493f,#162b26 60%,#0c1a17);background-attachment:fixed;min-height:100vh}
+body.in-frame{min-height:0;padding:18px 14px 20px}
+#demo{max-width:420px;margin:0 auto}
+#rs{display:block;margin:26px auto 0;background:none;border:0;color:#f4d58d;opacity:.4;cursor:pointer;font-family:inherit}
 /* La carta se muestra dentro del regalo del día 13. */
 .car-tit{display:none}
-.car-heart-memory{max-width:260px;margin:20px auto 16px;padding:8px 8px 11px;border:1px solid #ead8b7;border-radius:5px;background:#fffaf0;box-shadow:0 10px 24px rgba(38,18,20,.2);transform:rotate(-1deg);animation:car-memory-in .85s cubic-bezier(.2,1.2,.4,1) both}
-.car-heart-memory[hidden]{display:none}
-.car-heart-memory img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:3px}
-.car-heart-memory figcaption{padding:9px 6px 0;color:#81424c;font-family:'Playfair Display',Georgia,serif;font-size:.78rem;line-height:1.55;text-align:center}
-@keyframes car-memory-in{from{opacity:0;transform:translateY(20px) rotate(3deg) scale(.96)}to{opacity:1;transform:translateY(0) rotate(-1deg) scale(1)}}
-@media(max-width:360px){.car-heart-memory{max-width:215px}}
-@media(prefers-reduced-motion:reduce){.car-heart-memory{animation:none}}
 </style></head><body><div id="demo"></div><button id="rs" type="button">volver a probar</button><script>function crearCarta(host, opts){
   opts = opts || {};
   var nombre = opts.nombre || 'Ana', firma = opts.firma || 'Ricardo', anio = opts.anio || 2026, enc = opts.encuentros || [5, 19];
@@ -111,25 +113,26 @@ body{margin:0;padding:calc(24px + env(safe-area-inset-top,0px)) 14px calc(50px +
     {pre: 'Y hablamos de casarnos', n: 88, post: 'veces', sub: 'Los dos queremos lo mismo.'},
     {pre: 'Son solo 38 días', txt: 'Y quiero muchos más contigo', sub: ''}
   ];
-  if (opts.notaChat) numeros = numeros.concat([{pre: 'Una aclaración para ti', txt: 'Solo cuenta el chat anterior', sub: opts.notaChat}]);
   var T = [], th = 0, ip = 0, hi = 0, run = 0, estado = 0, ctx = null, master = null, iv = 0, tNext = 0, bar = 0, sonido = true;
   var mm = null, ahora = new Date();
   for (var j = 0; j < enc.length; j++) if (ahora < new Date(anio, 11, enc[j], 23, 59)){ mm = enc[j]; break }
   var fd = ''; fotos.forEach(function(s, i){ fd += '<div class="car-f" style="background-image:url(\'' + s + '\');animation-delay:' + (-i * 4) + 's"></div>' });
   host.innerHTML = '<div class="car-wrap"><div class="car-tit">Una carta para ti</div><div class="car-sub">Ábrela con calma. Es para leerla despacio.</div>' +
+    '<aside class="car-note" role="note" hidden><span class="car-note-icon" aria-hidden="true">i</span><div><strong>Sobre estas cifras</strong><p class="car-note-text"></p></div></aside>' +
     '<div class="car-esc"><div class="car-fotos">' + fd + '</div><div class="car-vel"></div><button class="car-snd" type="button" aria-label="Sonido">♪</button>' +
     '<div class="car-sobre"><div class="car-cuerpo"></div><div class="car-izq"></div><div class="car-der"></div><div class="car-bajo"></div><div class="car-solapa"></div>' +
     '<div class="car-sello" role="button" tabindex="0" aria-label="Abrir la carta">♥</div><div class="car-hint">Toca el sello</div></div>' +
-    '<div class="car-hist"><div class="car-pbs"></div><div class="car-sl"></div></div><div class="car-papel"><div class="car-txt"></div><figure class="car-heart-memory" hidden><img alt="Corazón con palabras lindas que nos hemos dicho"><figcaption></figcaption></figure><div class="car-fir"></div></div><div class="car-final"></div></div>' +
+    '<div class="car-hist"><div class="car-pbs"></div><div class="car-sl"></div></div><div class="car-papel"><div class="car-txt"></div><div class="car-fir"></div></div><div class="car-final" aria-live="polite"></div></div>' +
     '<div class="car-ctrl"><button class="car-rel" type="button">Leer la carta otra vez</button><button class="car-num" type="button">Ver nuestros números</button><button class="car-aud" type="button">🎧 Escucha esto</button></div>' +
     '<div class="car-cand" role="button" tabindex="0"><div class="c1">🔒 Una más, para el día que nos casemos</div><div class="c2">Esta la guardo para ese día.</div></div></div>';
-  var w = host.querySelector('.car-wrap'), esc = w.querySelector('.car-esc'), papel = w.querySelector('.car-papel'), txt = w.querySelector('.car-txt'), fir = w.querySelector('.car-fir'),
+  var w = host.querySelector('.car-wrap'), note = w.querySelector('.car-note'), esc = w.querySelector('.car-esc'), papel = w.querySelector('.car-papel'), txt = w.querySelector('.car-txt'), fir = w.querySelector('.car-fir'),
       fin = w.querySelector('.car-final'), sello = w.querySelector('.car-sello'), snd = w.querySelector('.car-snd'), rel = w.querySelector('.car-rel'), num = w.querySelector('.car-num'), aud = w.querySelector('.car-aud'), hist = w.querySelector('.car-hist'), pbs = w.querySelector('.car-pbs'), sl = w.querySelector('.car-sl'), au = opts.audio ? new Audio(opts.audio) : null, cand = w.querySelector('.car-cand'),
       fs = w.querySelectorAll('.car-f');
-  var heartCard = w.querySelector('.car-heart-memory'), heartImage = heartCard.querySelector('img'), heartCaption = heartCard.querySelector('figcaption');
-  var heartSource = typeof opts.imagenFrases === 'string' && /^\/images\/[a-z0-9/_-]+\.(?:jpg|jpeg|png|webp)$/i.test(opts.imagenFrases) ? opts.imagenFrases : '';
-  heartCard.hidden = !heartSource;
-  if (heartSource) { heartImage.src = heartSource; heartCaption.textContent = opts.pieFrases || 'Son palabras lindas de nuestro chat, guardadas en este corazón. Te amo demasiado, mi vida. ♡'; }
+  var resizeObserver = null;
+  if (typeof opts.notaChat === 'string' && opts.notaChat.trim()) {
+    note.hidden = false;
+    note.querySelector('.car-note-text').textContent = opts.notaChat;
+  }
   // ---- música suave (original): piano y colchón, Am - F - C - G, 60 BPM
   function fq(n){ var l = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11}[n[0]]; return 440 * Math.pow(2, (l + 12 * (+n.slice(1) + 1) - 69) / 12) }
   function pian(n, t, pk, dur){ var f = fq(n); [[1, 1], [2, .32], [3, .12]].forEach(function(p){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * p[0];
@@ -172,12 +175,16 @@ body{margin:0;padding:calc(24px + env(safe-area-inset-top,0px)) 14px calc(50px +
     })();
   }
   function terminar(id){
+    if (id !== run) return;
     fir.innerHTML = 'Tuyo siempre,<b>' + escapar(firma) + '</b>'; fir.classList.add('on'); papel.scrollTop = papel.scrollHeight;
     T.push(setTimeout(function(){
       if (id !== run) return; papel.classList.add('off'); esc.classList.add('fin'); foto(0);
       fin.innerHTML = '<p>' + cuenta() + '</p><p class="n">' + escapar(nombre) + ' ♥ ' + escapar(firma) + '</p>'; estado = 3;
       if (window.parent !== window) window.parent.postMessage({type:'day13:complete'}, window.location.origin);
-      T.push(setTimeout(function(){ rel.classList.add('on'); if (numeros.length) num.classList.add('on'); if (au) aud.classList.add('on'); cand.classList.add('on') }, 3500));
+      T.push(setTimeout(function(){
+        if (id !== run) return;
+        rel.classList.add('on'); if (numeros.length) num.classList.add('on'); if (au) aud.classList.add('on'); cand.classList.add('on');
+      }, 3500));
       ip = setInterval(function(){ var c = document.createElement('i'); c.className = 'car-h'; c.textContent = '♥'; c.style.left = (8 + Math.random() * 84) + '%'; c.style.fontSize = (10 + Math.random() * 16) + 'px'; c.style.animationDuration = (5 + Math.random() * 4) + 's'; esc.appendChild(c); T.push(setTimeout(function(){ c.remove() }, 9500)) }, 650);
     }, 4500));
   }
@@ -201,7 +208,7 @@ body{margin:0;padding:calc(24px + env(safe-area-inset-top,0px)) 14px calc(50px +
     th = setTimeout(function(){ historias(i + 1) }, 6200); T.push(th);
   }
   hist.onclick = function(e){ var r = hist.getBoundingClientRect(); if (e.clientX - r.left < r.width * .3) historias(Math.max(0, hi - 1)); else historias(hi + 1) };
-  function carta0(){ papel.classList.add('on'); run++; T.push(setTimeout(function(){ escribe(0, run) }, 1300)) }
+  function carta0(){ papel.classList.remove('off'); papel.classList.add('on'); run++; T.push(setTimeout(function(){ escribe(0, run) }, 1300)) }
   function abrir(){
     if (estado) return; estado = 1; musica(); try { navigator.vibrate && navigator.vibrate(30) } catch(e){}
     esc.classList.add('rompe'); crumbs();
@@ -210,19 +217,36 @@ body{margin:0;padding:calc(24px + env(safe-area-inset-top,0px)) 14px calc(50px +
     T.push(setTimeout(function(){ estado = 2; numeros.length ? historias(0) : carta0() }, 2700));
   }
   sello.onclick = abrir; sello.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') abrir() };
-  rel.onclick = function(){ clearInterval(ip); run++; estado = 2; txt.innerHTML = ''; fir.classList.remove('on'); fin.innerHTML = ''; esc.classList.remove('fin'); papel.classList.remove('off'); papel.scrollTop = 0; rel.classList.remove('on'); escribe(0, run) };
-  num.onclick = function(){ clearInterval(ip); run++; estado = 2; papel.classList.remove('on'); papel.classList.add('off'); esc.classList.remove('fin'); fin.innerHTML = ''; rel.classList.remove('on'); num.classList.remove('on'); aud.classList.remove('on'); txt.innerHTML = ''; fir.classList.remove('on'); papel.classList.remove('off'); historias(0) };
+  rel.onclick = function(){ clearInterval(ip); T.forEach(clearTimeout); T = []; run++; estado = 2; txt.innerHTML = ''; fir.classList.remove('on'); fin.innerHTML = ''; esc.classList.remove('fin'); papel.classList.remove('off'); papel.classList.add('on'); papel.scrollTop = 0; rel.classList.remove('on'); num.classList.remove('on'); aud.classList.remove('on'); cand.classList.remove('on'); escribe(0, run) };
+  num.onclick = function(){ clearInterval(ip); T.forEach(clearTimeout); T = []; run++; estado = 2; papel.classList.remove('on'); papel.classList.remove('off'); esc.classList.remove('fin'); fin.innerHTML = ''; rel.classList.remove('on'); num.classList.remove('on'); aud.classList.remove('on'); cand.classList.remove('on'); txt.innerHTML = ''; fir.classList.remove('on'); historias(0) };
   aud.onclick = function(){ if (!au) return; if (au.paused){ au.play(); aud.textContent = '⏸ Pausar'; if (master) master.gain.setTargetAtTime(.12, ctx.currentTime, .3) } else { au.pause(); aud.textContent = '🎧 Escucha esto'; if (master) master.gain.setTargetAtTime(sonido ? .6 : 0, ctx.currentTime, .3) } };
   if (au) au.onended = function(){ aud.textContent = '🎧 Escucha esto'; if (master) master.gain.setTargetAtTime(sonido ? .6 : 0, ctx.currentTime, .6) };
   cand.onclick = function(){ cand.classList.remove('no'); void cand.offsetWidth; cand.classList.add('no'); cand.querySelector('.c2').textContent = 'Todavía no, mi amor. Esa la abrimos juntos.' };
-  return { destroy: function(){ run++; clearInterval(ip); clearTimeout(th); if (au) au.pause(); T.forEach(clearTimeout); clearInterval(iv); try { ctx && ctx.close() } catch(e){} } };
+  if (window.parent !== window && window.ResizeObserver){
+    var reportHeight = function(){
+      var height = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({type:'day13:resize', height:height}, window.location.origin);
+    };
+    resizeObserver = new ResizeObserver(reportHeight);
+    resizeObserver.observe(document.body);
+    requestAnimationFrame(reportHeight);
+  }
+  return { destroy: function(){ run++; clearInterval(ip); clearTimeout(th); if (au) au.pause(); T.forEach(clearTimeout); clearInterval(iv); if (resizeObserver) resizeObserver.disconnect(); try { ctx && ctx.close() } catch(e){} } };
 }
-var instancia=null, opcionesActuales={};
-window.addEventListener('message',function(event){
-  if(event.source!==window.parent||event.origin!==window.location.origin||!event.data||event.data.type!=='day13:init')return;
-  opcionesActuales=event.data.options||{};
-  if(instancia)instancia.destroy();
-  instancia=crearCarta(document.getElementById('demo'),opcionesActuales);
+var instancia = null, opcionesActuales = {
+  fotos: ['/images/day-13/foto-1.jpg', '/images/day-13/foto-2.jpg', '/images/day-13/foto-3.jpg', '/images/day-13/foto-4.jpg']
+};
+if (window.parent !== window) document.body.classList.add('in-frame');
+window.addEventListener('message', function(event){
+  if (event.source !== window.parent || event.origin !== window.location.origin || !event.data || event.data.type !== 'day13:init') return;
+  opcionesActuales = event.data.options || opcionesActuales;
+  if (instancia) instancia.destroy();
+  instancia = crearCarta(document.getElementById('demo'), opcionesActuales);
 });
-document.getElementById('rs').onclick=function(){if(!instancia)return;instancia.destroy();instancia=crearCarta(document.getElementById('demo'),opcionesActuales)};
+if (window.parent === window) {
+  instancia = crearCarta(document.getElementById('demo'), opcionesActuales);
+} else {
+  window.parent.postMessage({type:'day13:ready'}, window.location.origin);
+}
+document.getElementById('rs').onclick = function(){ if (!instancia) return; instancia.destroy(); instancia = crearCarta(document.getElementById('demo'), opcionesActuales); };
 </script></body></html>

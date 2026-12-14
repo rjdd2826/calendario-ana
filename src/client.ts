@@ -84,6 +84,7 @@ function constellationBlock(d:Record<string,unknown>):string{
 }
 
 function homeView(){
+  disposeCarta?.(); disposeCarta=undefined;
   disposeMission?.(); disposeMission=undefined;
   disposeVela?.(); disposeVela=undefined;
   disposeBoleto?.(); disposeBoleto=undefined;
@@ -176,12 +177,19 @@ function wireBlocks(g:Gift,isPreview:boolean){
     if(block.type==='carta'){
       const frame=el.querySelector<HTMLIFrameElement>('.carta-frame')!;
       const options=JSON.parse(frame.dataset.options||'{}') as Record<string,unknown>;
-      const sendOptions=()=>frame.contentWindow?.postMessage({type:'day13:init',options},window.location.origin);
+      let initialized=false;
+      const sendOptions=()=>{initialized=true;frame.contentWindow?.postMessage({type:'day13:init',options},window.location.origin);};
       const onMessage=(event:MessageEvent)=>{
-        if(event.source!==frame.contentWindow||event.origin!==window.location.origin||event.data?.type!=='day13:complete')return;
+        if(event.source!==frame.contentWindow||event.origin!==window.location.origin)return;
+        if(event.data?.type==='day13:ready'){if(!initialized)sendOptions();return;}
+        if(event.data?.type==='day13:resize'){
+          const height=Number(event.data.height);
+          if(Number.isFinite(height)&&height>=300&&height<=1800)frame.style.height=`${height}px`;
+          return;
+        }
+        if(event.data?.type!=='day13:complete')return;
         const ending=el.closest('.gift-paper')?.querySelector<HTMLElement>('.carta-ending');
         if(ending){ending.hidden=false;requestAnimationFrame(()=>ending.classList.add('is-revealed'));}
-        window.removeEventListener('message',onMessage);
       };
       frame.addEventListener('load',sendOptions);
       window.addEventListener('message',onMessage);
