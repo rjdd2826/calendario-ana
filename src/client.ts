@@ -1,6 +1,7 @@
 import './style.css';
 import './constellation.css';
 import './album.css';
+import './carta-frame.css';
 import { mountSnowglobe } from './snowglobe';
 import { mountVela } from './vela';
 import { mountBoleto } from './boleto';
@@ -11,6 +12,7 @@ let disposeVela: (() => void) | undefined;
 let disposeBoleto: (() => void) | undefined;
 let disposeCajita: (() => void) | undefined;
 let disposeSnowglobe: (() => void) | undefined;
+let disposeCarta: (() => void) | undefined;
 import type { Block, Gift } from './shared';
 
 type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:string; coverMediaId?:string|null; palette:string; wrap:string; today:boolean };
@@ -108,6 +110,7 @@ async function openGift(day:number){
 }
 previewChannel?.addEventListener('message',async event=>{if(event.data?.type!=='saved')return;const day=Number(new URLSearchParams(location.search).get('day'));await loadCalendar();if(day){try{const result=await api(`${target(day)}?preview=1`);giftView(result.gift,true);}catch{}}});
 function giftView(g:Gift,isPreview:boolean){
+  disposeCarta?.(); disposeCarta=undefined;
   disposeMission?.(); disposeMission=undefined;
   disposeVela?.(); disposeVela=undefined;
   disposeBoleto?.(); disposeBoleto=undefined;
@@ -118,9 +121,10 @@ function giftView(g:Gift,isPreview:boolean){
   const endingWaitsForVela=g.blocks.some(b=>b.type==='vela');
   const endingWaitsForBoleto=g.blocks.some(b=>b.type==='boleto');
   const endingWaitsForSnowglobe=g.blocks.some(b=>b.type==='snowglobe');
+  const endingWaitsForCarta=g.blocks.some(b=>b.type==='carta');
   document.body.classList.toggle('vela-page',endingWaitsForVela);
   document.body.classList.toggle('boleto-page',endingWaitsForBoleto);
-  app.innerHTML=`${isPreview?'<div class="preview-badge">Modo revisión · cualquiera con este enlace puede ver regalos futuros; las pruebas no se guardan</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''} ${endingWaitsForBoleto?'boleto-ending':''} ${endingWaitsForSnowglobe?'snowglobe-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela||endingWaitsForBoleto||endingWaitsForSnowglobe)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
+  app.innerHTML=`${isPreview?'<div class="preview-badge">Modo revisión · cualquiera con este enlace puede ver regalos futuros; las pruebas no se guardan</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''} ${endingWaitsForBoleto?'boleto-ending':''} ${endingWaitsForSnowglobe?'snowglobe-ending':''} ${endingWaitsForCarta?'carta-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela||endingWaitsForBoleto||endingWaitsForSnowglobe||endingWaitsForCarta)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
   wireBlocks(g,isPreview);scrollTo({top:0,behavior:'smooth'});
 }
@@ -130,6 +134,7 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
  const mediaBox=(mid:string,kind:'image'|'audio'|'video',alt='')=>{if(!mid)return `<div class="empty-media">${kind==='image'?'Aquí irá una foto especial':kind==='audio'?'Aquí podrás escuchar una nota de voz':'Aquí irá un video corto'}</div>`;const src=kind==='image'&&mid.startsWith('/')&&!mid.startsWith('//')?esc(mid):media(mid);return kind==='image'?`<div class="media-frame"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div>`:`<${kind} controls preload="none" src="${src}"></${kind}>`;};
  if(type==='mission')html='<div class="love-mission"></div>';
  else if(type==='snowglobe')html='<div data-snowglobe></div>';
+ else if(type==='carta')html=`<div data-carta-frame><iframe class="carta-frame" src="/dia-13.html" title="Carta interactiva para Ana" data-options="${esc(JSON.stringify(d))}"></iframe></div>`;
  else if(type==='vela')html='<div class="day8-vela" data-vela></div>';
  else if(type==='boleto')html='<div class="day10-boleto" data-boleto></div>';
  else if(type==='audio'&&day===11)html='<div class="day11-musicbox" data-musicbox></div>';
@@ -168,6 +173,20 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
 function wireBlocks(g:Gift,isPreview:boolean){
   app.querySelectorAll<HTMLElement>('.block').forEach(el=>{
     const block=g.blocks.find(b=>b.id===el.dataset.block)!; const d=block.data;
+    if(block.type==='carta'){
+      const frame=el.querySelector<HTMLIFrameElement>('.carta-frame')!;
+      const options=JSON.parse(frame.dataset.options||'{}') as Record<string,unknown>;
+      const sendOptions=()=>frame.contentWindow?.postMessage({type:'day13:init',options},window.location.origin);
+      const onMessage=(event:MessageEvent)=>{
+        if(event.source!==frame.contentWindow||event.origin!==window.location.origin||event.data?.type!=='day13:complete')return;
+        const ending=el.closest('.gift-paper')?.querySelector<HTMLElement>('.carta-ending');
+        if(ending){ending.hidden=false;requestAnimationFrame(()=>ending.classList.add('is-revealed'));}
+        window.removeEventListener('message',onMessage);
+      };
+      frame.addEventListener('load',sendOptions);
+      window.addEventListener('message',onMessage);
+      disposeCarta=()=>{frame.removeEventListener('load',sendOptions);window.removeEventListener('message',onMessage);};
+    }
     if(block.type==='snowglobe') disposeSnowglobe=mountSnowglobe(el.querySelector<HTMLElement>('[data-snowglobe]')!, {
       nombre:s(d,'nombre')||'Ana', firma:s(d,'firma')||'Ricardo', reunion:s(d,'reunion')||'2026-12-19',
       intro:s(d,'intro')||'Agita el globito y descubre nuestros planes. ♡', planes:arr(d.planes), finalNote:s(d,'finalNote'),

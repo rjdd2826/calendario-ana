@@ -122,9 +122,30 @@ export const initialGifts: Gift[] = [
       finalNote: "Lo que más quiero ahora es verte el 19, abrazarte mucho y pasar ese ratico contigo. Ya te extraño, pero saber que falta poquito me tiene feliz. Te amo demasiado, mi niña. ♡",
     }],
   ], "Lo que más quiero es verte el 19 y disfrutar ese tiempo contigo sin afán. Ya falta poquito para volver a abrazarte. Te amo demasiado, Ana. ♡", "forest"),
-  gift(13, "Cápsula de deseos", "Algo que queremos guardar", "moon", "box", [
-    ["capsule", { question: "¿Qué deseo te gustaría dejar aquí para que lo leamos en otro momento?", editable: true }],
-  ]),
+  gift(13, "Carta para Ana", "Una carta para ti", "letter", "envelope", [
+    ["carta", {
+      nombre: "Ana",
+      firma: "Ricardo",
+      anio: 2026,
+      encuentros: [5, 19],
+      fotos: ["/images/day-13/foto-1.jpg", "/images/day-13/foto-2.jpg", "/images/day-13/foto-3.jpg", "/images/day-13/foto-4.jpg", "/images/dia-03-love.jpg"],
+      carta: [
+        "Mi vida hermosa:",
+        "Hoy quise escribirte una carta de verdad, hablándote como te hablo todos los días.",
+        "Ya viste los números, pero lo que no sale ahí es lo que siento cada vez que me escribes. Contigo hablar se volvió mi parte favorita del día.",
+        "Estar lejos de ti es lo más difícil que me ha tocado. Cada vez que cuelgo una llamada se siente la distancia, y cada vez que te veo me cuesta soltarte. Pero también me enseñó que te elijo a ti, todos los días, aunque estemos lejos.",
+        "Me dedicaste una canción y me quedé pensando en lo que me querías decir. Te lo digo con toda sinceridad: yo pienso exactamente lo mismo. Algún día me quiero casar contigo.",
+        "Quiero la casita rosada que me dijiste. Quiero llegar y que estés tú. Quiero que todos mis diciembres sean contigo.",
+        "Gracias por quererme como me quieres, por tu paciencia, por esperarme y por creer en nosotros. No te prometo que todo sea perfecto, pero sí te prometo que voy a estar, siempre.",
+        "Faltan pocos días para verte otra vez, y ya los estoy contando.",
+        "Te amo, Ana. Más de lo que logro decirte.",
+        "P. D.: duerme con Dios y la Virgen, como me dices tú casi todas las noches.",
+      ],
+      notaChat: "Estas cifras salen del chat que conservamos, del 5 de noviembre al 12 de diciembre de 2026. Después de una pelea borré esa conversación y empezamos una nueva; por eso no incluyen lo que hemos hablado desde entonces. ♡",
+      imagenFrases: "/images/dia-02-corazon-frases.png",
+      pieFrases: "Son palabras lindas de nuestro chat, guardadas en este corazón. Cada frase me recuerda lo mucho que te amo, mi vida. ♡",
+    }],
+  ], "Estos números y recuerdos son solo una parte de todo lo que hemos vivido. Te amo demasiado, mi vida. ♡", "midnight"),
   gift(14, "Raspa y descubre", "Una frase escondida", "spark", "box", [
     ["scratch", { cover: "Desliza el dedo para descubrir", reveal: "Me gusta la vida contigo en ella." }],
   ]),

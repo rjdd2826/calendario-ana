@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#162b26"><title>Una carta para ti · Día 13</title><style>/* carta.css */
+.car-wrap{--oro:#f4d58d;text-align:center;color:#fff6e8}
+.car-tit{font-family:var(--vela-fuente,'Dancing Script',cursive);font-size:2.1rem;color:var(--oro);line-height:1.1}
+.car-sub{font-size:.85rem;opacity:.8;margin:4px 8px 12px}
+.car-esc{position:relative;width:100%;aspect-ratio:3/4.3;border-radius:22px;overflow:hidden;background:#150b12;box-shadow:0 22px 50px rgba(0,0,0,.55);border:1px solid rgba(244,213,141,.3);isolation:isolate;animation:car-in 1s cubic-bezier(.2,1.2,.4,1)}
+@keyframes car-in{from{opacity:0;transform:translateY(30px) scale(.95)}}
+.car-f{position:absolute;inset:-7%;background-size:cover;background-position:center;opacity:0;transition:opacity 2.8s ease;animation:car-kb 18s ease-in-out infinite alternate}
+.car-f.on{opacity:1}
+@keyframes car-kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.13) translate(-2%,-2%)}}
+.car-vel{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 40%,rgba(24,9,18,.4),rgba(10,4,10,.88));transition:background 2.5s}
+.car-esc.fin .car-vel{background:linear-gradient(transparent 35%,rgba(10,4,10,.85))}
+.car-snd{position:absolute;top:10px;right:10px;z-index:6;width:34px;height:34px;border-radius:50%;border:1px solid rgba(244,213,141,.5);background:rgba(0,0,0,.35);color:var(--oro);font-size:1rem;cursor:pointer}
+.car-snd.off{opacity:.45;text-decoration:line-through}
+.car-sobre{position:absolute;z-index:2;left:50%;top:46%;width:262px;height:172px;margin:-86px 0 0 -131px;perspective:900px;transition:transform 1.3s cubic-bezier(.5,0,.3,1),opacity 1s}
+.car-sobre>div{position:absolute}
+.car-cuerpo{inset:0;background:#e6cf9f;border-radius:6px;box-shadow:0 16px 34px rgba(0,0,0,.6)}
+.car-izq{inset:0;background:#efdbae;clip-path:polygon(0 0,52% 56%,0 100%)}
+.car-der{inset:0;background:#edd7a8;clip-path:polygon(100% 0,48% 56%,100% 100%)}
+.car-bajo{inset:0;background:#f6e6c2;clip-path:polygon(0 100%,50% 52%,100% 100%)}
+.car-solapa{left:0;right:0;top:0;height:62%;background:#f2e0b6;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;z-index:2;transition:transform .9s cubic-bezier(.5,0,.2,1),z-index 0s .45s}
+.abierto .car-solapa{transform:rotateX(180deg);z-index:0}
+.car-sello{left:50%;top:56%;width:54px;height:54px;margin:-27px 0 0 -27px;z-index:3;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff86a6,#b8244f 68%,#7c1236);box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.14);display:grid!important;place-items:center;color:#ffe3ea;font-size:1.5rem;cursor:pointer;animation:car-pl 1.8s ease-in-out infinite}
+@keyframes car-pl{50%{transform:scale(1.1);box-shadow:0 0 24px rgba(255,120,160,.75)}}
+.rompe .car-sello{animation:car-rm .5s forwards}
+@keyframes car-rm{to{transform:scale(1.7);opacity:0}}
+.car-cr{position:absolute;width:6px;height:6px;border-radius:50%;background:#b8244f;z-index:3;pointer-events:none}
+.car-hint{left:0;right:0;bottom:-36px;font-size:.82rem;color:var(--oro);animation:car-bl 1.6s ease-in-out infinite}
+@keyframes car-bl{50%{opacity:.3}}
+.rompe .car-hint{opacity:0;animation:none}
+.sale .car-sobre{transform:translateY(130%);opacity:0}
+.car-papel{position:absolute;z-index:4;left:5%;right:5%;top:4%;bottom:4%;background:linear-gradient(#fbf3e1,#f2e4c4);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:22px 20px;overflow-y:auto;opacity:0;transform:translateY(70px) scale(.85);transition:opacity 1s,transform 1.3s cubic-bezier(.2,1.1,.3,1);color:#3a2a22;text-align:left;scrollbar-width:none;pointer-events:none}
+.car-papel::-webkit-scrollbar{display:none}
+.car-papel.on{opacity:.97;transform:none;pointer-events:auto}
+.car-papel.off{opacity:0;transform:translateY(40px);pointer-events:none;transition:opacity 2s,transform 2s}
+.car-txt p{font-family:'Dancing Script',cursive;font-weight:600;font-size:1.32rem;line-height:1.5;margin:0 0 .75em}
+.car-cur{display:inline-block;width:2px;height:1em;margin-left:1px;background:#8f1d46;vertical-align:-.12em;animation:car-bl .8s steps(2) infinite}
+.car-fir{font-family:'Dancing Script',cursive;font-weight:600;font-size:1.5rem;color:#8f1d46;margin-top:.6em;opacity:0;transition:opacity 2s}
+.car-fir b{display:block;font-size:2rem}
+.car-fir.on{opacity:1}
+.car-final{position:absolute;z-index:5;left:0;right:0;bottom:7%;padding:0 18px;opacity:0;transition:opacity 2.4s;pointer-events:none}
+.fin .car-final{opacity:1}
+.car-final p{font-family:'Playfair Display',Georgia,serif;font-style:italic;line-height:1.6;margin:.3em 0;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.car-final b{color:var(--oro)}
+.car-final .n{font-family:var(--vela-fuente,'Dancing Script',cursive);font-style:normal;font-size:2.3rem;color:#ff9eb5}
+.car-cand{margin:18px 4px 0;padding:16px;border-radius:16px;border:1px dashed rgba(244,213,141,.5);background:rgba(255,255,255,.04);cursor:pointer;display:none}
+.car-cand.on{display:block;animation:car-in 1.4s both}
+.car-cand .c1{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:1.05rem}
+.car-cand .c2{margin-top:6px;font-size:.85rem;opacity:.8}
+.car-cand.no{animation:car-sk .45s}
+@keyframes car-sk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.car-wrap *{animation:none!important}}
+
+/* v2: números en historias, controles, corazones */
+.car-hist{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;justify-content:center;align-items:center;padding:56px 22px 40px;cursor:pointer;text-align:center}
+.hist .car-hist{display:flex}
+.hist .car-vel{background:rgba(10,4,10,.74)}
+.car-pbs{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px}
+.car-pbs i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+.car-pbs b{display:block;height:100%;width:0;background:var(--oro)}
+.car-pbs i.ok b{width:100%}
+.car-pbs i.on b{animation:car-fill 6.2s linear forwards}
+@keyframes car-fill{to{width:100%}}
+.car-sl .pre{font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--oro);animation:car-up .9s both}
+.car-sl .big{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(3rem,16vw,4.7rem);line-height:1.08;margin:.15em 0;background:linear-gradient(100deg,#fff3c4,#ff9eb5,#fff3c4);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:car-up 1s .3s both,car-shine 4s linear infinite}
+.car-sl .big.sm{font-size:clamp(1.9rem,8.5vw,2.6rem)}
+.car-sl .post{font-family:var(--vela-fuente,'Dancing Script',cursive);font-size:1.9rem;animation:car-up 1s 1.4s both}
+.car-sl .sub{margin-top:14px;font-size:.95rem;line-height:1.55;opacity:.92;max-width:300px;margin-left:auto;margin-right:auto;animation:car-up 1s 2.3s both}
+@keyframes car-up{from{opacity:0;transform:translateY(16px)}}
+@keyframes car-shine{to{background-position:-220% 0}}
+.car-ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.car-rel,.car-num,.car-aud{display:none;margin:0;padding:10px 18px;border-radius:30px;border:1px solid var(--oro);background:rgba(244,213,141,.1);color:var(--oro);font:inherit;font-size:.85rem;cursor:pointer}
+.car-rel.on,.car-num.on,.car-aud.on{display:block}
+.car-h{position:absolute;z-index:5;bottom:-24px;color:#ff9eb5;pointer-events:none;opacity:0;animation:car-sube 7s ease-in forwards}
+@keyframes car-sube{10%{opacity:.85}to{opacity:0;transform:translateY(-520px) rotate(25deg)}}
+body{margin:0;padding:calc(24px + env(safe-area-inset-top,0px)) 14px calc(50px + env(safe-area-inset-bottom,0px));color:#fff6e8;font-family:'Nunito',system-ui,sans-serif;background:radial-gradient(ellipse at 50% 15%,#24493f,#162b26 60%,#0c1a17);background-attachment:fixed;min-height:100vh}#demo{max-width:420px;margin:0 auto}#rs{display:block;margin:26px auto 0;background:none;border:0;color:#f4d58d;opacity:.4;cursor:pointer;font-family:inherit}
+/* La carta se muestra dentro del regalo del día 13. */
+.car-tit{display:none}
+.car-heart-memory{max-width:260px;margin:20px auto 16px;padding:8px 8px 11px;border:1px solid #ead8b7;border-radius:5px;background:#fffaf0;box-shadow:0 10px 24px rgba(38,18,20,.2);transform:rotate(-1deg);animation:car-memory-in .85s cubic-bezier(.2,1.2,.4,1) both}
+.car-heart-memory[hidden]{display:none}
+.car-heart-memory img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:3px}
+.car-heart-memory figcaption{padding:9px 6px 0;color:#81424c;font-family:'Playfair Display',Georgia,serif;font-size:.78rem;line-height:1.55;text-align:center}
+@keyframes car-memory-in{from{opacity:0;transform:translateY(20px) rotate(3deg) scale(.96)}to{opacity:1;transform:translateY(0) rotate(-1deg) scale(1)}}
+@media(max-width:360px){.car-heart-memory{max-width:215px}}
+@media(prefers-reduced-motion:reduce){.car-heart-memory{animation:none}}
+</style></head><body><div id="demo"></div><button id="rs" type="button">volver a probar</button><script>function crearCarta(host, opts){
+  opts = opts || {};
+  var nombre = opts.nombre || 'Ana', firma = opts.firma || 'Ricardo', anio = opts.anio || 2026, enc = opts.encuentros || [5, 19];
+  var fotos = Array.isArray(opts.fotos) ? opts.fotos.filter(function(s){ return typeof s === 'string' && /^\/images\/[a-z0-9/_-]+\.(?:jpg|jpeg|png|webp)$/i.test(s); }) : [];
+  var carta = opts.carta || [
+    'Mi vida hermosa:',
+    'Hoy quise escribirte una carta de verdad, hablándote como te hablo todos los días.',
+    'Ya viste los números, pero lo que no sale ahí es lo que siento cada vez que me escribes. Contigo hablar se volvió mi parte favorita del día.',
+    'Estar lejos de ti es lo más difícil que me ha tocado. Cada vez que cuelgo una llamada se siente la distancia, y cada vez que te veo me cuesta soltarte. Pero también me enseñó que te elijo a ti, todos los días, aunque estemos lejos.',
+    'Me dedicaste una canción, y me quedé pensando en lo que me querías decir. Te lo digo con toda sinceridad: yo pienso exactamente lo mismo. Algún día me quiero casar contigo.',
+    'Quiero la casita rosada que me dijiste. Quiero llegar y que estés tú. Quiero que todos mis diciembres sean contigo.',
+    'Gracias por quererme como me quieres, por tu paciencia, por esperarme y por creer en nosotros. No te prometo que todo sea perfecto, pero sí te prometo que voy a estar, siempre.',
+    'Faltan pocos días para verte otra vez, y ya los estoy contando.',
+    'Te amo, ' + nombre + '. Más de lo que logro decirte.',
+    'P. D.: duerme con Dios y la Virgen, como me dices tú casi todas las noches.'
+  ];
+  // Números reales del chat (5 de noviembre al 12 de diciembre). Cámbialos o pasa tu propia lista en opts.numeros
+  var numeros = opts.numeros || [
+    {pre: 'Del 5 de noviembre al 12 de diciembre', n: 81489, post: 'mensajes entre tú y yo', sub: 'Más de 2.100 por día, y ni un solo día sin escribirnos.'},
+    {pre: 'Nos escribimos «te amo»', n: 1898, post: 'veces', sub: 'Casi 50 cada día. Yo 1.036 y tú 862: casi empatados.'},
+    {pre: 'La palabra que más usamos', txt: 'amor', sub: 'Está en 5.562 de nuestros mensajes.'},
+    {pre: 'Nos reímos', n: 4216, post: 'veces', sub: 'Y nos mandamos 9.156 fotos, videos y audios.'},
+    {pre: 'Hablamos de extrañarnos', n: 191, post: 'veces', sub: 'Y siempre contando los días para vernos.'},
+    {pre: 'Nuestra hora favorita', txt: '9:00 p. m.', sub: 'Es cuando más nos escribimos.'},
+    {pre: 'En 27 de esas 38 noches', txt: 'te amo', sub: 'fue de lo último que nos dijimos antes de dormir.'},
+    {pre: 'Y hablamos de casarnos', n: 88, post: 'veces', sub: 'Los dos queremos lo mismo.'},
+    {pre: 'Son solo 38 días', txt: 'Y quiero muchos más contigo', sub: ''}
+  ];
+  if (opts.notaChat) numeros = numeros.concat([{pre: 'Una aclaración para ti', txt: 'Solo cuenta el chat anterior', sub: opts.notaChat}]);
+  var T = [], th = 0, ip = 0, hi = 0, run = 0, estado = 0, ctx = null, master = null, iv = 0, tNext = 0, bar = 0, sonido = true;
+  var mm = null, ahora = new Date();
+  for (var j = 0; j < enc.length; j++) if (ahora < new Date(anio, 11, enc[j], 23, 59)){ mm = enc[j]; break }
+  var fd = ''; fotos.forEach(function(s, i){ fd += '<div class="car-f" style="background-image:url(\'' + s + '\');animation-delay:' + (-i * 4) + 's"></div>' });
+  host.innerHTML = '<div class="car-wrap"><div class="car-tit">Una carta para ti</div><div class="car-sub">Ábrela con calma. Es para leerla despacio.</div>' +
+    '<div class="car-esc"><div class="car-fotos">' + fd + '</div><div class="car-vel"></div><button class="car-snd" type="button" aria-label="Sonido">♪</button>' +
+    '<div class="car-sobre"><div class="car-cuerpo"></div><div class="car-izq"></div><div class="car-der"></div><div class="car-bajo"></div><div class="car-solapa"></div>' +
+    '<div class="car-sello" role="button" tabindex="0" aria-label="Abrir la carta">♥</div><div class="car-hint">Toca el sello</div></div>' +
+    '<div class="car-hist"><div class="car-pbs"></div><div class="car-sl"></div></div><div class="car-papel"><div class="car-txt"></div><figure class="car-heart-memory" hidden><img alt="Corazón con palabras lindas que nos hemos dicho"><figcaption></figcaption></figure><div class="car-fir"></div></div><div class="car-final"></div></div>' +
+    '<div class="car-ctrl"><button class="car-rel" type="button">Leer la carta otra vez</button><button class="car-num" type="button">Ver nuestros números</button><button class="car-aud" type="button">🎧 Escucha esto</button></div>' +
+    '<div class="car-cand" role="button" tabindex="0"><div class="c1">🔒 Una más, para el día que nos casemos</div><div class="c2">Esta la guardo para ese día.</div></div></div>';
+  var w = host.querySelector('.car-wrap'), esc = w.querySelector('.car-esc'), papel = w.querySelector('.car-papel'), txt = w.querySelector('.car-txt'), fir = w.querySelector('.car-fir'),
+      fin = w.querySelector('.car-final'), sello = w.querySelector('.car-sello'), snd = w.querySelector('.car-snd'), rel = w.querySelector('.car-rel'), num = w.querySelector('.car-num'), aud = w.querySelector('.car-aud'), hist = w.querySelector('.car-hist'), pbs = w.querySelector('.car-pbs'), sl = w.querySelector('.car-sl'), au = opts.audio ? new Audio(opts.audio) : null, cand = w.querySelector('.car-cand'),
+      fs = w.querySelectorAll('.car-f');
+  var heartCard = w.querySelector('.car-heart-memory'), heartImage = heartCard.querySelector('img'), heartCaption = heartCard.querySelector('figcaption');
+  var heartSource = typeof opts.imagenFrases === 'string' && /^\/images\/[a-z0-9/_-]+\.(?:jpg|jpeg|png|webp)$/i.test(opts.imagenFrases) ? opts.imagenFrases : '';
+  heartCard.hidden = !heartSource;
+  if (heartSource) { heartImage.src = heartSource; heartCaption.textContent = opts.pieFrases || 'Son palabras lindas de nuestro chat, guardadas en este corazón. Te amo demasiado, mi vida. ♡'; }
+  // ---- música suave (original): piano y colchón, Am - F - C - G, 60 BPM
+  function fq(n){ var l = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11}[n[0]]; return 440 * Math.pow(2, (l + 12 * (+n.slice(1) + 1) - 69) / 12) }
+  function pian(n, t, pk, dur){ var f = fq(n); [[1, 1], [2, .32], [3, .12]].forEach(function(p){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * p[0];
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk * p[1], t + .012); g.gain.exponentialRampToValueAtTime(.0006, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .1) }) }
+  function pad(n, t, pk){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = fq(n);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk, t + 1.4); g.gain.linearRampToValueAtTime(0, t + 4.3); o.connect(g); g.connect(master); o.start(t); o.stop(t + 4.4) }
+  var PR = [['A2', 'A3', 'C4', 'E4'], ['F2', 'F3', 'A3', 'C4'], ['C3', 'C4', 'E4', 'G4'], ['G2', 'G3', 'B3', 'D4']];
+  var ML = [[['E5', 0, 1.6], ['D5', 1.5, 1], ['C5', 2.5, 2]], [['C5', 0, 1.4], ['A4', 1.5, 1], ['C5', 2.5, 2]], [['E5', 0, 1], ['G5', 1.5, 1.2], ['E5', 3, 2]], [['D5', 0, 1.4], ['B4', 1.5, 1], ['G4', 2.5, 2.4]]];
+  function compas(){ var ch = PR[bar % 4], t = tNext;
+    pad(ch[0], t, .1); pad(ch[1], t, .04);
+    [ch[1], ch[2], ch[3], ch[2], ch[3], ch[2], ch[1], ch[2]].forEach(function(n, i){ pian(n, t + i * .5, .1, 1.9) });
+    if (bar % 2 === 1) ML[(bar >> 1) % 4].forEach(function(m){ pian(m[0], t + m[1], .17, m[2] + .8) });
+    tNext += 4; bar++ }
+  function musica(){
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ctx = ctx || new AC(); ctx.resume && ctx.resume() } catch(e){ ctx = null; return }
+    var comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination); master = ctx.createGain(); master.gain.value = sonido ? .6 : 0; master.connect(comp);
+    var dl = ctx.createDelay(1), fb = ctx.createGain(), lp = ctx.createBiquadFilter(), eg = ctx.createGain(); dl.delayTime.value = .45; fb.gain.value = .38; lp.type = 'lowpass'; lp.frequency.value = 2000; eg.gain.value = .4;
+    master.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(eg); eg.connect(comp);
+    tNext = ctx.currentTime + .3; compas(); compas(); iv = setInterval(function(){ while (tNext < ctx.currentTime + 6) compas() }, 1000);
+  }
+  snd.onclick = function(){ sonido = !sonido; snd.classList.toggle('off', !sonido); if (master) master.gain.setTargetAtTime(sonido ? .6 : 0, ctx.currentTime, .15) };
+  // ---- fotos que cambian con cada párrafo
+  function foto(i){ for (var k = 0; k < fs.length; k++) fs[k].classList.toggle('on', k === i % fs.length) }
+  function cuenta(){
+    if (mm === null) return 'Pronto nos volvemos a ver, mi amor.';
+    var d = Math.ceil((new Date(anio, 11, mm) - ahora) / 864e5);
+    return d <= 0 ? '¡Hoy nos vemos, mi amor!' : 'Faltan <b>' + d + ' día' + (d == 1 ? '' : 's') + '</b> para abrazarte, el ' + mm + ' de diciembre.';
+  }
+  // ---- la carta se escribe sola
+  function escribe(i, id){
+    if (id !== run) return; if (i >= carta.length){ terminar(id); return }
+    var p = document.createElement('p'), tn = document.createTextNode(''), cur = document.createElement('span'), s = carta[i], k = 0; cur.className = 'car-cur';
+    p.appendChild(tn); p.appendChild(cur); txt.appendChild(p); foto(i);
+    (function t(){
+      if (id !== run) return;
+      if (k < s.length){ var ch = s.charAt(k++); tn.nodeValue = s.slice(0, k); papel.scrollTop = papel.scrollHeight;
+        T.push(setTimeout(t, ',;'.indexOf(ch) >= 0 ? 230 : '.!?:'.indexOf(ch) >= 0 ? 560 : 38)) }
+      else { cur.remove(); T.push(setTimeout(function(){ escribe(i + 1, id) }, i === 0 ? 1500 : 1200)) }
+    })();
+  }
+  function terminar(id){
+    fir.innerHTML = 'Tuyo siempre,<b>' + escapar(firma) + '</b>'; fir.classList.add('on'); papel.scrollTop = papel.scrollHeight;
+    T.push(setTimeout(function(){
+      if (id !== run) return; papel.classList.add('off'); esc.classList.add('fin'); foto(0);
+      fin.innerHTML = '<p>' + cuenta() + '</p><p class="n">' + escapar(nombre) + ' ♥ ' + escapar(firma) + '</p>'; estado = 3;
+      if (window.parent !== window) window.parent.postMessage({type:'day13:complete'}, window.location.origin);
+      T.push(setTimeout(function(){ rel.classList.add('on'); if (numeros.length) num.classList.add('on'); if (au) aud.classList.add('on'); cand.classList.add('on') }, 3500));
+      ip = setInterval(function(){ var c = document.createElement('i'); c.className = 'car-h'; c.textContent = '♥'; c.style.left = (8 + Math.random() * 84) + '%'; c.style.fontSize = (10 + Math.random() * 16) + 'px'; c.style.animationDuration = (5 + Math.random() * 4) + 's'; esc.appendChild(c); T.push(setTimeout(function(){ c.remove() }, 9500)) }, 650);
+    }, 4500));
+  }
+  function crumbs(){ var r = sello.getBoundingClientRect(), e = esc.getBoundingClientRect();
+    for (var i = 0; i < 12; i++){ var c = document.createElement('i'); c.className = 'car-cr'; c.style.left = (r.left - e.left + 27) + 'px'; c.style.top = (r.top - e.top + 27) + 'px'; esc.appendChild(c);
+      var a = Math.random() * 6.28, d = 30 + Math.random() * 70; if (c.animate) c.animate([{transform: 'translate(0,0)', opacity: 1}, {transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 40) + 'px)', opacity: 0}], {duration: 900, easing: 'ease-out'});
+      (function(c){ T.push(setTimeout(function(){ c.remove() }, 950)) })(c) } }
+  function escapar(value){ return String(value == null ? '' : value).replace(/[&<>\"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c] }) }
+  function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') }
+  function cuenta2(el, n){ var t0 = performance.now(), dur = 2000; (function f(now){ var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(n * e); if (p < 1 && estado === 2) requestAnimationFrame(f) })(t0) }
+  function historias(i){
+    clearTimeout(th); esc.classList.add('hist'); hi = i;
+    if (i >= numeros.length){ esc.classList.remove('hist'); carta0(); return }
+    var s = numeros[i], h = '<div class="pre">' + escapar(s.pre) + '</div>';
+    if (s.n !== undefined) h += '<div class="big" data-n="' + Number(s.n) + '">0</div><div class="post">' + escapar(s.post || '') + '</div>';
+    else h += '<div class="big' + (String(s.txt || '').length > 12 ? ' sm' : '') + '">' + escapar(s.txt) + '</div>';
+    if (s.sub) h += '<div class="sub">' + escapar(s.sub) + '</div>';
+    sl.innerHTML = h; foto(i);
+    var bs = ''; for (var k = 0; k < numeros.length; k++) bs += '<i class="' + (k < i ? 'ok' : k === i ? 'on' : '') + '"><b></b></i>'; pbs.innerHTML = bs;
+    var big = sl.querySelector('.big[data-n]'); if (big) T.push(setTimeout(function(){ cuenta2(big, +big.getAttribute('data-n')) }, 300));
+    th = setTimeout(function(){ historias(i + 1) }, 6200); T.push(th);
+  }
+  hist.onclick = function(e){ var r = hist.getBoundingClientRect(); if (e.clientX - r.left < r.width * .3) historias(Math.max(0, hi - 1)); else historias(hi + 1) };
+  function carta0(){ papel.classList.add('on'); run++; T.push(setTimeout(function(){ escribe(0, run) }, 1300)) }
+  function abrir(){
+    if (estado) return; estado = 1; musica(); try { navigator.vibrate && navigator.vibrate(30) } catch(e){}
+    esc.classList.add('rompe'); crumbs();
+    T.push(setTimeout(function(){ esc.classList.add('abierto') }, 500));
+    T.push(setTimeout(function(){ esc.classList.add('sale') }, 1500));
+    T.push(setTimeout(function(){ estado = 2; numeros.length ? historias(0) : carta0() }, 2700));
+  }
+  sello.onclick = abrir; sello.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') abrir() };
+  rel.onclick = function(){ clearInterval(ip); run++; estado = 2; txt.innerHTML = ''; fir.classList.remove('on'); fin.innerHTML = ''; esc.classList.remove('fin'); papel.classList.remove('off'); papel.scrollTop = 0; rel.classList.remove('on'); escribe(0, run) };
+  num.onclick = function(){ clearInterval(ip); run++; estado = 2; papel.classList.remove('on'); papel.classList.add('off'); esc.classList.remove('fin'); fin.innerHTML = ''; rel.classList.remove('on'); num.classList.remove('on'); aud.classList.remove('on'); txt.innerHTML = ''; fir.classList.remove('on'); papel.classList.remove('off'); historias(0) };
+  aud.onclick = function(){ if (!au) return; if (au.paused){ au.play(); aud.textContent = '⏸ Pausar'; if (master) master.gain.setTargetAtTime(.12, ctx.currentTime, .3) } else { au.pause(); aud.textContent = '🎧 Escucha esto'; if (master) master.gain.setTargetAtTime(sonido ? .6 : 0, ctx.currentTime, .3) } };
+  if (au) au.onended = function(){ aud.textContent = '🎧 Escucha esto'; if (master) master.gain.setTargetAtTime(sonido ? .6 : 0, ctx.currentTime, .6) };
+  cand.onclick = function(){ cand.classList.remove('no'); void cand.offsetWidth; cand.classList.add('no'); cand.querySelector('.c2').textContent = 'Todavía no, mi amor. Esa la abrimos juntos.' };
+  return { destroy: function(){ run++; clearInterval(ip); clearTimeout(th); if (au) au.pause(); T.forEach(clearTimeout); clearInterval(iv); try { ctx && ctx.close() } catch(e){} } };
+}
+var instancia=null, opcionesActuales={};
+window.addEventListener('message',function(event){
+  if(event.source!==window.parent||event.origin!==window.location.origin||!event.data||event.data.type!=='day13:init')return;
+  opcionesActuales=event.data.options||{};
+  if(instancia)instancia.destroy();
+  instancia=crearCarta(document.getElementById('demo'),opcionesActuales);
+});
+document.getElementById('rs').onclick=function(){if(!instancia)return;instancia.destroy();instancia=crearCarta(document.getElementById('demo'),opcionesActuales)};
+</script></body></html>

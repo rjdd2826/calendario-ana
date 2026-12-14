@@ -104,6 +104,15 @@ export async function ensureDatabase(db: D1Database): Promise<void> {
       db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('day12_snowglobe_v1','1')"),
     ]);
   }
+  const dayThirteenRevision = await db.prepare("SELECT value FROM settings WHERE key='day13_letter_v1'").first();
+  if (!dayThirteenRevision) {
+    const thirteenthGift = JSON.stringify(initialGifts[12]);
+    const now = new Date().toISOString();
+    await db.batch([
+      db.prepare("UPDATE gifts SET draft_json=?1,published_json=?1,updated_at=?2,published_at=?2 WHERE day=13 AND NOT EXISTS (SELECT 1 FROM settings WHERE key='day13_letter_v1')").bind(thirteenthGift, now),
+      db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('day13_letter_v1','1')"),
+    ]);
+  }
 }
 
 export function bogotaDate(date = new Date()): string {
