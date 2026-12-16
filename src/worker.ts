@@ -12,7 +12,7 @@ interface Env {
 }
 
 const PRIVATE_HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
-const RESPONSE_TYPES = new Set(["poll", "question", "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish", "drawing", "capsule", "voucher", "mission"]);
+const RESPONSE_TYPES = new Set(["poll", "question", "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish", "drawing", "capsule", "voucher", "mission", "casa", "acuerdo"]);
 const MAX_UPLOAD = 12 * 1024 * 1024;
 const SHARED_ALBUM_DAY = 6;
 const SHARED_ALBUM_BLOCK = "shared-album";
@@ -116,7 +116,11 @@ async function saveResponse(request: Request, env: Env): Promise<Response> {
   const block = stored.published.blocks.find((item) => item.id === input.blockId);
   if (!block || !RESPONSE_TYPES.has(block.type)) return error("Pregunta no encontrada.", 404);
   const value = JSON.stringify(input.value);
-  if (!value || value.length > (block.type === "drawing" ? 100_000 : 5_000)) return error("La respuesta es demasiado larga.");
+  if (!value || value.length > (block.type === "drawing" || block.type === "acuerdo" ? 100_000 : 5_000)) return error("La respuesta es demasiado larga.");
+  if (block.type === "acuerdo") {
+    const signature = input.value && typeof input.value === "object" ? (input.value as { signature?: unknown }).signature : null;
+    if (typeof signature !== "string" || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signature)) return error("La firma no tiene un formato válido.");
+  }
   const existing = await env.DB.prepare("SELECT id,editable FROM responses WHERE day=?1 AND block_id=?2").bind(day, block.id).first<{ id: string; editable: number }>();
   if (existing?.id === input.id) return json({ ok: true, repeated: true });
   if (existing && !existing.editable) return error("Esta respuesta ya fue enviada.", 409);

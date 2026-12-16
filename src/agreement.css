@@ -1,0 +1,67 @@
+.agreement-wrap{--agreement-gold:#f4d58d;--agreement-pink:#ff9eb5;position:relative;isolation:isolate;overflow:hidden;margin:8px auto;padding:clamp(20px,4vw,36px) clamp(12px,3vw,28px) 28px;border:1px solid #d3b875;border-radius:20px;background:radial-gradient(ellipse at 50% 2%,#315b4d 0%,#1c3c33 56%,#10251f 100%);box-shadow:0 18px 44px #0b201a35;color:#fff6e8;text-align:center}
+.agreement-wrap:before,.agreement-wrap:after{position:absolute;z-index:-1;content:"";pointer-events:none;border:1px solid #f4d58d1f;border-radius:50%}
+.agreement-wrap:before{width:320px;height:320px;top:-180px;left:-110px;box-shadow:0 0 0 28px #f4d58d08,0 0 0 60px #f4d58d05}
+.agreement-wrap:after{width:260px;height:260px;right:-150px;bottom:-145px;box-shadow:0 0 0 25px #f4d58d08,0 0 0 52px #f4d58d05}
+.agreement-heading{margin:0 auto 17px;max-width:480px}
+.agreement-heading-spark{display:block;margin-bottom:5px;color:var(--agreement-gold);font-size:14px;letter-spacing:.18em;animation:agreement-twinkle 2.6s ease-in-out infinite}
+.agreement-heading h2{margin:0;color:var(--agreement-gold);font:600 clamp(25px,5vw,34px)/1.15 'Dancing Script','Segoe Script',cursive}
+.gift-paper.bg-midnight .block .agreement-heading h2{color:var(--agreement-gold)}
+.agreement-heading p{margin:7px 0 0;color:#fff6e8d9;font-size:13px;line-height:1.5}
+.agreement-paper{position:relative;max-width:520px;margin:0 auto;padding:26px clamp(15px,4vw,30px) 27px;overflow:hidden;border-radius:12px;color:#3a2418;text-align:left;background:repeating-linear-gradient(0deg,#966e3d09 0 2px,transparent 2px 6px),linear-gradient(145deg,#fff9ed,#f3e2be);box-shadow:0 22px 44px #0005;animation:agreement-paper-enter .85s cubic-bezier(.23,1,.32,1) both}
+.agreement-paper:before{position:absolute;inset:9px;content:"";pointer-events:none;border:2px solid #c9953c;border-radius:7px;box-shadow:inset 0 0 0 4px #fdf4e1,inset 0 0 0 5.5px #c9953c88}
+.agreement-photo,.block .agreement-photo{position:relative;display:block;width:72px;height:72px;max-height:none;margin:0 auto 10px;border:3px solid #c9953c;border-radius:50%;object-fit:cover;box-shadow:0 4px 12px #0003}
+.agreement-title{position:relative;text-align:center;background:linear-gradient(100deg,#9a6a1a,#e6b95a,#9a6a1a);-webkit-background-clip:text;background-clip:text;color:transparent;font:600 clamp(28px,7vw,36px)/1.1 'Playfair Display',Georgia,serif}
+.agreement-names{margin:7px 0 19px;color:#7a5a3a;text-align:center;font-size:13px}
+.agreement-names b{padding:0 3px;color:#a0475f;font:600 22px/1.1 'Dancing Script','Segoe Script',cursive}
+.agreement-clauses{position:relative;display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.agreement-clauses li{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;opacity:0;animation:agreement-clause-in .55s cubic-bezier(.23,1,.32,1) forwards;animation-delay:var(--clause-delay,0ms)}
+.agreement-clauses li i{display:grid;flex:0 0 27px;width:27px;height:27px;place-items:center;margin-top:1px;border-radius:50%;background:linear-gradient(145deg,#ff7aa0,#c9366a);box-shadow:0 3px 8px #a028504f;color:white;font:700 12px/1 Nunito,system-ui,sans-serif;font-style:normal}
+.agreement-clauses li p{margin:1px 0 0;font:400 14px/1.48 'Playfair Display',Georgia,serif}
+.agreement-date{position:relative;margin:17px 0 8px;color:#7a5a3a;text-align:center;font-size:12px;letter-spacing:.045em}
+.agreement-signatures{position:relative;display:flex;align-items:flex-end;gap:12px;margin:3px 0 0;padding-bottom:2px}
+.agreement-signer{position:relative;flex:1;min-width:0;text-align:center}
+.agreement-mark,.agreement-pad{position:relative;display:flex;height:72px;align-items:center;justify-content:center}
+.agreement-ricardo-signature{display:block;width:100%;height:67px;max-height:none!important;object-fit:contain;transform:rotate(-2deg);animation:agreement-signature-in 1.5s .25s cubic-bezier(.23,1,.32,1) both}
+.agreement-sign-line{height:1px;background:#3a2418;opacity:.57}
+.agreement-signer small{display:block;margin-top:5px;color:#7a5a3a;font:700 10px/1.3 Nunito,system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase}
+.agreement-pad{height:72px;overflow:hidden;border-radius:7px;touch-action:none;transition:background .25s,box-shadow .25s}
+.agreement-pad:focus-within{background:#fff9e5a1;box-shadow:0 0 0 2px #c9953c66}
+.agreement-signature-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.agreement-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a0475f;pointer-events:none;font-size:clamp(10px,2.5vw,13px);animation:agreement-placeholder-pulse 1.7s ease-in-out infinite}
+.agreement-placeholder[hidden]{display:none}
+.agreement-pad-signed{position:absolute;right:5px;bottom:3px;color:#4b8766;font-size:13px;opacity:0;transform:scale(.8);transition:opacity 180ms ease-out,transform 180ms cubic-bezier(.23,1,.32,1);pointer-events:none}
+.agreement-pad.is-signed .agreement-pad-signed{opacity:1;transform:scale(1)}
+.agreement-seal{position:absolute;z-index:2;bottom:-30px;left:50%;display:grid;width:78px;height:78px;place-content:center;transform:translateX(-50%) scale(1.8) rotate(-20deg);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff86a6,#b8244f 66%,#7c1236);box-shadow:0 8px 18px #0005,inset 0 0 0 4px #ffffff24,inset 0 0 0 6px #0002;color:#ffe3ea;text-align:center;opacity:0;pointer-events:none;transition:opacity 180ms ease-out,transform 650ms cubic-bezier(.23,1,.32,1)}
+.agreement-seal span{font:700 18px/1 'Playfair Display',Georgia,serif}
+.agreement-seal small{margin-top:4px;font:600 8px/1 Nunito,system-ui,sans-serif;letter-spacing:.08em}
+.agreement-complete .agreement-seal{transform:translateX(-50%) scale(1) rotate(-12deg);opacity:.96}
+.agreement-actions{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.agreement-button{min-height:40px;padding:9px 15px;border:1px solid #c9953c;border-radius:999px;background:#c9953c1c;color:#7a5a3a;font:700 12px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;transition:transform 180ms ease,box-shadow 180ms ease,background 180ms ease}
+.agreement-button:focus-visible{outline:3px solid #f0bb5c;outline-offset:3px}
+.agreement-button:disabled{cursor:not-allowed;opacity:.44}
+.agreement-button.agreement-sign,.agreement-button.agreement-share{border-color:transparent;background:linear-gradient(145deg,#ff7aa0,#e0457a);box-shadow:0 7px 18px #e0457a45;color:#fff}
+.agreement-button.agreement-sign{min-width:145px}
+.agreement-status{position:relative;min-height:18px;margin:10px 4px 0;color:#886b50;text-align:center;font-size:11px;line-height:1.5}
+.agreement-finale{position:relative;max-width:520px;margin:19px auto 0;padding:22px 15px 18px;overflow:hidden;border:1px solid #f4d58d75;border-radius:15px;background:linear-gradient(145deg,#264d41,#19382f);box-shadow:0 10px 30px #0b201a30;color:#fff5e5;text-align:center;animation:agreement-finale-enter .8s cubic-bezier(.23,1,.32,1) both}
+.agreement-finale[hidden]{display:none}
+.agreement-finale-glow{position:absolute;top:6px;left:50%;color:#ff9eb5;font-size:24px;opacity:.82;animation:agreement-heartbeat 1.9s ease-in-out infinite}
+.agreement-finale-kicker{position:relative;margin:6px 0 9px;color:#f4d58d;font:700 9px/1.3 Nunito,system-ui,sans-serif;letter-spacing:.2em}
+.agreement-finale p:not(.agreement-finale-kicker){position:relative;margin:8px 0;font:italic 17px/1.5 'Playfair Display',Georgia,serif}
+.agreement-finale p span{color:#f4d58d}
+.agreement-reunion{color:#f1d8a4!important;font:600 13px/1.4 Nunito,system-ui,sans-serif!important}
+.agreement-finale-actions{margin-top:14px}
+.agreement-button.agreement-download{border-color:#f4d58d80;background:#fff9ed;color:#7a5a3a}
+.agreement-burst{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.agreement-burst i{position:absolute;left:var(--heart-x);bottom:8%;color:var(--agreement-pink);font-size:clamp(12px,3vw,23px);font-style:normal;opacity:0;animation:agreement-heart-float 2.2s cubic-bezier(.23,1,.32,1) calc(var(--heart-index)*35ms) both}
+@keyframes agreement-paper-enter{from{opacity:0;transform:translateY(24px) rotate(-1deg)}to{opacity:1;transform:none}}
+@keyframes agreement-clause-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes agreement-signature-in{from{clip-path:inset(0 100% 0 0);opacity:.45}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes agreement-placeholder-pulse{50%{opacity:.44}}
+@keyframes agreement-twinkle{50%{opacity:.55;transform:scale(.96)}}
+@keyframes agreement-finale-enter{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes agreement-heartbeat{50%{transform:translateX(-50%) scale(1.22);text-shadow:0 0 16px #ff9eb5}}
+@keyframes agreement-heart-float{0%{opacity:0;transform:translate3d(0,0,0) rotate(-10deg) scale(.55)}18%{opacity:1}100%{opacity:0;transform:translate3d(var(--heart-drift),-240px,0) rotate(35deg) scale(1.15)}}
+@keyframes agreement-heart-fade{from{opacity:0}to{opacity:.55}}
+@media(hover:hover) and (pointer:fine){.agreement-button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 14px #57391f20}}
+@media(max-width:380px){.agreement-wrap{padding-inline:10px}.agreement-paper{padding-inline:12px}.agreement-signatures{gap:8px}.agreement-mark,.agreement-pad{height:64px}.agreement-ricardo-signature{height:60px}.agreement-seal{width:66px;height:66px;bottom:-26px}.agreement-clauses li{gap:8px}.agreement-clauses li p{font-size:13px}.agreement-button{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.agreement-wrap *, .agreement-wrap *:before,.agreement-wrap *:after{animation-duration:180ms!important;animation-delay:0ms!important;transition-duration:180ms!important;scroll-behavior:auto!important}.agreement-wrap .agreement-clauses li{opacity:1;animation:none}.agreement-wrap .agreement-heading-spark,.agreement-wrap .agreement-placeholder,.agreement-wrap .agreement-finale-glow{animation:none}.agreement-wrap .agreement-burst i{animation-name:agreement-heart-fade!important;animation-duration:300ms!important}}

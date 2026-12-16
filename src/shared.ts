@@ -4,7 +4,7 @@ export const BLOCK_TYPES = [
   "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish",
   "hidden", "reasons", "drawing", "countdown", "scratch", "puzzle", "constellation",
   "garden", "envelope", "universe", "memory", "hug", "polaroids", "roulette",
-  "kisses", "player", "book", "hiddenHearts", "capsule", "mission", "vela", "boleto", "snowglobe", "carta",
+  "kisses", "player", "book", "hiddenHearts", "capsule", "mission", "vela", "boleto", "snowglobe", "carta", "casa", "acuerdo",
 ] as const;
 
 export type BlockType = typeof BLOCK_TYPES[number];
@@ -39,7 +39,7 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   memory: "Juego de memoria", hug: "Abrazo virtual", polaroids: "Polaroids",
   roulette: "Ruleta", kisses: "Máquina de besitos", player: "Reproductor de voz",
   book: "Libro de nuestra historia", hiddenHearts: "Encuentra corazones", capsule: "Cápsula del tiempo", snowglobe: "Globo de nieve",
-  carta: "Carta interactiva con recuerdos",
+  carta: "Carta interactiva con recuerdos", casa: "Diseña nuestra casita rosada", acuerdo: "Acuerdo de amor para firmar",
 };
 
 export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
@@ -89,6 +89,8 @@ export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
   boleto: { nombre: "Ana", firma: "Ricardo", encuentro: "2026-12-19", incluye: ["Un abrazo largo, de esos que no se sueltan hasta que tú digas.", "Un plan bonito que tú elijas para compartir juntos.", "Un ratito sin afán para hablar, reírnos y estar cerquita."], coupon: "Con este boleto tienes un cupón para pedirme un plan o un detalle que te haga ilusión cuando nos veamos el 19. Tú eliges y yo lo preparo con todo mi cariño. TE AMO, Ana. ♡" },
   snowglobe: { nombre: "Ana", firma: "Ricardo", reunion: "2026-12-19", intro: "Agita el globito, mi amor. Cada vez que se mueva la nieve sale uno de esos planes que me hace ilusión hacer contigo. ♡", planes: ["Volver a verte el 19 y darte ese abrazo que te debo.", "Ir por algo rico y hablar de cualquier bobada.", "Tomarnos fotos para acordarnos de ese día.", "Reírnos juntos por cualquier bobada.", "Quedarme contigo un ratico más, aunque ya se haya acabado el plan.", "Seguir haciendo recuerdos así, poquito a poquito."], finalNote: "Lo que más quiero ahora es verte el 19, abrazarte mucho y pasar ese ratico contigo. Ya te extraño, pero saber que falta poquito me tiene feliz. Te amo demasiado, mi niña. ♡" },
   carta: { nombre: "Ana", firma: "Ricardo", anio: 2026, encuentros: [5, 19], fotos: ["/images/day-13/foto-1.jpg", "/images/day-13/foto-2.jpg", "/images/day-13/foto-3.jpg", "/images/day-13/foto-4.jpg"], carta: ["Mi vida hermosa:", "Hoy quise escribirte una carta de verdad, hablándote como te hablo todos los días.", "Ya viste los números, pero lo que no sale ahí es lo que siento cada vez que me escribes. Contigo hablar se volvió mi parte favorita del día.", "Estar lejos de ti es lo más difícil que me ha tocado. Cada vez que cuelgo una llamada se siente la distancia, y cada vez que te veo me cuesta soltarte. Pero también me enseñó que te elijo a ti, todos los días, aunque estemos lejos.", "Me dedicaste una canción y me quedé pensando en lo que me querías decir. Te lo digo con toda sinceridad: yo pienso exactamente lo mismo. Algún día me quiero casar contigo.", "Quiero la casita rosada que me dijiste. Quiero llegar y que estés tú. Quiero que todos mis diciembres sean contigo.", "Gracias por quererme como me quieres, por tu paciencia, por esperarme y por creer en nosotros. No te prometo que todo sea perfecto, pero sí te prometo que voy a estar, siempre.", "Faltan pocos días para verte otra vez, y ya los estoy contando.", "Te amo, Ana. Más de lo que logro decirte.", "P. D.: duerme con Dios y la Virgen, como me dices tú casi todas las noches."], notaChat: "Estas cifras salen únicamente del chat que conservamos, del 5 de noviembre al 12 de diciembre de 2026. Después de una pelea borré el chat anterior y empezamos uno nuevo, así que aquí no aparecen los mensajes que hemos intercambiado desde entonces. ♡" },
+  casa: { nombre: "Ana", firma: "Ricardo", fotos: ["/images/day-14/foto-1.jpg", "/images/day-14/foto-2.jpg", "/images/day-14/foto-3.jpg", "/images/day-14/foto-4.jpg"], editable: true },
+  acuerdo: { nombre: "Ana", firma: "Ricardo", firmaImagen: "/images/day-16/monograma-ricardo.png", foto: "/images/day-16/foto.jpg", anio: 2026, encuentros: [19], clausulas: ["Nos vamos a decir «te amo» todos los días. Ya lo hacemos casi 50 veces al día, así que esta es fácil.", "Nos vamos a contar todo, lo bonito y lo difícil, y no nos vamos a dormir enojados.", "Aunque estemos lejos, nos vamos a cuidar: comer bien, descansar y avisarnos cuando lleguemos a casa.", "Cada vez que nos veamos, el primer abrazo es largo y ninguno lo suelta primero.", "Si uno de los dos está triste, el otro deja lo que esté haciendo y le contesta.", "Nos vamos a esforzar por vivir cerca algún día, en nuestra casita rosada.", "Todas las noches que podamos, nos despedimos con un «duerme con Dios y la Virgen» y un «que sueñes bonito».", "Algún día, cuando sea el momento, nos vamos a casar. Esta cláusula no tiene fecha de vencimiento."] },
 };
 
 export function newBlock(type: BlockType): Block {

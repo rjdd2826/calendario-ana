@@ -144,17 +144,39 @@ export const initialGifts: Gift[] = [
       notaChat: "Estas cifras salen únicamente del chat que conservamos, del 5 de noviembre al 12 de diciembre de 2026. Después de una pelea borré el chat anterior y empezamos uno nuevo, así que aquí no aparecen los mensajes que hemos intercambiado desde entonces. ♡",
     }],
   ], "Estos números y recuerdos son solo una parte de todo lo que hemos vivido. Te amo demasiado, mi vida. ♡", "midnight"),
-  gift(14, "Raspa y descubre", "Una frase escondida", "spark", "box", [
-    ["scratch", { cover: "Desliza el dedo para descubrir", reveal: "Me gusta la vida contigo en ella." }],
-  ]),
+  gift(14, "Nuestra casita rosada", "Diseña nuestra casita rosada", "heart", "box", [
+    ["casa", {
+      nombre: "Ana",
+      firma: "Ricardo",
+      fotos: ["/images/day-14/foto-1.jpg", "/images/day-14/foto-2.jpg", "/images/day-14/foto-3.jpg", "/images/day-14/foto-4.jpg"],
+      editable: true,
+    }],
+  ], "Cuando tengamos nuestra casita, voy a acordarme de cada detalle que elegiste hoy. Te amo demasiado, Ana. ♡", "midnight"),
   gift(15, "Cartas para estados de ánimo", "Abre la que necesites hoy", "letter", "envelope", [
     ["hidden", { cover: "Para un día difícil", text: "No tienes que poder con todo hoy. Respira; estoy contigo." }],
     ["hidden", { cover: "Para un día bonito", text: "Qué bueno que hoy tenga algo de luz. Me encanta imaginarte sonriendo." }],
     ["hidden", { cover: "Para cuando me extrañes", text: "Yo también te extraño. Esta distancia no cambia lo que siento." }],
   ]),
-  gift(16, "Antes del segundo encuentro", "Ya falta poquito", "ribbon", "envelope", [
-    ["letter", { salutation: "Ana,", text: "Mañana podremos vernos otra vez. Hoy solo quiero dejarte una cosa clara: tengo muchas ganas de estar contigo, sin pantalla y sin prisa.", signature: "Ricardo" }],
-  ]),
+  gift(16, "Acuerdo de amor", "Un acuerdo para nosotros", "ribbon", "envelope", [
+    ["acuerdo", {
+      nombre: "Ana",
+      firma: "Ricardo",
+      firmaImagen: "/images/day-16/monograma-ricardo.png",
+      foto: "/images/day-16/foto.jpg",
+      anio: 2026,
+      encuentros: [19],
+      clausulas: [
+        "Nos vamos a decir «te amo» todos los días. Ya lo hacemos casi 50 veces al día, así que esta es fácil.",
+        "Nos vamos a contar todo, lo bonito y lo difícil, y no nos vamos a dormir enojados.",
+        "Aunque estemos lejos, nos vamos a cuidar: comer bien, descansar y avisarnos cuando lleguemos a casa.",
+        "Cada vez que nos veamos, el primer abrazo es largo y ninguno lo suelta primero.",
+        "Si uno de los dos está triste, el otro deja lo que esté haciendo y le contesta.",
+        "Nos vamos a esforzar por vivir cerca algún día, en nuestra casita rosada.",
+        "Todas las noches que podamos, nos despedimos con un «duerme con Dios y la Virgen» y un «que sueñes bonito».",
+        "Algún día, cuando sea el momento, nos vamos a casar. Esta cláusula no tiene fecha de vencimiento.",
+      ],
+    }],
+  ], "Gracias por firmar conmigo este sueño, mi amor. Cada promesa la hago pensando en ti, en nosotros y en todo lo bonito que quiero vivir a tu lado. Te amo demasiado. ♡", "midnight"),
   gift(17, "Segundo encuentro", "Otra vez cerquita", "heart", "box", [
     ["text", { text: "Hoy volvemos a vernos. Este regalo es para disfrutarlo en persona o abrirlo más tarde, cuando quieras recordarlo." }],
     ["voucher", { title: "Vale por elegir nuestro plan de hoy", detail: "Tú eliges; yo llevo las ganas de estar contigo." }],
