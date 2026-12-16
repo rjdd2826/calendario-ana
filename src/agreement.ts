@@ -55,7 +55,7 @@ export function mountAgreement(host: HTMLElement, options: AgreementOptions): ()
       <img class="agreement-photo" src="${esc(options.foto)}" alt="Un recuerdo de Ana y Ricardo" loading="lazy">
       <div class="agreement-title">Acuerdo de amor</div>
       <div class="agreement-names">entre <b>${esc(options.nombre)}</b> y <b>${esc(options.firma)}</b></div>
-      <ol class="agreement-clauses">${clauses.map((clause, index) => `<li style="--clause-delay:${Math.min(index * 90, 900)}ms"><i>${index + 1}</i><p>${esc(clause)}</p></li>`).join('')}</ol>
+      <ol class="agreement-clauses">${clauses.map((clause, index) => `<li style="--clause-delay:${(index % 3) * 115}ms"><i>${index + 1}</i><p>${esc(clause)}</p></li>`).join('')}</ol>
       <div class="agreement-date">Hoy, <span data-agreement-date></span></div>
       <div class="agreement-signatures">
         <div class="agreement-signer agreement-signer-ricardo"><div class="agreement-mark"><img class="agreement-ricardo-signature" src="${esc(options.firmaImagen)}" alt="Firma de ${esc(options.firma)}"></div><div class="agreement-sign-line"></div><small>${esc(options.firma)}</small></div>
@@ -75,6 +75,21 @@ export function mountAgreement(host: HTMLElement, options: AgreementOptions): ()
     </section>
     <div class="agreement-burst" aria-hidden="true"></div>
   </section>`;
+
+  let revealObserver: IntersectionObserver | undefined;
+  const revealTargets = host.querySelectorAll<HTMLElement>('.agreement-clauses li, .agreement-signatures');
+  if ('IntersectionObserver' in window) {
+    revealObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-visible');
+        revealObserver?.unobserve(entry.target);
+      }
+    }, { threshold: 0.22, rootMargin: '0px 0px -5% 0px' });
+    revealTargets.forEach(target => revealObserver!.observe(target));
+  } else {
+    revealTargets.forEach(target => target.classList.add('is-visible'));
+  }
 
   const wrap = host.querySelector<HTMLElement>('.agreement-wrap')!;
   const canvas = host.querySelector<HTMLCanvasElement>('.agreement-signature-canvas')!;
@@ -210,7 +225,7 @@ export function mountAgreement(host: HTMLElement, options: AgreementOptions): ()
   host.querySelector<HTMLButtonElement>('.agreement-download')!.disabled = !signed;
 
   if (signed) { signButton.textContent = 'Firmado con amor ♡'; host.querySelector('.agreement-pad')?.classList.add('is-signed'); host.querySelector<HTMLButtonElement>('.agreement-share')!.disabled = false; host.querySelector<HTMLButtonElement>('.agreement-download')!.disabled = false; }
-  return () => { destroyed = true; timers.forEach(window.clearTimeout); };
+  return () => { destroyed = true; revealObserver?.disconnect(); timers.forEach(window.clearTimeout); };
 }
 
 function reunionText(year: number, dates: number[]): string {

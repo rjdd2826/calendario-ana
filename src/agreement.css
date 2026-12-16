@@ -14,14 +14,16 @@
 .agreement-names{margin:7px 0 19px;color:#7a5a3a;text-align:center;font-size:13px}
 .agreement-names b{padding:0 3px;color:#a0475f;font:600 22px/1.1 'Dancing Script','Segoe Script',cursive}
 .agreement-clauses{position:relative;display:grid;gap:2px;margin:0;padding:0;list-style:none}
-.agreement-clauses li{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;opacity:0;animation:agreement-clause-in .55s cubic-bezier(.23,1,.32,1) forwards;animation-delay:var(--clause-delay,0ms)}
+.agreement-clauses li{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;opacity:0;transform:translateY(14px);filter:blur(2px);transition:opacity .72s ease,transform .72s cubic-bezier(.23,1,.32,1),filter .72s ease;transition-delay:var(--clause-delay,0ms)}
+.agreement-clauses li.is-visible{opacity:1;transform:translateY(0);filter:blur(0)}
 .agreement-clauses li i{display:grid;flex:0 0 27px;width:27px;height:27px;place-items:center;margin-top:1px;border-radius:50%;background:linear-gradient(145deg,#ff7aa0,#c9366a);box-shadow:0 3px 8px #a028504f;color:white;font:700 12px/1 Nunito,system-ui,sans-serif;font-style:normal}
 .agreement-clauses li p{margin:1px 0 0;font:400 14px/1.48 'Playfair Display',Georgia,serif}
 .agreement-date{position:relative;margin:17px 0 8px;color:#7a5a3a;text-align:center;font-size:12px;letter-spacing:.045em}
 .agreement-signatures{position:relative;display:flex;align-items:flex-end;gap:12px;margin:3px 0 0;padding-bottom:2px}
 .agreement-signer{position:relative;flex:1;min-width:0;text-align:center}
 .agreement-mark,.agreement-pad{position:relative;display:flex;height:72px;align-items:center;justify-content:center}
-.agreement-ricardo-signature{display:block;width:100%;height:67px;max-height:none!important;object-fit:contain;transform:rotate(-2deg);animation:agreement-signature-in 1.5s .25s cubic-bezier(.23,1,.32,1) both}
+.agreement-ricardo-signature{display:block;width:100%;height:67px;max-height:none!important;object-fit:contain;transform:rotate(-2deg);clip-path:inset(0 100% 0 0);opacity:.45}
+.agreement-signatures.is-visible .agreement-ricardo-signature{animation:agreement-signature-in 2.2s .18s cubic-bezier(.23,1,.32,1) both}
 .agreement-sign-line{height:1px;background:#3a2418;opacity:.57}
 .agreement-signer small{display:block;margin-top:5px;color:#7a5a3a;font:700 10px/1.3 Nunito,system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase}
 .agreement-pad{height:72px;overflow:hidden;border-radius:7px;touch-action:none;transition:background .25s,box-shadow .25s}
@@ -64,4 +66,5 @@
 @keyframes agreement-heart-fade{from{opacity:0}to{opacity:.55}}
 @media(hover:hover) and (pointer:fine){.agreement-button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 14px #57391f20}}
 @media(max-width:380px){.agreement-wrap{padding-inline:10px}.agreement-paper{padding-inline:12px}.agreement-signatures{gap:8px}.agreement-mark,.agreement-pad{height:64px}.agreement-ricardo-signature{height:60px}.agreement-seal{width:66px;height:66px;bottom:-26px}.agreement-clauses li{gap:8px}.agreement-clauses li p{font-size:13px}.agreement-button{padding-inline:12px}}
-@media(prefers-reduced-motion:reduce){.agreement-wrap *, .agreement-wrap *:before,.agreement-wrap *:after{animation-duration:180ms!important;animation-delay:0ms!important;transition-duration:180ms!important;scroll-behavior:auto!important}.agreement-wrap .agreement-clauses li{opacity:1;animation:none}.agreement-wrap .agreement-heading-spark,.agreement-wrap .agreement-placeholder,.agreement-wrap .agreement-finale-glow{animation:none}.agreement-wrap .agreement-burst i{animation-name:agreement-heart-fade!important;animation-duration:300ms!important}}
+.no-effects .agreement-ricardo-signature{clip-path:inset(0);opacity:1}
+@media(prefers-reduced-motion:reduce){.agreement-wrap *, .agreement-wrap *:before,.agreement-wrap *:after{animation-duration:180ms!important;animation-delay:0ms!important;transition-duration:180ms!important;scroll-behavior:auto!important}.agreement-wrap .agreement-clauses li{opacity:1;animation:none}.agreement-wrap .agreement-ricardo-signature{clip-path:inset(0);opacity:1;animation:none}.agreement-wrap .agreement-heading-spark,.agreement-wrap .agreement-placeholder,.agreement-wrap .agreement-finale-glow{animation:none}.agreement-wrap .agreement-burst i{animation-name:agreement-heart-fade!important;animation-duration:300ms!important}}

@@ -29,6 +29,35 @@ let responses:Record<string,unknown> = {};
 let photoRefreshTimers:number[]=[];
 let effects = localStorage.getItem('ana-effects') !== 'off';
 let constellationAudio:AudioContext|undefined;
+function mountAmbientSparkles(){
+  const path=location.pathname.replace(/\/+$/,'')||'/';
+  if(!document.body.classList.contains('guest-body')||!['/','/preview'].includes(path)||document.querySelector('.ambient-sparkles'))return;
+  const layer=document.createElement('div');
+  layer.className='ambient-sparkles';
+  layer.setAttribute('aria-hidden','true');
+  const symbols=['✧','✦','❄','♡','·'];
+  const tints=['#fffaf0','#f5d58c','#e4f0dc','#f2c4c2'];
+  const count=matchMedia('(max-width:680px)').matches?13:24;
+  for(let i=0;i<count;i++){
+    const particle=document.createElement('span');
+    const duration=5.5+Math.random()*8;
+    particle.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    particle.style.setProperty('--x',`${Math.random()*96+2}%`);
+    particle.style.setProperty('--y',`${Math.random()*92+4}%`);
+    particle.style.setProperty('--drift-x',`${Math.round((Math.random()-.5)*150)}px`);
+    particle.style.setProperty('--drift-y',`${Math.round((Math.random()-.5)*120)}px`);
+    particle.style.setProperty('--duration',`${duration.toFixed(2)}s`);
+    particle.style.setProperty('--delay',`${(-Math.random()*duration).toFixed(2)}s`);
+    particle.style.setProperty('--turn-start',`${Math.round((Math.random()-.5)*50)}deg`);
+    particle.style.setProperty('--turn-end',`${Math.round((Math.random()-.5)*180)}deg`);
+    particle.style.setProperty('--size',`${10+Math.random()*14}px`);
+    particle.style.setProperty('--peak',`${(.3+Math.random()*.42).toFixed(2)}`);
+    particle.style.setProperty('--tint',tints[Math.floor(Math.random()*tints.length)]);
+    layer.appendChild(particle);
+  }
+  document.body.insertBefore(layer,document.body.firstChild);
+}
+mountAmbientSparkles();
 const icons:Record<string,string> = {star:'✦',heart:'♡',note:'♫',moon:'☾',ribbon:'❀',camera:'▣',spark:'✧',flower:'✿',letter:'✉',book:'▤',sealed:'✦',plane:'✈',snowglobe:'❄'};
 const esc = (v:unknown) => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const s = (d:Record<string,unknown>,k:string) => String(d[k]??'');
