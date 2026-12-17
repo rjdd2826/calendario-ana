@@ -7,7 +7,8 @@
 .movie-scene svg{position:absolute;inset:0;width:100%;height:100%}
 .movie-scene-title,.movie-scene-thanks,.movie-scene-finale{display:grid;place-items:center;padding:30px;background:radial-gradient(ellipse at 50% 40%,#29483c,#09120f 75%)}
 .movie-title-card small{display:block;color:var(--movie-gold);font-size:.68rem;letter-spacing:.42em;opacity:0}
-.movie-title-card h2,.movie-poster h2{margin:14px 0 8px;padding-left:.3em;color:#f6dfa0;font-family:"Playfair Display",Georgia,serif;font-size:clamp(38px,11vw,48px);font-weight:600;letter-spacing:.3em;text-shadow:0 0 30px #f4d58d70}
+.movie-title-card{max-width:100%}
+.movie-title-card h2,.movie-poster h2{margin:14px 0 8px;padding-left:.22em;color:#f6dfa0;font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,9.4vw,42px);font-weight:600;letter-spacing:.22em;white-space:nowrap;text-shadow:0 0 30px #f4d58d70}
 .movie-title-card h2,.movie-title-card em{opacity:0}
 .movie-title-card em{color:#fff6e8;font-family:"Playfair Display",Georgia,serif;font-size:1rem}
 .is-active .movie-title-card small{animation:movie-fade 2s .5s forwards}
@@ -22,10 +23,11 @@
 .movie-count b{display:block;color:#ffcfbf;font-family:"Playfair Display",Georgia,serif;font-size:clamp(42px,12vw,58px);font-weight:600;line-height:1.05;text-shadow:0 0 28px #ff9eb570}
 .movie-count span{display:block;margin-top:8px;color:var(--movie-gold);font-size:.72rem;letter-spacing:.17em;text-transform:uppercase}
 .movie-scene-photos{background:#0b100e}
-.movie-photo{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity 1.5s ease}
+.movie-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity 1.5s ease}
+.movie-scene-photos .movie-photo{max-width:none;max-height:none;object-fit:cover}
 .movie-photo.is-current{opacity:1;animation:movie-kenburns 8s ease-out forwards}
 .movie-photo:nth-child(even).is-current{animation-name:movie-kenburns-reverse}
-.movie-scene-photos:after{position:absolute;inset:0;background:linear-gradient(transparent 52%,#050806d9);content:""}
+.movie-scene-photos:after{position:absolute;inset:0;background:linear-gradient(#05080655,transparent 22%,transparent 62%,#050806b0);content:""}
 .movie-scene-dawn{background:#1f1546}
 .movie-dawn{opacity:0}
 .movie-sun{transform:translateY(120px)}
@@ -35,8 +37,9 @@
 .is-active .movie-windows{animation:movie-lights 1.5s 5s forwards}
 .movie-scene-thanks{background:radial-gradient(ellipse at 50% 40%,#29483c,#09120f 75%)}
 .movie-scene-thanks p{max-width:18ch;margin:0;color:#fff3dc;font-family:"Playfair Display",Georgia,serif;font-size:clamp(24px,6vw,32px);font-style:italic;line-height:1.5;opacity:0}
-.is-active .movie-scene-thanks p{animation:movie-fade 2s .5s forwards}
+.movie-scene-thanks.is-active p{animation:movie-fade 2s .5s forwards}
 .movie-scene-credits{background:linear-gradient(#09120f,#1a2822)}
+.movie-scene-credits{-webkit-mask-image:linear-gradient(transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 18%,#000 82%,transparent 100%)}
 .movie-credit-roll{position:absolute;right:0;left:0;padding:0 24px;will-change:transform}
 .movie-credit-roll h3{margin:0 0 32px;padding-left:.3em;color:#f6dfa0;font-family:"Playfair Display",Georgia,serif;font-size:32px;letter-spacing:.3em}
 .movie-credit-roll p{margin:0 0 20px;color:#fff6e8;font-size:.73rem;letter-spacing:.13em;text-transform:uppercase}
@@ -45,10 +48,10 @@
 .movie-scene-finale h3{margin:0 0 12px;color:#f6dfa0;font-family:"Playfair Display",Georgia,serif;font-size:clamp(25px,7vw,32px);opacity:0}
 .movie-scene-finale p{margin:0 0 25px;font-size:.9rem;opacity:0}
 .movie-scene-finale strong{display:block;color:var(--movie-rose);font-family:"Dancing Script",cursive,Georgia,serif;font-size:clamp(29px,8vw,38px);font-weight:600;line-height:1.2;opacity:0}
-.is-active .movie-scene-finale h3{animation:movie-fade 2s .4s forwards}
-.is-active .movie-scene-finale p{animation:movie-fade 2s 2.2s forwards}
-.is-active .movie-scene-finale strong{animation:movie-fade 2.4s 4.2s forwards}
-.movie-subtitle{position:absolute;z-index:6;right:0;bottom:13%;left:0;padding:0 23px;color:#fff8ec;font-family:"Playfair Display",Georgia,serif;font-size:clamp(15px,4.2vw,19px);font-style:italic;line-height:1.45;text-align:center;text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0;transition:opacity .7s;pointer-events:none}
+.movie-scene-finale.is-active h3{animation:movie-fade 2s .4s forwards}
+.movie-scene-finale.is-active p{animation:movie-fade 2s 2.2s forwards}
+.movie-scene-finale.is-active strong{animation:movie-fade 2.4s 4.2s forwards}
+.movie-subtitle{position:absolute;z-index:6;bottom:12%;left:50%;width:max-content;max-width:86%;padding:7px 15px;border-radius:14px;background:#050a0873;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transform:translateX(-50%);color:#fff8ec;font-family:"Playfair Display",Georgia,serif;font-size:clamp(15px,4.2vw,19px);font-style:italic;line-height:1.45;text-align:center;text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0;transition:opacity .7s;pointer-events:none}
 .movie-subtitle.is-visible{opacity:1}
 .movie-grain{position:absolute;z-index:7;inset:-50%;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");opacity:.075;pointer-events:none;animation:movie-grain .5s steps(5) infinite}
 .movie-vignette{position:absolute;z-index:7;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,#0009);pointer-events:none}
@@ -62,7 +65,7 @@
 .movie-poster-photo{position:absolute;inset:-5%;background-position:center;background-size:cover;filter:blur(3px);opacity:.25}
 .movie-poster>*:not(.movie-poster-photo){position:relative}
 .movie-poster small{color:var(--movie-gold);font-size:.65rem;letter-spacing:.38em}
-.movie-poster h2{font-size:clamp(36px,10vw,46px)}
+.movie-poster h2{font-size:clamp(30px,9.4vw,42px)}
 .movie-poster p{max-width:24ch;margin:0 0 24px;color:#fff6e8;font-size:.83rem;line-height:1.5}
 .movie-play{display:flex;min-width:150px;min-height:56px;align-items:center;justify-content:center;gap:11px;padding:12px 20px;border:1px solid var(--movie-gold);border-radius:999px;background:#f4d58d1f;color:var(--movie-gold);font:inherit;font-weight:700;cursor:pointer;transition:transform .2s,background .2s}
 .movie-play span{font-size:.94rem}
@@ -74,7 +77,7 @@
 .movie-status{min-height:1px;margin:0;color:#e4d6bb;font-size:12px}
 .is-paused .movie-scene *{animation-play-state:paused!important}
 @keyframes movie-fade{to{opacity:.94}}
-@keyframes movie-title{from{opacity:0;letter-spacing:.8em}to{opacity:1;letter-spacing:.3em}}
+@keyframes movie-title{from{opacity:0;letter-spacing:.42em;filter:blur(6px)}to{opacity:1;letter-spacing:.22em;filter:blur(0)}}
 @keyframes movie-twinkle{50%{opacity:.3}}
 @keyframes movie-kenburns{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.16) translate(-2.5%,-2%)}}
 @keyframes movie-kenburns-reverse{from{transform:scale(1.14) translate(2%,1.5%)}to{transform:scale(1.02) translate(0,0)}}
@@ -82,7 +85,7 @@
 @keyframes movie-daybreak{to{opacity:1}}
 @keyframes movie-lights{to{opacity:1}}
 @keyframes movie-grain{20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}}
-@media(max-width:420px){.movie-wrap{padding:18px 4px 5px}.movie-screen{border-radius:16px}.movie-subtitle{bottom:12%;padding-inline:17px}}
+@media(max-width:420px){.movie-wrap{padding:18px 4px 5px}.movie-screen{border-radius:16px}.movie-subtitle{bottom:11%;max-width:88%}}
 @media(prefers-reduced-motion:reduce){
   .movie-scene,.movie-subtitle,.movie-play,.movie-replay{transition:none}
   .movie-grain,.movie-star,.movie-photo,.movie-sun,.movie-dawn,.movie-windows,.movie-title-card small,.movie-title-card h2,.movie-title-card em,.movie-scene-thanks p,.movie-scene-finale h3,.movie-scene-finale p,.movie-scene-finale strong{animation:none!important}

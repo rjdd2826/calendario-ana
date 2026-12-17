@@ -12,7 +12,7 @@ interface Env {
 }
 
 const PRIVATE_HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
-const RESPONSE_TYPES = new Set(["poll", "question", "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish", "drawing", "capsule", "voucher", "mission", "casa", "acuerdo"]);
+const RESPONSE_TYPES = new Set(["poll", "question", "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish", "drawing", "capsule", "voucher", "mission", "casa", "acuerdo", "experiencia"]);
 const MAX_UPLOAD = 12 * 1024 * 1024;
 const SHARED_ALBUM_DAY = 6;
 const SHARED_ALBUM_BLOCK = "shared-album";

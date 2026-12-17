@@ -466,8 +466,9 @@ export function mountPelicula(host: HTMLElement, options: PeliculaOptions = {}):
       wrap.querySelector<HTMLElement>('.movie-dawn')!.style.opacity = String(progressValue);
     }
     if (elapsed >= 77.5 && elapsed < 108) {
-      if (!creditSpeed) creditSpeed = (creditRoll.scrollHeight + 640) / (108 - 77.5 - 1.5);
-      creditRoll.style.transform = `translateY(${384 - creditSpeed * (elapsed - 77.5)}px)`;
+      const screenHeight = screen.clientHeight || 640;
+      if (!creditSpeed) creditSpeed = (creditRoll.scrollHeight + screenHeight) / (108 - 77.5 - 0.5);
+      creditRoll.style.transform = `translateY(${screenHeight - creditSpeed * (elapsed - 77.5)}px)`;
     }
   };
 

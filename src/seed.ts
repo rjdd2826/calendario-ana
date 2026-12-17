@@ -185,32 +185,161 @@ export const initialGifts: Gift[] = [
       fotos: ["/images/day-17/foto-1.jpg", "/images/day-17/foto-2.jpg", "/images/day-17/foto-3.jpg", "/images/day-17/foto-4.jpg"],
     }],
   ], "Gracias por ser la protagonista de esta historia. Te amo, Ana. ♡", "midnight"),
-  gift(18, "Después del encuentro", "Para después de vernos", "letter", "envelope", [
-    ["letter", { salutation: "Mi amor,", text: "No voy a poner palabras en un momento que todavía no hemos vivido. Solo sé que, cuando vuelvas a leer esto, quiero que recuerdes que estar contigo siempre me deja algo bonito por dentro.", signature: "Ricardo" }],
-  ]),
-  gift(19, "Fecha especial", "Un día para nosotros", "star", "box", [
-    ["text", { text: "Hoy quiero detenerme un instante y celebrar que estamos aquí. Cuando elijamos qué recuerdo guardar de esta fecha, este espacio será suyo." }],
-    ["polaroids", { mediaIds: [], captions: ["Una foto, una frase o un recuerdo real pueden ir aquí."] }],
-  ]),
-  gift(20, "Promesas", "Un libro de promesas pequeñas", "book", "box", [
-    ["book", { pages: ["Prometo escucharte de verdad, incluso cuando no sepamos qué decir.", "Prometo seguir buscando formas de estar cerquita, también en los días comunes.", "Prometo cuidar lo nuestro sin dejar de cuidar quién eres tú."] }],
-  ]),
-  gift(21, "Besitos", "Una máquina de besitos", "heart", "box", [
-    ["kisses", { text: "Uno más para ti, mi amor." }],
-  ]),
-  gift(22, "Planes futuros", "Un plan para imaginar juntos", "moon", "box", [
-    ["poll", { question: "¿Cuál de estos planes te ilusiona más?", options: ["Una escapada tranquila", "Cocinar juntos", "Una tarde de fotos", "Un día sin agenda"], editable: true }],
-    ["question", { question: "¿Qué plan te gustaría agregar tú?", placeholder: "Tu idea va aquí...", editable: true }],
-  ]),
-  gift(23, "Cuando me extrañes", "Para leer cuando me extrañes", "letter", "envelope", [
-    ["letter", { salutation: "Mi niña,", text: "Si hoy me extrañas, yo también estoy pensando en ti. No tienes que hacer nada para merecer cariño: este mensaje ya era tuyo desde antes de abrirlo. Léelo despacio las veces que quieras.", signature: "Ricardo" }],
-    ["hug", { text: "Aquí va otro abrazo, por si el primero se quedó corto." }],
-  ]),
-  gift(24, "Navidad", "Mi Navidad también es contigo", "star", "box", [
-    ["text", { text: "Llegamos a la última ventanita. Gracias por hacer espacio para estos pequeños regalos y por dejarme acompañarte de esta manera." }],
-    ["constellation", { items: ["Cada carta", "Cada sonrisa", "Cada día", "Cada abrazo", "Todo lo que viene"] }],
-    ["envelope", { salutation: "Ana,", text: "Feliz Navidad. Ojalá este calendario te haya hecho sentir un poquito más cerca de mí. Me gusta quererte en las formas grandes y en las pequeñas. Gracias por ser parte de mi diciembre.", signature: "Siempre tuyo, Ricardo" }],
-  ], "Feliz Navidad, mi amor. Ojalá vengan muchos diciembres más."),
+  gift(18, "Víspera del reencuentro", "Mañana por fin te abrazo", "plane", "box", [
+    ["experiencia", {
+      kind: "maleta", nombre: "Ana", firma: "Ricardo", encuentro: "2026-12-19",
+      intro: "Mañana nos vemos, mi amor. Ayúdame a empacar todo lo que no puede faltar para el 19. ♡",
+      etiqueta: "Ana ♡ Ricardo · 19 dic",
+      items: [
+        { icono: "🫂", nombre: "Un abrazo largo", nota: "El primero es largo y ninguno lo suelta primero. Ya lo firmamos, así que no hay discusión." },
+        { icono: "💋", nombre: "Los besos guardados", nota: "Los vengo guardando desde el 5 de diciembre. Vienen con intereses." },
+        { icono: "🎟️", nombre: "Tu boleto del día 10", nota: "No se te olvide: tienes un cupón para pedirme el plan o el detalle que quieras." },
+        { icono: "📸", nombre: "La cámara", nota: "Para tomarnos fotos, aunque salgan movidas. Esas son mis favoritas." },
+        { icono: "😂", nombre: "Las bobadas de siempre", nota: "Para reírnos de cualquier cosa, como cuando hablamos hasta tarde." },
+        { icono: "💗", nombre: "Las ganas de verte", nota: "Esta no cabía, mi amor. La metí a presión." },
+      ],
+      cierre: "Maleta lista. Ya solo falta que sea mañana.",
+      carta: [
+        "Mi niña hermosa:",
+        "Esta es la última noche antes de volver a verte. Llevo días contando, y hoy por fin puedo decir «mañana te veo».",
+        "Seguro me va a costar dormir de la emoción, pero no me importa: cuando abra los ojos va a faltar poquito para tenerte enfrente.",
+        "Duerme con Dios y la Virgen, mi amor. Mañana nos vemos.",
+      ],
+    }],
+  ], "Una noche más y ya. Te amo demasiado, Ana. ♡", "midnight"),
+  gift(19, "Pasaporte del reencuentro", "Hoy no hay distancia", "star", "box", [
+    ["experiencia", {
+      kind: "sellos", nombre: "Ana", firma: "Ricardo", fecha: "19 de diciembre de 2026",
+      intro: "Hoy por fin nos vemos. Este es tu pasaporte del reencuentro: ve sellando cada momento a medida que lo vivamos. ♡",
+      sellos: [
+        { icono: "🫂", nombre: "El primer abrazo", nota: "Largo, sin afán, y ninguno lo suelta primero. Cláusula cumplida." },
+        { icono: "💋", nombre: "El primer beso", nota: "Este va directo a mi lista de momentos favoritos." },
+        { icono: "📸", nombre: "Una foto juntos", nota: "Si sale movida, mejor. Así son las nuestras." },
+        { icono: "🍰", nombre: "Algo rico", nota: "Lo que tú quieras. Hoy escoges tú." },
+        { icono: "😂", nombre: "Reírnos de una bobada", nota: "Tu risa en persona es todavía más bonita que por llamada." },
+        { icono: "🎟️", nombre: "Usar tu cupón", nota: "El del boleto del día 10. Pídeme lo que quieras." },
+      ],
+      cierre: "Pasaporte completo. Gracias por este día, mi amor.",
+      carta: [
+        "Mi vida:",
+        "Si ya sellaste todo, es porque hoy vivimos uno de esos días que voy a recordar siempre.",
+        "Gracias por estar otra vez entre mis brazos. Hoy la distancia perdió y nosotros ganamos.",
+        "Te amo demasiado, Ana.",
+      ],
+    }],
+  ], "Hoy no hay kilómetros entre nosotros. Te amo, mi princesa. ♡", "midnight"),
+  gift(20, "Diario del reencuentro", "Nuestro diario del 19", "book", "envelope", [
+    ["experiencia", {
+      kind: "diario", nombre: "Ana", firma: "Ricardo",
+      intro: "Ayer nos vimos y no quiero que se nos olvide ni un detalle. Escribamos juntos el diario de ese día: lee lo mío y escribe lo tuyo. ♡",
+      preguntas: [
+        { pregunta: "Lo primero que pensé cuando te vi:", suya: "«Por fin». Y después, que estabas todavía más hermosa de lo que me acordaba." },
+        { pregunta: "Lo que más me gustó del día:", suya: "Abrazarte sin mirar el reloj. Todo lo demás fue un regalo extra." },
+        { pregunta: "Algo que quiero repetir:", suya: "Todo. Pero si tengo que escoger, quedarme contigo un ratico más cuando ya se acabó el plan." },
+        { pregunta: "Lo que me dejó la despedida:", suya: "Ganas de que llegue la próxima vez, y la certeza de que te elijo a ti." },
+      ],
+      carta: [
+        "Mi amor:",
+        "Ayer fue la segunda parte de nuestra película, la que te prometí el día 17.",
+        "Gracias por cada abrazo, por cada risa y por hacer que el tiempo se pasara tan rápido. Ya te extraño otra vez, pero ahora con un recuerdo nuevo para aguantar hasta la próxima.",
+        "Te amo demasiado, mi vida.",
+      ],
+    }],
+  ], "Otro día bonito para nuestra historia. Te amo, Ana. ♡", "midnight"),
+  gift(21, "Frasco de besitos", "Un frasco lleno de besitos", "heart", "box", [
+    ["experiencia", {
+      kind: "besitos", nombre: "Ana", firma: "Ricardo", meta: 12,
+      intro: "Te dejé un frasco con besitos para los días en que no te los puedo dar en persona. Toca el frasco y saca uno. ♡",
+      mensajes: [
+        "Este es por despertarte pensando en mí.",
+        "Este es por tu risa, que me arregla cualquier día.",
+        "Este va en la frente, de esos que dan paz.",
+        "Este es por cada «te amo» que me escribes, que son como 50 al día.",
+        "Este es para tu mejilla, por si hoy estás cansada.",
+        "Este es de los del 19 que me quedé debiendo.",
+        "Este es por la casita rosada que diseñaste.",
+        "Este es por tu paciencia conmigo.",
+        "Este es de buenas noches: duerme con Dios y la Virgen.",
+        "Este es porque sí, porque te amo y ya.",
+        "Este es un besito de esquimal. Sí, también cuenta.",
+        "Este es el último del frasco… o eso crees.",
+      ],
+      cierre: "Se acabaron… mentira. Este frasco se vuelve a llenar cada vez que pienso en ti, o sea, todo el tiempo.",
+      carta: [
+        "Mi niña:",
+        "Cuando me extrañes y quieras un besito, vuelve a este frasco. Nunca se acaba.",
+        "Te amo demasiado.",
+      ],
+    }],
+  ], "Te debo todos los besitos de este frasco en persona. Te amo, Ana. ♡", "midnight"),
+  gift(22, "Mapa de nuestros planes", "El mapa de lo que viene", "moon", "box", [
+    ["experiencia", {
+      kind: "mapa", nombre: "Ana", firma: "Ricardo",
+      intro: "Hice un mapa con algunos de los planes que sueño contigo. Toca cada parada para recorrer el camino. ♡",
+      paradas: [
+        { icono: "✈️", titulo: "Nuestro primer viaje", texto: "Un lugar nuevo para los dos, con fotos movidas y sin afán de volver." },
+        { icono: "🍳", titulo: "Cocinar juntos", texto: "Aunque se nos queme algo. Tú escoges la receta y yo lavo la loza." },
+        { icono: "🎄", titulo: "Armar el arbolito juntos", texto: "El próximo diciembre, con luces y todo, y no por videollamada." },
+        { icono: "🏡", titulo: "La casita rosada", texto: "La que diseñaste el día 14, con cada detalle que elegiste." },
+        { icono: "💍", titulo: "La última cláusula", texto: "La que firmamos el día 16 y no tiene fecha de vencimiento." },
+      ],
+      pregunta: "¿Cuál de estos quieres que sea el próximo?",
+      cierre: "Este camino lo hacemos juntos, paso a paso.",
+      carta: [
+        "Mi amor:",
+        "No sé en qué orden van a llegar estas paradas, pero sí sé con quién las quiero recorrer.",
+        "Gracias por soñar conmigo. Te amo demasiado.",
+      ],
+    }],
+  ], "Cada plan de este mapa empieza contigo. Te amo, Ana. ♡", "midnight"),
+  gift(23, "Radio Nosotros", "Para cuando me extrañes", "note", "box", [
+    ["experiencia", {
+      kind: "radio", nombre: "Ana", firma: "Ricardo", marca: "Nosotros",
+      intro: "Mañana es Nochebuena y ya te extraño. Te armé una radio: mueve el dial hasta encontrar las estaciones que dejé sintonizadas para ti. ♡",
+      estaciones: [
+        { frecuencia: 89.5, nombre: "La del 5 de diciembre", mensaje: "Aquí suena el día en que volvimos a vernos. Todavía me acuerdo de tu abrazo." },
+        { frecuencia: 91.9, nombre: "Radio 19", mensaje: "En esta frecuencia sigue sonando nuestro reencuentro. Súbele el volumen cuando me extrañes." },
+        { frecuencia: 96.3, nombre: "Buenas Noches FM", mensaje: "Programación de todas las noches: «duerme con Dios y la Virgen» y «que sueñes bonito»." },
+        { frecuencia: 100.0, nombre: "La de los te amo", mensaje: "Transmitiendo 50 «te amo» al día, sin comerciales." },
+        { frecuencia: 104.4, nombre: "Estéreo Casita Rosada", mensaje: "Emitiendo desde el futuro, desde nuestra casa. Allá ya no hay distancia." },
+      ],
+      cierre: "Encontraste todas. Y todas dicen lo mismo: te amo.",
+      carta: [
+        "Mi niña:",
+        "Cuando me extrañes, prende esta radio. Yo siempre voy a estar en alguna frecuencia, pensando en ti.",
+        "La distancia no cambia lo que siento. Te amo demasiado, Ana.",
+      ],
+    }],
+  ], "Mañana es Nochebuena. Te guardé la última sorpresa. ♡", "midnight"),
+  gift(24, "Nochebuena", "Mi Navidad también es contigo", "star", "box", [
+    ["experiencia", {
+      kind: "arbolito", nombre: "Ana", firma: "Siempre tuyo, Ricardo",
+      intro: "Feliz Nochebuena, mi amor. Llegamos a la última ventanita. Enciende cada adorno: cada uno guarda un recuerdo de este diciembre. ♡",
+      adornos: [
+        { icono: "🎙️", titulo: "Día 1 · Mi voz", texto: "El primer regalo fue un mensajito de voz para empezar diciembre cerquita." },
+        { icono: "📷", titulo: "Día 2 · Nuestra primera foto", texto: "El día en que me terminé de enamorar." },
+        { icono: "🫂", titulo: "Día 5 · Volver a vernos", texto: "Ese día la distancia perdió por primera vez este diciembre." },
+        { icono: "🕯️", titulo: "Día 8 · La velita", texto: "Mi deseo sigue siendo el mismo: pasar la vida contigo." },
+        { icono: "✈️", titulo: "Día 10 · El boleto", texto: "Un vuelo con destino a tus brazos." },
+        { icono: "🎶", titulo: "Día 11 · La cajita musical", texto: "Una melodía que me llevó a ti." },
+        { icono: "❄️", titulo: "Día 12 · El globito de nieve", texto: "Un montón de planes contigo." },
+        { icono: "✉️", titulo: "Día 13 · La carta", texto: "Algún día me quiero casar contigo. Lo sigo pensando." },
+        { icono: "🏡", titulo: "Día 14 · La casita rosada", texto: "La que diseñaste tú, detalle por detalle." },
+        { icono: "📜", titulo: "Día 16 · Nuestro acuerdo", texto: "Ocho cláusulas, firmadas por los dos." },
+        { icono: "🎬", titulo: "Día 17 · Nuestra película", texto: "Tú eres la protagonista." },
+        { icono: "💗", titulo: "Día 19 · El reencuentro", texto: "El día en que sellamos el pasaporte completo." },
+      ],
+      estrellaTitulo: "Feliz Navidad, Ana",
+      estrellaTexto: "Esta estrella es por todos los diciembres que nos faltan, juntos.",
+      carta: [
+        "Ana, mi amor:",
+        "Feliz Navidad. Estos 24 días fueron mi forma de estar contigo cada mañana, aunque estuviéramos lejos.",
+        "Gracias por abrir cada regalito, por reírte, por firmar conmigo, por diseñar nuestra casita y por dejarme quererte así, poquito a poquito.",
+        "Esta Nochebuena te pienso más que nunca. Si hoy no estamos juntos, mira esta estrella y acuérdate de que yo estoy mirando la misma.",
+        "Lo que más quiero es que todos mis diciembres sean contigo. Te amo inconmensurablemente.",
+      ],
+    }],
+  ], "Feliz Navidad, mi princesa. Que vengan muchos diciembres más, juntos. ♡", "midnight"),
 ];
 
 export const initialSettings = {
