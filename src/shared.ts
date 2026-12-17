@@ -4,7 +4,7 @@ export const BLOCK_TYPES = [
   "multi", "quiz", "truth", "rating", "imageVote", "reaction", "message", "wish",
   "hidden", "reasons", "drawing", "countdown", "scratch", "puzzle", "constellation",
   "garden", "envelope", "universe", "memory", "hug", "polaroids", "roulette",
-  "kisses", "player", "book", "hiddenHearts", "capsule", "mission", "vela", "boleto", "snowglobe", "carta", "casa", "acuerdo",
+  "kisses", "player", "book", "hiddenHearts", "capsule", "mission", "vela", "boleto", "snowglobe", "carta", "casa", "acuerdo", "pelicula",
 ] as const;
 
 export type BlockType = typeof BLOCK_TYPES[number];
@@ -40,6 +40,7 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   roulette: "Ruleta", kisses: "Máquina de besitos", player: "Reproductor de voz",
   book: "Libro de nuestra historia", hiddenHearts: "Encuentra corazones", capsule: "Cápsula del tiempo", snowglobe: "Globo de nieve",
   carta: "Carta interactiva con recuerdos", casa: "Diseña nuestra casita rosada", acuerdo: "Acuerdo de amor para firmar",
+  pelicula: "Película de nosotros",
 };
 
 export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
@@ -91,6 +92,7 @@ export const DEFAULT_BLOCK_DATA: Record<BlockType, Record<string, unknown>> = {
   carta: { nombre: "Ana", firma: "Ricardo", anio: 2026, encuentros: [5, 19], fotos: ["/images/day-13/foto-1.jpg", "/images/day-13/foto-2.jpg", "/images/day-13/foto-3.jpg", "/images/day-13/foto-4.jpg"], carta: ["Mi vida hermosa:", "Hoy quise escribirte una carta de verdad, hablándote como te hablo todos los días.", "Ya viste los números, pero lo que no sale ahí es lo que siento cada vez que me escribes. Contigo hablar se volvió mi parte favorita del día.", "Estar lejos de ti es lo más difícil que me ha tocado. Cada vez que cuelgo una llamada se siente la distancia, y cada vez que te veo me cuesta soltarte. Pero también me enseñó que te elijo a ti, todos los días, aunque estemos lejos.", "Me dedicaste una canción y me quedé pensando en lo que me querías decir. Te lo digo con toda sinceridad: yo pienso exactamente lo mismo. Algún día me quiero casar contigo.", "Quiero la casita rosada que me dijiste. Quiero llegar y que estés tú. Quiero que todos mis diciembres sean contigo.", "Gracias por quererme como me quieres, por tu paciencia, por esperarme y por creer en nosotros. No te prometo que todo sea perfecto, pero sí te prometo que voy a estar, siempre.", "Faltan pocos días para verte otra vez, y ya los estoy contando.", "Te amo, Ana. Más de lo que logro decirte.", "P. D.: duerme con Dios y la Virgen, como me dices tú casi todas las noches."], notaChat: "Estas cifras salen únicamente del chat que conservamos, del 5 de noviembre al 12 de diciembre de 2026. Después de una pelea borré el chat anterior y empezamos uno nuevo, así que aquí no aparecen los mensajes que hemos intercambiado desde entonces. ♡" },
   casa: { nombre: "Ana", firma: "Ricardo", fotos: ["/images/day-14/foto-1.jpg", "/images/day-14/foto-2.jpg", "/images/day-14/foto-3.jpg", "/images/day-14/foto-4.jpg"], editable: true },
   acuerdo: { nombre: "Ana", firma: "Ricardo", firmaImagen: "/images/day-16/monograma-ricardo.png", foto: "/images/day-16/foto.jpg", anio: 2026, encuentros: [19], clausulas: ["Nos vamos a decir «te amo» todos los días. Ya lo hacemos casi 50 veces al día, así que esta es fácil.", "Nos vamos a contar todo, lo bonito y lo difícil, y no nos vamos a dormir enojados.", "Aunque estemos lejos, nos vamos a cuidar: comer bien, descansar y avisarnos cuando lleguemos a casa.", "Cada vez que nos veamos, el primer abrazo es largo y ninguno lo suelta primero.", "Si uno de los dos está triste, el otro deja lo que esté haciendo y le contesta.", "Nos vamos a esforzar por vivir cerca algún día, en nuestra casita rosada.", "Todas las noches que podamos, nos despedimos con un «duerme con Dios y la Virgen» y un «que sueñes bonito».", "Algún día, cuando sea el momento, nos vamos a casar. Esta cláusula no tiene fecha de vencimiento."] },
+  pelicula: { nombre: "Ana", firma: "Ricardo", dia: 19, fotos: ["/images/day-17/foto-1.jpg", "/images/day-17/foto-2.jpg", "/images/day-17/foto-3.jpg", "/images/day-17/foto-4.jpg"] },
 };
 
 export function newBlock(type: BlockType): Block {

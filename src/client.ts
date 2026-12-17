@@ -5,6 +5,7 @@ import './carta-frame.css';
 import { mountSnowglobe } from './snowglobe';
 import { mountCasa } from './casa';
 import { mountAgreement } from './agreement';
+import { mountPelicula } from './pelicula';
 import { mountVela } from './vela';
 import { mountBoleto } from './boleto';
 import { mountCajita } from './cajita';
@@ -17,6 +18,7 @@ let disposeSnowglobe: (() => void) | undefined;
 let disposeCarta: (() => void) | undefined;
 let disposeCasa: (() => void) | undefined;
 let disposeAgreement: (() => void) | undefined;
+let disposePelicula: (() => void) | undefined;
 import type { Block, Gift } from './shared';
 
 type Day = { day:number; status:'locked'|'available'|'opened'|'preview'; cover:string; coverMediaId?:string|null; palette:string; wrap:string; today:boolean };
@@ -117,6 +119,7 @@ function constellationBlock(d:Record<string,unknown>):string{
 }
 
 function homeView(){
+  disposePelicula?.(); disposePelicula=undefined;
   disposeCasa?.(); disposeCasa=undefined;
   disposeAgreement?.(); disposeAgreement=undefined;
   disposeCarta?.(); disposeCarta=undefined;
@@ -146,6 +149,7 @@ async function openGift(day:number){
 }
 previewChannel?.addEventListener('message',async event=>{if(event.data?.type!=='saved')return;const day=Number(new URLSearchParams(location.search).get('day'));await loadCalendar();if(day){try{const result=await api(`${target(day)}?preview=1`);giftView(result.gift,true);}catch{}}});
 function giftView(g:Gift,isPreview:boolean){
+  disposePelicula?.(); disposePelicula=undefined;
   disposeCasa?.(); disposeCasa=undefined;
   disposeAgreement?.(); disposeAgreement=undefined;
   disposeCarta?.(); disposeCarta=undefined;
@@ -162,9 +166,10 @@ function giftView(g:Gift,isPreview:boolean){
   const endingWaitsForCarta=g.blocks.some(b=>b.type==='carta');
   const endingWaitsForCasa=g.blocks.some(b=>b.type==='casa');
   const endingWaitsForAgreement=g.blocks.some(b=>b.type==='acuerdo');
+  const endingWaitsForPelicula=g.blocks.some(b=>b.type==='pelicula');
   document.body.classList.toggle('vela-page',endingWaitsForVela);
   document.body.classList.toggle('boleto-page',endingWaitsForBoleto);
-  app.innerHTML=`${isPreview?'<div class="preview-badge">Modo revisión · cualquiera con este enlace puede ver regalos futuros; las pruebas no se guardan</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''} ${endingWaitsForBoleto?'boleto-ending':''} ${endingWaitsForSnowglobe?'snowglobe-ending':''} ${endingWaitsForCarta?'carta-ending':''} ${endingWaitsForCasa?'casa-ending':''} ${endingWaitsForAgreement?'agreement-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela||endingWaitsForBoleto||endingWaitsForSnowglobe||endingWaitsForCarta||endingWaitsForCasa||endingWaitsForAgreement)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
+  app.innerHTML=`${isPreview?'<div class="preview-badge">Modo revisión · cualquiera con este enlace puede ver regalos futuros; las pruebas no se guardan</div>':''}<article class="gift-view"><button class="back-link" id="back">← Volver al calendario</button><div class="gift-paper ${esc(g.palette)} bg-${esc(g.background||'paper')} ${g.day===24?'finale':''}"><header class="gift-top"><div class="gift-emblem">${icons[g.cover]||'✦'}</div><span class="gift-date">Día ${g.day} · Diciembre 2026</span><h1>${esc(g.title)}</h1><span class="gift-rule"></span></header><div class="gift-blocks">${g.blocks.map(b=>renderBlock(b,g.day,isPreview)).join('')}</div><div class="gift-ending ${endingWaitsForConstellation?'constellation-ending':''} ${endingWaitsForVela?'vela-ending':''} ${endingWaitsForBoleto?'boleto-ending':''} ${endingWaitsForSnowglobe?'snowglobe-ending':''} ${endingWaitsForCarta?'carta-ending':''} ${endingWaitsForCasa?'casa-ending':''} ${endingWaitsForAgreement?'agreement-ending':''} ${endingWaitsForPelicula?'pelicula-ending':''}" ${(endingWaitsForConstellation||endingWaitsForVela||endingWaitsForBoleto||endingWaitsForSnowglobe||endingWaitsForCarta||endingWaitsForCasa||endingWaitsForAgreement||endingWaitsForPelicula)?'hidden':''}>✦<br>${esc(g.finalMessage)}</div></div></article>`;
   app.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{history.pushState({},'',preview?'/?preview=1':'/');homeView();};
   wireBlocks(g,isPreview);scrollTo({top:0,behavior:'smooth'});
 }
@@ -173,6 +178,7 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
  const prompt=esc(s(d,'question')||s(d,'prompt')||s(d,'label'));
  const mediaBox=(mid:string,kind:'image'|'audio'|'video',alt='')=>{if(!mid)return `<div class="empty-media">${kind==='image'?'Aquí irá una foto especial':kind==='audio'?'Aquí podrás escuchar una nota de voz':'Aquí irá un video corto'}</div>`;const src=kind==='image'&&mid.startsWith('/')&&!mid.startsWith('//')?esc(mid):media(mid);return kind==='image'?`<div class="media-frame"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div>`:`<${kind} controls preload="none" src="${src}"></${kind}>`;};
  if(type==='mission')html='<div class="love-mission"></div>';
+ else if(type==='pelicula')html='<div data-pelicula></div>';
  else if(type==='snowglobe')html='<div data-snowglobe></div>';
  else if(type==='casa')html='<div data-casa></div>';
  else if(type==='acuerdo')html='<div data-agreement></div>';
@@ -215,6 +221,10 @@ function renderBlock(b:Block,day:number,isPreview:boolean):string{
 function wireBlocks(g:Gift,isPreview:boolean){
   app.querySelectorAll<HTMLElement>('.block').forEach(el=>{
     const block=g.blocks.find(b=>b.id===el.dataset.block)!; const d=block.data;
+    if(block.type==='pelicula') disposePelicula=mountPelicula(el.querySelector<HTMLElement>('[data-pelicula]')!, {
+      nombre:s(d,'nombre')||'Ana', firma:s(d,'firma')||'Ricardo', dia:Number(d.dia)||19, fotos:arr(d.fotos),
+      onComplete:()=>{const ending=el.closest('.gift-paper')?.querySelector<HTMLElement>('.pelicula-ending');if(ending){ending.hidden=false;requestAnimationFrame(()=>ending.classList.add('is-revealed'));}},
+    });
     if(block.type==='acuerdo') disposeAgreement=mountAgreement(el.querySelector<HTMLElement>('[data-agreement]')!, {
       nombre:s(d,'nombre')||'Ana', firma:s(d,'firma')||'Ricardo', firmaImagen:s(d,'firmaImagen')||'/images/day-16/monograma-ricardo.png',
       foto:s(d,'foto')||'/images/day-16/foto.jpg', anio:Number(d.anio)||2026, encuentros:arr(d.encuentros).map(Number), clausulas:arr(d.clausulas),

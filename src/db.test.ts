@@ -6,6 +6,8 @@ describe('calendario privado',()=>{
   it('contiene exactamente 24 regalos válidos y separados por día',()=>{
     expect(initialGifts.map(g=>g.day)).toEqual(Array.from({length:24},(_,i)=>i+1));
     for(const gift of initialGifts)expect(validateGift(gift,gift.day)).toBe(true);
+    expect(initialGifts[16].blocks.map(block=>block.type)).toEqual(['pelicula']);
+    expect(initialGifts[16].blocks[0].data.fotos).toHaveLength(4);
   });
   it('abre al comenzar el día en Bogotá, no antes',()=>{
     expect(bogotaDate(new Date('2026-12-01T04:59:59Z'))).toBe('2026-11-30');

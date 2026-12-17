@@ -59,6 +59,9 @@ body.guest-body .preview-badge{width:min(calc(100vw - 32px),680px);max-width:cal
 .gift-ending.casa-ending{opacity:0;transform:translateY(10px);transition:opacity .65s ease-out,transform .65s cubic-bezier(.23,1,.32,1)}
 .gift-ending.casa-ending.is-revealed{opacity:1;transform:none}
 .gift-ending.casa-ending[hidden]{display:none!important}
+.gift-ending.pelicula-ending{opacity:0;transform:translateY(10px);transition:opacity .65s ease-out,transform .65s cubic-bezier(.23,1,.32,1)}
+.gift-ending.pelicula-ending.is-revealed{opacity:1;transform:none}
+.gift-ending.pelicula-ending[hidden]{display:none!important}
 .gift-ending.agreement-ending{opacity:0;transform:translateY(10px);transition:opacity .65s ease-out,transform .65s cubic-bezier(.23,1,.32,1)}
 .gift-ending.agreement-ending.is-revealed{opacity:1;transform:none}
 .gift-ending.agreement-ending[hidden]{display:none!important}

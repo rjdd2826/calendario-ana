@@ -177,11 +177,14 @@ export const initialGifts: Gift[] = [
       ],
     }],
   ], "Gracias por firmar conmigo este sueño, mi amor. Cada promesa la hago pensando en ti, en nosotros y en todo lo bonito que quiero vivir a tu lado. Te amo demasiado. ♡", "midnight"),
-  gift(17, "Segundo encuentro", "Otra vez cerquita", "heart", "box", [
-    ["text", { text: "Hoy volvemos a vernos. Este regalo es para disfrutarlo en persona o abrirlo más tarde, cuando quieras recordarlo." }],
-    ["voucher", { title: "Vale por elegir nuestro plan de hoy", detail: "Tú eliges; yo llevo las ganas de estar contigo." }],
-    ["image", { mediaId: "", caption: "Aquí podrás poner una foto real de este día." }],
-  ]),
+  gift(17, "Nuestra película", "Nosotros", "heart", "box", [
+    ["pelicula", {
+      nombre: "Ana",
+      firma: "Ricardo",
+      dia: 19,
+      fotos: ["/images/day-17/foto-1.jpg", "/images/day-17/foto-2.jpg", "/images/day-17/foto-3.jpg", "/images/day-17/foto-4.jpg"],
+    }],
+  ], "Gracias por ser la protagonista de esta historia. Te amo, Ana. ♡", "midnight"),
   gift(18, "Después del encuentro", "Para después de vernos", "letter", "envelope", [
     ["letter", { salutation: "Mi amor,", text: "No voy a poner palabras en un momento que todavía no hemos vivido. Solo sé que, cuando vuelvas a leer esto, quiero que recuerdes que estar contigo siempre me deja algo bonito por dentro.", signature: "Ricardo" }],
   ]),
