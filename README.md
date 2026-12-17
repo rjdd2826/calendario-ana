@@ -32,7 +32,7 @@ Railway ejecuta Wrangler con sus recursos locales persistidos en el volumen; est
 
 El panel de edición está desactivado en la versión pública. `/admin` vuelve al calendario.
 
-El regalo del día 17 incluye una película interactiva de dos minutos con música sintetizada, subtítulos y cuatro fotos locales en `public/images/day-17/`. La película empieza solo cuando Ana toca reproducir; puede pausarla, silenciarla o volver a verla.
+El regalo del día 17 incluye una película interactiva de dos minutos con música (`public/audio/dia-17-pelicula.mp3`), subtítulos y cuatro fotos locales en `public/images/day-17/`. La película empieza solo cuando Ana toca reproducir; puede pausarla, silenciarla o volver a verla.
 
 El modo de vista previa se abre desde el estudio y no registra progreso ni respuestas. Las respuestas enviadas aparecen en el panel. Exportar e importar conserva regalos, configuración, progreso, respuestas y archivos de hasta 20 MB combinados.
 

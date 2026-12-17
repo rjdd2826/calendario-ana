@@ -30,18 +30,7 @@ const CREDITS = [
   ['Duración', 'Toda la vida'],
   ['Basada en', 'Hechos reales'],
 ];
-const CHORDS: Record<string, string[]> = {
-  Am: ['A2', 'A3', 'C4', 'E4'],
-  F: ['F2', 'A3', 'C4', 'F4'],
-  C: ['C3', 'E3', 'G3', 'C4'],
-  G: ['G2', 'B3', 'D4', 'G4'],
-};
-const MELODY: Record<string, [string, number, number][]> = {
-  Am: [['E5', 0, 1.4], ['D5', 1.5, 0.6], ['C5', 2, 2]],
-  F: [['C5', 0, 1.4], ['A4', 1.5, 0.6], ['C5', 2, 2]],
-  C: [['E5', 0, 1.4], ['G5', 1.5, 0.6], ['E5', 2, 2]],
-  G: [['D5', 0, 1.4], ['B4', 1.5, 0.6], ['D5', 2, 2]],
-};
+const MUSIC_SOURCE = '/audio/dia-17-pelicula.mp3';
 
 export type PeliculaOptions = {
   nombre?: string;
@@ -193,10 +182,14 @@ export function mountPelicula(host: HTMLElement, options: PeliculaOptions = {}):
   wrap.querySelector<HTMLElement>('.movie-poster-photo')!.style.backgroundImage = `url("${fotos[0]}")`;
   progress.setAttribute('aria-valuenow', '0');
 
-  const audioContextConstructor = window.AudioContext
-    || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  let audio: AudioContext | undefined;
-  let master: GainNode | undefined;
+  const music = new Audio(MUSIC_SOURCE);
+  music.preload = 'auto';
+  music.setAttribute('playsinline', '');
+  let musicFailed = false;
+  music.addEventListener('error', () => {
+    musicFailed = true;
+    status.textContent = 'No se pudo cargar la música; la película continúa sin sonido.';
+  });
   let raf = 0;
   let time = 0;
   let lastFrame = 0;
@@ -217,133 +210,21 @@ export function mountPelicula(host: HTMLElement, options: PeliculaOptions = {}):
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
 
-  const stopAudio = () => {
-    if (!audio) return;
-    const closing = audio.close();
-    void closing.catch(error => console.error('No se pudo cerrar el audio de la película.', error));
-    audio = undefined;
-    master = undefined;
-  };
-
-  const frequency = (note: string) => {
-    const pitchClasses: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-    return 440 * 2 ** ((pitchClasses[note[0]] + 12 * (Number(note.slice(1)) + 1) - 69) / 12);
-  };
-
-  const playNote = (note: string, start: number, peak: number, duration: number) => {
-    if (!audio || !master) return;
-    const base = frequency(note);
-    [1, 2, 3, 4].forEach((multiple, index) => {
-      const oscillator = audio!.createOscillator();
-      const gain = audio!.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.value = base * multiple;
-      gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(peak * [1, 0.35, 0.13, 0.05][index], start + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0006, start + duration / multiple + 0.15);
-      oscillator.connect(gain);
-      gain.connect(master!);
-      oscillator.start(start);
-      oscillator.stop(start + duration + 0.3);
+  const playMusic = () => {
+    if (musicFailed || time >= DURATION) return;
+    if (Math.abs(music.currentTime - time) > 0.3) {
+      try { music.currentTime = time; } catch { /* el navegador ajusta cuando pueda */ }
+    }
+    music.muted = !soundOn;
+    void music.play().catch(error => {
+      console.error('No se pudo iniciar la música de la película.', error);
+      status.textContent = 'La película continúa; toca ♫ si no escuchas la música.';
     });
   };
 
-  const startMusic = (): boolean => {
-    if (!audioContextConstructor) {
-      status.textContent = 'Este navegador no tiene audio disponible; la película continuará sin música.';
-      return false;
-    }
-    try {
-      audio = new audioContextConstructor();
-      master = audio.createGain();
-      master.gain.value = soundOn ? 0.8 : 0;
-      const compressor = audio.createDynamicsCompressor();
-      const impulse = audio.createBuffer(2, audio.sampleRate * 2.8, audio.sampleRate);
-      for (let channel = 0; channel < 2; channel++) {
-        const samples = impulse.getChannelData(channel);
-        for (let index = 0; index < samples.length; index++) {
-          samples[index] = (Math.random() * 2 - 1) * (1 - index / samples.length) ** 2.6;
-        }
-      }
-      const reverb = audio.createConvolver();
-      reverb.buffer = impulse;
-      const wet = audio.createGain();
-      wet.gain.value = 0.55;
-      master.connect(compressor);
-      master.connect(reverb);
-      reverb.connect(wet);
-      wet.connect(compressor);
-      compressor.connect(audio.destination);
-
-      const beat = 60 / 70;
-      const bar = 4 * beat;
-      const start = audio.currentTime + 0.2;
-      const progression = ['Am', 'F', 'C', 'G'];
-      const alternate = ['C', 'G', 'Am', 'F'];
-      const outro = ['F', 'G', 'C', 'C'];
-      for (let index = 0; index < 34; index++) {
-        const chordName = index >= 30 ? outro[index - 30] : index >= 18 && index < 22
-          ? alternate[index % 4] : progression[index % 4];
-        const chord = CHORDS[chordName];
-        const at = start + index * bar;
-        const volume = index < 2 ? 0 : index < 6 ? 0.07 : index < 18 ? 0.1 : index < 22 ? 0.115 : index < 30 ? 0.075 : 0.05;
-        const filter = audio.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 760;
-        filter.connect(master);
-        chord.slice(1).forEach(note => [-7, 7].forEach(detune => {
-          const oscillator = audio!.createOscillator();
-          const gain = audio!.createGain();
-          oscillator.type = 'sawtooth';
-          oscillator.frequency.value = frequency(note);
-          oscillator.detune.value = detune;
-          gain.gain.setValueAtTime(0, at);
-          gain.gain.linearRampToValueAtTime(index < 2 ? 0.01 : index < 6 ? 0.014 : index < 10 ? 0.02 : index < 18 ? 0.03 : index < 22 ? 0.036 : index < 30 ? 0.022 : 0.026, at + 1.6);
-          const padVolume = index < 2 ? 0.01 : index < 6 ? 0.014 : index < 10 ? 0.02 : index < 18 ? 0.03 : index < 22 ? 0.036 : index < 30 ? 0.022 : 0.026;
-          gain.gain.linearRampToValueAtTime(padVolume, at + bar - 0.4);
-          gain.gain.linearRampToValueAtTime(0, at + bar + 1.4);
-          oscillator.connect(gain);
-          gain.connect(filter);
-          oscillator.start(at);
-          oscillator.stop(at + bar + 1.5);
-        }));
-        if (index >= 2) {
-          const bass = audio.createOscillator();
-          const gain = audio.createGain();
-          bass.type = 'sine';
-          bass.frequency.value = frequency(chord[0]);
-          gain.gain.setValueAtTime(0, at);
-          gain.gain.linearRampToValueAtTime(index < 10 ? 0.2 : 0.28, at + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, at + bar * 0.95);
-          bass.connect(gain);
-          gain.connect(master);
-          bass.start(at);
-          bass.stop(at + bar + 0.1);
-        }
-        if (volume) {
-          [1, 2, 3, 2, 1, 2, 3, 2].forEach((position, beatIndex) =>
-            playNote(chord[position], at + beatIndex * beat / 2, volume, 1.8));
-          if (index >= 10 && index < 30) {
-            MELODY[chordName].forEach(([note, offset, duration]) =>
-              playNote(note, at + offset * beat, index >= 18 && index < 22 ? 0.2 : 0.15, duration * beat + 1));
-          }
-        } else if (index < 2) {
-          playNote(index ? 'A4' : 'E5', at + beat, 0.12, 3);
-          playNote('C5', at + beat * 2.5, 0.1, 3);
-        }
-      }
-      master.gain.setTargetAtTime(0, start + 108, 2.4);
-      void audio.resume().catch(error => {
-        console.error('No se pudo iniciar la música de la película.', error);
-        status.textContent = 'La película continuará; no se pudo iniciar la música en este navegador.';
-      });
-      return true;
-    } catch (error) {
-      console.error('No se pudo preparar la música de la película.', error);
-      stopAudio();
-      status.textContent = 'La película continuará; no se pudo preparar la música.';
-      return false;
-    }
+  const stopAudio = () => {
+    music.pause();
+    try { music.currentTime = 0; } catch { /* sin datos cargados todavía */ }
   };
 
   const setPlaying = (next: boolean) => {
@@ -354,7 +235,7 @@ export function mountPelicula(host: HTMLElement, options: PeliculaOptions = {}):
       pauseButton.setAttribute('aria-pressed', 'true');
       pauseButton.textContent = '▶';
       screen.classList.add('is-paused');
-      if (audio?.state === 'running') void audio.suspend().catch(error => console.error('No se pudo pausar la música.', error));
+      music.pause();
       return;
     }
     playing = true;
@@ -362,10 +243,7 @@ export function mountPelicula(host: HTMLElement, options: PeliculaOptions = {}):
     pauseButton.setAttribute('aria-label', 'Pausar película');
     pauseButton.setAttribute('aria-pressed', 'false');
     pauseButton.textContent = 'Ⅱ';
-    if (audio?.state === 'suspended') void audio.resume().catch(error => {
-      console.error('No se pudo reanudar la música.', error);
-      status.textContent = 'La película continúa sin música.';
-    });
+    playMusic();
     lastFrame = performance.now();
     raf = requestAnimationFrame(frame);
   };
@@ -493,7 +371,6 @@ export function mountPelicula(host: HTMLElement, options: PeliculaOptions = {}):
 
   const start = () => {
     if (playing || finished || disposed) return;
-    const musicStarted = Boolean(audio) || startMusic();
     poster.hidden = true;
     if (time === 0) {
       activeScene = -1;
@@ -502,7 +379,7 @@ export function mountPelicula(host: HTMLElement, options: PeliculaOptions = {}):
     pauseButton.hidden = false;
     playButton.blur();
     setPlaying(true);
-    status.textContent = musicStarted ? 'La película empezó.' : 'La película empezó sin música.';
+    status.textContent = 'La película empezó.';
   };
 
   const toggle = () => {
@@ -559,14 +436,16 @@ export function mountPelicula(host: HTMLElement, options: PeliculaOptions = {}):
     soundButton.setAttribute('aria-pressed', String(!soundOn));
     soundButton.setAttribute('aria-label', soundOn ? 'Silenciar música' : 'Activar música');
     soundButton.textContent = soundOn ? '♫' : '♪';
-    if (master && audio) master.gain.setTargetAtTime(soundOn ? 0.8 : 0, audio.currentTime, 0.15);
-    else if (soundOn && !audioContextConstructor) status.textContent = 'Este navegador no tiene audio disponible; la película continuará sin música.';
+    music.muted = !soundOn;
+    if (soundOn && playing && music.paused) playMusic();
   });
   return () => {
     disposed = true;
     document.removeEventListener('visibilitychange', onVisibilityChange);
     cancelAnimationFrame(raf);
     stopAudio();
+    music.removeAttribute('src');
+    music.load();
     host.replaceChildren();
   };
 }
