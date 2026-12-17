@@ -8,7 +8,7 @@ describe('calendario privado',()=>{
     for(const gift of initialGifts)expect(validateGift(gift,gift.day)).toBe(true);
     expect(initialGifts[16].blocks.map(block=>block.type)).toEqual(['pelicula']);
     expect(initialGifts[16].blocks[0].data.fotos).toHaveLength(4);
-    expect(initialGifts.slice(17).map(g=>g.blocks[0].data.kind)).toEqual(['maleta','sellos','diario','besitos','mapa','radio','arbolito']);
+    expect(initialGifts.slice(17).map(g=>g.blocks[0].data.kind)).toEqual(['maleta','sellos','diario','besitos','mapa','radio','nochebuena']);
   });
   it('abre al comenzar el día en Bogotá, no antes',()=>{
     expect(bogotaDate(new Date('2026-12-01T04:59:59Z'))).toBe('2026-11-30');

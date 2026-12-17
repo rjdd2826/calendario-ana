@@ -1,4 +1,5 @@
 import './dias.css';
+import { mountNochebuena } from './nochebuena';
 
 type Item = { icono?: string; nombre?: string; titulo?: string; nota?: string; texto?: string };
 type Station = { frecuencia: number; nombre: string; mensaje: string };
@@ -61,7 +62,10 @@ export function mountExperiencia(host: HTMLElement, options: ExperienciaOptions)
     }
   };
   const ctx = { host, d, options, cleanups, complete, persist };
-  const builders: Record<string, (c: typeof ctx) => void> = { maleta, sellos, diario, besitos, mapa, radio, arbolito };
+  const builders: Record<string, (c: typeof ctx) => void> = {
+    maleta, sellos, diario, besitos, mapa, radio,
+    nochebuena: c => mountNochebuena(c.host, { data: c.d, preview: c.options.preview, saved: c.options.saved, persist: c.persist, complete: c.complete, cleanups: c.cleanups }),
+  };
   (builders[kind] ?? ((c: typeof ctx) => { c.host.innerHTML = '<p>Este regalo se está preparando.</p>'; }))(ctx);
   return () => {
     cleanups.forEach(fn => fn());
@@ -472,98 +476,4 @@ function radio({ host, d, cleanups, complete }: Ctx) {
     update();
   }));
   update();
-}
-
-/* ───────────── Día 24 · El arbolito de Nochebuena ───────────── */
-function arbolito({ host, d, cleanups, complete }: Ctx) {
-  const adornos = list<Item>(d, 'adornos');
-  const spots = [[160, 118], [128, 168], [194, 172], [104, 226], [160, 232], [218, 224], [84, 290], [136, 300], [190, 298], [238, 288], [112, 352], [208, 356]];
-  const colors = ['#e0668f', '#f4d58d', '#ff9eb5', '#9fd3c7', '#f6a6c0', '#ffd27a'];
-  host.innerHTML = `<section class="xp-wrap xp-arbol">
-    <p class="xp-intro">${esc(str(d, 'intro'))}</p>
-    <div class="arbol-stage">
-      <canvas class="arbol-fireworks" width="640" height="760" aria-hidden="true"></canvas>
-      <svg class="arbol-svg" viewBox="0 0 320 420" aria-hidden="true">
-        <defs><radialGradient id="arbol-glow"><stop stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
-        <circle class="arbol-halo" cx="160" cy="62" r="70" fill="url(#arbol-glow)"/>
-        <path d="M160 70 70 190h40L58 270h46L36 380h248l-68-110h46l-52-80h40Z" fill="#1f5a43"/>
-        <path d="M160 70 110 190h22l-38 80h26l-42 110h82Z" fill="#2c7356" opacity=".55"/>
-        <path class="arbol-garland" d="M98 196q62 30 124-4M78 276q82 40 166-6M56 372q104 26 208-8" fill="none" stroke="#f4d58d" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
-        <rect x="146" y="380" width="28" height="30" rx="3" fill="#6b4226"/>
-        <g class="arbol-gifts"><rect x="80" y="392" width="40" height="24" rx="3" fill="#e0668f"/><rect x="97" y="392" width="6" height="24" fill="#f4d58d"/><rect x="206" y="388" width="44" height="28" rx="3" fill="#f4d58d"/><rect x="225" y="388" width="6" height="28" fill="#e0668f"/></g>
-        <path class="arbol-star" d="m160 36 9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3Z"/>
-      </svg>
-      ${adornos.slice(0, spots.length).map((a, i) => `<button type="button" class="adorno" data-i="${i}" style="left:${spots[i][0] / 320 * 100}%;top:${spots[i][1] / 420 * 100}%;--c:${colors[i % colors.length]};--delay:${(i % 4) * .35}s" aria-label="Adorno del día ${esc(a.titulo)}"><span>${esc(a.icono)}</span></button>`).join('')}
-      <button type="button" class="arbol-star-button" disabled aria-label="Encender la estrella"></button>
-    </div>
-    <div class="arbol-card" aria-live="polite"><strong>Toca cada adorno</strong><p>Cada uno guarda un día de este diciembre.</p></div>
-    <p class="arbol-count">0 de ${Math.min(adornos.length, spots.length)} adornos encendidos</p>
-    ${letterHtml(d)}
-  </section>`;
-  const root = host.querySelector<HTMLElement>('.xp-arbol')!;
-  const card = root.querySelector<HTMLElement>('.arbol-card')!;
-  const countLabel = root.querySelector<HTMLElement>('.arbol-count')!;
-  const starButton = root.querySelector<HTMLButtonElement>('.arbol-star-button')!;
-  const total = Math.min(adornos.length, spots.length);
-  const lit = new Set<number>();
-  root.querySelectorAll<HTMLButtonElement>('.adorno').forEach(button => button.addEventListener('click', () => {
-    const i = Number(button.dataset.i);
-    const a = adornos[i];
-    button.classList.add('is-lit');
-    lit.add(i);
-    card.innerHTML = `<strong>${esc(a.titulo)}</strong><p>${esc(a.texto)}</p>`;
-    card.classList.remove('is-pop'); void card.offsetWidth; card.classList.add('is-pop');
-    countLabel.textContent = `${lit.size} de ${total} adornos encendidos`;
-    if (lit.size === total && starButton.disabled) {
-      starButton.disabled = false;
-      root.classList.add('is-ready');
-      countLabel.textContent = 'Falta lo último: toca la estrella ✦';
-    }
-  }));
-  starButton.addEventListener('click', () => {
-    if (root.classList.contains('is-starlit')) return;
-    root.classList.add('is-starlit');
-    starButton.disabled = true;
-    card.innerHTML = `<strong>${esc(str(d, 'estrellaTitulo', 'Feliz Navidad'))}</strong><p>${esc(str(d, 'estrellaTexto'))}</p>`;
-    countLabel.textContent = '';
-    fireworks();
-    setTimeout(() => { revealLetter(root); complete(); }, reduced() ? 0 : 1800);
-  });
-  const fireworks = () => {
-    if (reduced()) return;
-    const canvas = root.querySelector<HTMLCanvasElement>('.arbol-fireworks')!;
-    const g = canvas.getContext('2d');
-    if (!g) return;
-    type P = { x: number; y: number; vx: number; vy: number; life: number; color: string };
-    let parts: P[] = [];
-    let raf = 0, bursts = 0, last = performance.now(), nextBurst = 0;
-    const burst = () => {
-      const x = 120 + Math.random() * 400, y = 120 + Math.random() * 260;
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      for (let k = 0; k < 70; k++) {
-        const angle = (k / 70) * Math.PI * 2, speed = 90 + Math.random() * 130;
-        parts.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, color });
-      }
-      bursts++;
-    };
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      nextBurst -= dt;
-      if (bursts < 9 && nextBurst <= 0) { burst(); nextBurst = 0.45 + Math.random() * 0.4; }
-      g.clearRect(0, 0, canvas.width, canvas.height);
-      parts.forEach(p => {
-        p.vy += 120 * dt; p.vx *= 0.985; p.vy *= 0.985;
-        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.75;
-        g.globalAlpha = Math.max(0, p.life);
-        g.fillStyle = p.color;
-        g.beginPath(); g.arc(p.x, p.y, 2.6, 0, Math.PI * 2); g.fill();
-      });
-      g.globalAlpha = 1;
-      parts = parts.filter(p => p.life > 0);
-      if (parts.length || bursts < 9) raf = requestAnimationFrame(frame);
-      else g.clearRect(0, 0, canvas.width, canvas.height);
-    };
-    raf = requestAnimationFrame(frame);
-    cleanups.push(() => cancelAnimationFrame(raf));
-  };
 }

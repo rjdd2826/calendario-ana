@@ -154,29 +154,6 @@
 .radio-grill{height:46px;margin:14px 4px 0;border-radius:10px;background:radial-gradient(circle,#4a1a12 1.6px,transparent 2px) 0 0/9px 9px,#7a3022}
 .radio-found{margin:14px 0 0;color:var(--gold);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
 
-/* Día 24 · arbolito */
-.arbol-stage{position:relative;width:min(100%,340px);aspect-ratio:320/420;margin:0 auto}
-.arbol-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.arbol-fireworks{position:absolute;top:-20%;left:-50%;width:200%;height:120%;pointer-events:none}
-.arbol-star{fill:#7a6a3a;stroke:#f4d58d88;stroke-width:1.5;transition:fill .6s}
-.arbol-halo{opacity:0;transition:opacity 1s}
-.is-ready .arbol-star{fill:#c9a44a;animation:arbol-blink 1.2s ease-in-out infinite}
-.is-starlit .arbol-star{fill:#fff3c4;animation:none}
-.is-starlit .arbol-halo{opacity:1;animation:xp-pulse 2.4s ease-in-out infinite}
-@keyframes arbol-blink{50%{fill:#f4d58d}}
-.arbol-star-button{position:absolute;top:6%;left:50%;width:64px;height:64px;border:0;border-radius:50%;background:transparent;transform:translate(-50%,-30%);cursor:pointer}
-.arbol-star-button:disabled{cursor:default}
-.adorno{position:absolute;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff55,transparent 45%),color-mix(in srgb,var(--c) 30%,#1f3a30);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 60%,transparent);font-size:17px;transform:translate(-50%,-50%);cursor:pointer;transition:background .4s,box-shadow .4s,transform .2s;animation:adorno-sway 3s var(--delay) ease-in-out infinite}
-.adorno span{opacity:.55;transition:opacity .3s}
-.adorno:hover{transform:translate(-50%,-50%) scale(1.12)}
-.adorno.is-lit{background:radial-gradient(circle at 35% 30%,#ffffffaa,transparent 45%),var(--c);box-shadow:0 0 16px var(--c),0 0 4px #fff}
-.adorno.is-lit span{opacity:1}
-@keyframes adorno-sway{50%{margin-top:2px}}
-.arbol-card{max-width:400px;min-height:96px;margin:14px auto 0;padding:14px 16px;border:1px solid #f4d58d44;border-radius:16px;background:#0d2019cc}
-.arbol-card strong{display:block;margin-bottom:4px;color:var(--gold);font-family:'Playfair Display',Georgia,serif;font-size:1.08rem}
-.arbol-card p{margin:0;color:#fff3dc;font-family:'Playfair Display',Georgia,serif;font-style:italic;line-height:1.5}
-.arbol-count{margin:12px 0 0;color:var(--gold);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
-
 .gift-ending.experiencia-ending{opacity:0;transform:translateY(10px);transition:opacity .65s ease-out,transform .65s cubic-bezier(.23,1,.32,1)}
 .gift-ending.experiencia-ending.is-revealed{opacity:1;transform:none}
 .gift-ending.experiencia-ending[hidden]{display:none!important}
