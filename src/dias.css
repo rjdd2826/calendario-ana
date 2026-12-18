@@ -51,26 +51,6 @@
 .maleta-clock small{color:var(--gold);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase}
 .maleta-today{padding:12px 20px!important;color:#ffcfbf;font-family:'Playfair Display',Georgia,serif;font-size:26px}
 
-/* Día 19 · pasaporte */
-.pasaporte{max-width:470px;margin:0 auto;padding:20px 16px 18px;border-radius:12px 18px 18px 12px;background:linear-gradient(135deg,#fdf6e6,#f1e2c3);box-shadow:0 20px 40px #07191470,inset 6px 0 0 #b8343f,inset 9px 0 0 #8e2430;color:#4a3426}
-.pasaporte-head{display:grid;gap:3px;margin:0 0 14px;padding:0 6px 12px;border-bottom:1px dashed #b8957066}
-.pasaporte-head small{color:#8e2430;font-size:.66rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase}
-.pasaporte-head strong{font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,5.4vw,25px)}
-.pasaporte-head span{color:#7a6050;font-size:.76rem}
-.pasaporte-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.sello-slot{position:relative;display:grid;place-items:center;min-height:124px;padding:10px 6px;border:1.5px dashed #b8957088;border-radius:12px;background:#fffdf7;color:#6b5040;font:inherit;cursor:pointer;transition:background .2s,transform .2s}
-.sello-slot:hover{background:#fff;transform:translateY(-1px)}
-.sello-label{position:relative;z-index:1;max-width:14ch;font-size:.86rem;font-weight:600;line-height:1.3}
-.sello{position:absolute;top:8px;left:50%;width:82px;height:82px;margin-left:-41px;display:grid;place-content:center;gap:2px;border:3px double #b8343f;border-radius:50%;color:#b8343f;font-family:'Playfair Display',Georgia,serif;opacity:0;transform:rotate(var(--tilt,-6deg)) scale(2.2);mix-blend-mode:multiply;pointer-events:none}
-.sello i{font-size:26px;font-style:normal;line-height:1}
-.sello b{font-size:.7rem;letter-spacing:.12em}
-.is-stamped .sello{animation:sello-in .45s cubic-bezier(.3,1.6,.5,1) forwards}
-.is-stamped.is-instant .sello{animation:none;opacity:.85;transform:rotate(var(--tilt,-6deg))}
-.is-stamped .sello-label{position:absolute;bottom:6px;left:4px;right:4px;max-width:none;font-size:.68rem;opacity:.75}
-@keyframes sello-in{to{opacity:.85;transform:rotate(var(--tilt,-6deg)) scale(1)}}
-.is-complete .pasaporte{animation:xp-glow 1.6s ease}
-@keyframes xp-glow{50%{box-shadow:0 0 0 6px #f4d58d55,0 20px 40px #07191470,inset 6px 0 0 #b8343f,inset 9px 0 0 #8e2430}}
-
 /* Día 20 · diario */
 .diario-pages{display:grid;gap:18px;max-width:480px;margin:0 auto}
 .diario-page{padding:20px 18px 16px;border-radius:4px;background:repeating-linear-gradient(#fffaf0 0 27px,#e8dcc4 27px 28px);box-shadow:0 14px 30px #07191466;color:#4a3426;text-align:left;transform:rotate(var(--r,0deg))}

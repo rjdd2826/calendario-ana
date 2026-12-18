@@ -1,5 +1,6 @@
 import './dias.css';
 import { mountNochebuena } from './nochebuena';
+import { mountReencuentro } from './reencuentro';
 
 type Item = { icono?: string; nombre?: string; titulo?: string; nota?: string; texto?: string };
 type Station = { frecuencia: number; nombre: string; mensaje: string };
@@ -63,7 +64,8 @@ export function mountExperiencia(host: HTMLElement, options: ExperienciaOptions)
   };
   const ctx = { host, d, options, cleanups, complete, persist };
   const builders: Record<string, (c: typeof ctx) => void> = {
-    maleta, sellos, diario, besitos, mapa, radio,
+    maleta, diario, besitos, mapa, radio,
+    reencuentro: c => mountReencuentro(c.host, { data: c.d, preview: c.options.preview, saved: c.options.saved, persist: c.persist, complete: c.complete, cleanups: c.cleanups }),
     nochebuena: c => mountNochebuena(c.host, { data: c.d, preview: c.options.preview, saved: c.options.saved, persist: c.persist, complete: c.complete, cleanups: c.cleanups }),
   };
   (builders[kind] ?? ((c: typeof ctx) => { c.host.innerHTML = '<p>Este regalo se está preparando.</p>'; }))(ctx);
@@ -159,49 +161,6 @@ function maleta({ host, d, cleanups, complete }: Ctx) {
     tick();
     cleanups.push(() => clearInterval(timer));
   };
-}
-
-/* ───────────── Día 19 · Pasaporte del reencuentro ───────────── */
-function sellos({ host, d, options, complete, persist }: Ctx) {
-  const stamps = list<Item>(d, 'sellos');
-  const saved = Array.isArray((options.saved as { sellados?: unknown })?.sellados) ? (options.saved as { sellados: number[] }).sellados : [];
-  const done = new Set<number>(saved.filter(n => Number.isInteger(n) && n >= 0 && n < stamps.length));
-  host.innerHTML = `<section class="xp-wrap xp-pasaporte">
-    <p class="xp-intro">${esc(str(d, 'intro'))}</p>
-    <div class="pasaporte">
-      <header class="pasaporte-head"><small>República de Nosotros</small><strong>Pasaporte del reencuentro</strong><span>Titular: ${esc(str(d, 'nombre', 'Ana'))} · Válido: ${esc(str(d, 'fecha', '19 de diciembre de 2026'))}</span></header>
-      <div class="pasaporte-grid">${stamps.map((st, i) => `<button type="button" class="sello-slot" data-i="${i}" aria-pressed="false"><span class="sello-label">${esc(st.nombre)}</span><span class="sello" aria-hidden="true"><i>${esc(st.icono)}</i><b>19·XII·26</b></span></button>`).join('')}</div>
-    </div>
-    <p class="xp-note" aria-live="polite">Cuando vivas cada momento, toca su casilla para sellarlo.</p>
-    <p class="xp-status" role="status"></p>
-    ${letterHtml(d)}
-  </section>`;
-  const root = host.querySelector<HTMLElement>('.xp-pasaporte')!;
-  const note = root.querySelector<HTMLElement>('.xp-note')!;
-  const status = root.querySelector<HTMLElement>('.xp-status')!;
-  const slots = Array.from(root.querySelectorAll<HTMLButtonElement>('.sello-slot'));
-  const finishIfDone = () => {
-    if (done.size < stamps.length) return;
-    note.textContent = str(d, 'cierre', 'Pasaporte completo.');
-    root.classList.add('is-complete');
-    revealLetter(root);
-    complete();
-  };
-  slots.forEach((slot, i) => {
-    slot.style.setProperty('--tilt', `${(i * 37 % 15) - 7}deg`);
-    if (done.has(i)) { slot.classList.add('is-stamped', 'is-instant'); slot.setAttribute('aria-pressed', 'true'); }
-    slot.addEventListener('click', () => {
-      if (done.has(i)) { note.textContent = stamps[i].nota || ''; return; }
-      done.add(i);
-      slot.classList.add('is-stamped');
-      slot.setAttribute('aria-pressed', 'true');
-      note.textContent = stamps[i].nota || '';
-      void persist({ sellados: [...done].sort((a, b) => a - b) }, status);
-      finishIfDone();
-    });
-  });
-  if (done.size) note.textContent = `Llevas ${done.size} de ${stamps.length} sellos.`;
-  finishIfDone();
 }
 
 /* ───────────── Día 20 · Diario del 19 ───────────── */
