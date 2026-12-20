@@ -1,6 +1,7 @@
 import './dias.css';
 import { mountNochebuena } from './nochebuena';
 import { mountReencuentro } from './reencuentro';
+import { mountLatido } from './latido';
 
 type Item = { icono?: string; nombre?: string; titulo?: string; nota?: string; texto?: string };
 type Station = { frecuencia: number; nombre: string; mensaje: string };
@@ -66,6 +67,7 @@ export function mountExperiencia(host: HTMLElement, options: ExperienciaOptions)
   const builders: Record<string, (c: typeof ctx) => void> = {
     maleta, diario, besitos, mapa, radio,
     reencuentro: c => mountReencuentro(c.host, { data: c.d, preview: c.options.preview, saved: c.options.saved, persist: c.persist, complete: c.complete, cleanups: c.cleanups }),
+    latido: c => mountLatido(c.host, { data: c.d, preview: c.options.preview, saved: c.options.saved, persist: c.persist, complete: c.complete, cleanups: c.cleanups }),
     nochebuena: c => mountNochebuena(c.host, { data: c.d, preview: c.options.preview, saved: c.options.saved, persist: c.persist, complete: c.complete, cleanups: c.cleanups }),
   };
   (builders[kind] ?? ((c: typeof ctx) => { c.host.innerHTML = '<p>Este regalo se está preparando.</p>'; }))(ctx);
