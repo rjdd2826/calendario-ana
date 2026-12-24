@@ -4,7 +4,16 @@ import { BLOCK_TYPES, type Block, type Gift } from "./shared";
 type GiftRow = { day: number; draft_json: string; published_json: string | null; updated_at: string; published_at: string | null };
 export type StoredGift = { draft: Gift; published: Gift | null; updatedAt: string; publishedAt: string | null };
 
+let databaseReady = false;
+
+/** Crea las tablas y aplica las migraciones una sola vez por arranque: repetirlas en cada visita agotaba la memoria del servidor. */
 export async function ensureDatabase(db: D1Database): Promise<void> {
+  if (databaseReady) return;
+  await prepareDatabase(db);
+  databaseReady = true;
+}
+
+async function prepareDatabase(db: D1Database): Promise<void> {
   const table = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='gifts'").first();
   if (!table) {
     await db.batch([

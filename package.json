@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite build && wrangler dev --config wrangler.jsonc --local --ip 127.0.0.1 --port 8788",
     "build:assets": "vite build",
+    "build:worker": "wrangler deploy --config wrangler.jsonc --dry-run --outdir build-worker",
     "start:railway": "node scripts/start-railway.mjs",
     "build": "vite build && wrangler deploy --config wrangler.jsonc --dry-run --outdir .cloudflare/dry-run",
     "deploy": "vite build && wrangler deploy --config wrangler.jsonc",
@@ -17,6 +18,7 @@
     "@playwright/test": "1.57.0",
     "@types/node": "22.19.19",
     "@types/three": "^0.188.0",
+    "miniflare": "5.20261127.1-beta",
     "typescript": "5.9.3",
     "vite": "8.4.0",
     "vitest": "^4.1.12",

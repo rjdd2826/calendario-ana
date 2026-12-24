@@ -10,3 +10,4 @@ test-results/
 .playwright-cli/
 .wrangler/
 test-results/
+build-worker/
