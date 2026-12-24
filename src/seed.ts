@@ -329,9 +329,9 @@ export const initialGifts: Gift[] = [
       kind: "radio", nombre: "Ana", firma: "Ricardo", marca: "Nosotros",
       intro: "Mañana es Nochebuena y ya te extraño. Te armé una radio. Préndela, mueve el dial y busca los tres corazoncitos: en cada emisora te estoy cantando yo. ♡",
       estaciones: [
-        { frecuencia: 91.5, nombre: "Ricardo en vivo · 1ª dedicatoria", mensaje: "Buenas noches. Esta canción va dedicada a la niña más bonita del mundo, que me está escuchando ahora mismo. Ana, esta es para ti. ♡", audio: "/audio/dia-23-cancion-1.mp3" },
-        { frecuencia: 98.0, nombre: "Ricardo en vivo · 2ª dedicatoria", mensaje: "Seguimos al aire, sin comerciales y con el corazón en la mano. Otra canción, cantada por mí, solo para ti.", audio: "/audio/dia-23-cancion-2.mp3" },
-        { frecuencia: 104.5, nombre: "Ricardo en vivo · 3ª dedicatoria", mensaje: "Última canción de la noche, mi amor. Mañana es Nochebuena y yo ya estoy pensando en ti. Te amo.", audio: "/audio/dia-23-cancion-3.mp3" },
+        { frecuencia: 91.5, nombre: "Mi persona favorita", mensaje: "Buenas noches. Ricardo en vivo, cantando «Mi persona favorita» de Alejandro Sanz para la niña más bonita del mundo. Ana, esta es para ti, porque eso eres: mi persona favorita. ♡", audio: "/audio/dia-23-cancion-1.mp3" },
+        { frecuencia: 98.0, nombre: "Tan enamorados", mensaje: "Seguimos al aire, sin comerciales y con el corazón en la mano. «Tan enamorados», de Ricardo Montaner, cantada por mí, porque así estoy de ti.", audio: "/audio/dia-23-cancion-2.mp3" },
+        { frecuencia: 104.5, nombre: "Por primera vez", mensaje: "Última canción de la noche, mi amor: «Por primera vez», de Camilo. Mañana es Nochebuena y yo ya estoy pensando en ti. Te amo.", audio: "/audio/dia-23-cancion-3.mp3" },
       ],
       cierre: "Encontraste todas. Y todas dicen lo mismo: te amo.",
       carta: [

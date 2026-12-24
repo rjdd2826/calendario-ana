@@ -181,12 +181,12 @@ export async function ensureDatabase(db: D1Database): Promise<void> {
       db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('day20_latido_v1','1')"),
     ]);
   }
-  const dayTwentyThreeRevision = await db.prepare("SELECT value FROM settings WHERE key='day23_radio_canciones_v1'").first();
+  const dayTwentyThreeRevision = await db.prepare("SELECT value FROM settings WHERE key='day23_radio_canciones_v2'").first();
   if (!dayTwentyThreeRevision) {
     const now = new Date().toISOString();
     await db.batch([
-      db.prepare("UPDATE gifts SET draft_json=?1,published_json=?1,updated_at=?2,published_at=?2 WHERE day=23 AND NOT EXISTS (SELECT 1 FROM settings WHERE key='day23_radio_canciones_v1')").bind(JSON.stringify(initialGifts[22]), now),
-      db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('day23_radio_canciones_v1','1')"),
+      db.prepare("UPDATE gifts SET draft_json=?1,published_json=?1,updated_at=?2,published_at=?2 WHERE day=23 AND NOT EXISTS (SELECT 1 FROM settings WHERE key='day23_radio_canciones_v2')").bind(JSON.stringify(initialGifts[22]), now),
+      db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('day23_radio_canciones_v2','1')"),
     ]);
   }
 }
