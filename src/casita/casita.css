@@ -1,0 +1,64 @@
+@font-face{font-family:'Playfair 25';font-weight:400;font-display:swap;src:url('@fontsource/playfair-display/files/playfair-display-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Playfair 25';font-weight:400;font-style:italic;font-display:swap;src:url('@fontsource/playfair-display/files/playfair-display-latin-400-italic.woff2') format('woff2')}
+@font-face{font-family:'Playfair 25';font-weight:700;font-display:swap;src:url('@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Dancing 25';font-weight:700;font-display:swap;src:url('@fontsource/dancing-script/files/dancing-script-latin-700-normal.woff2') format('woff2')}
+.c25-open,.c25-open body{overflow:hidden}
+.c25-card{position:relative;display:grid;justify-items:center;gap:16px;padding:210px 24px 44px;overflow:hidden;border-radius:22px;background:linear-gradient(#090d28,#2c2047 68%,#5d3354);color:#fff3ec;text-align:center}
+.c25-card h2{margin:0;color:#fff3ec!important;font:400 clamp(29px,8.4vw,42px)/1.14 'Playfair 25',Georgia,serif}
+.c25-card p{max-width:32ch;margin:0;color:#f3d9df;font-size:16px;line-height:1.55}
+.c25-card .c25-tip{color:#cdb9d2;font-size:14px}
+.c25-doorlight{position:absolute;top:62px;left:50%;width:58px;height:108px;margin-left:-29px;border-radius:29px 29px 2px 2px;background:linear-gradient(#fff4cf,#ffc065);box-shadow:0 0 60px 18px #ffb35c99,0 0 130px 50px #ff8fae4d}
+.c25-doorlight:after{content:'';position:absolute;top:100%;left:-34px;width:126px;height:44px;background:linear-gradient(#ffc06588,transparent);clip-path:polygon(27% 0,73% 0,100% 100%,0 100%)}
+.c25-main,.c25-second{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border:0;border-radius:26px;background:#e0386f;color:#fff;font:600 17px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 10px 28px #0a062355;transition:transform .15s,background .15s}
+.c25-main:hover{background:#c92b60}.c25-main:active,.c25-second:active{transform:scale(.97)}
+.c25-second{min-height:46px;background:#fff3ec;color:#8d2547}
+.c25-text{border:0;background:none;color:#ffcf9a;font-size:15px;text-decoration:underline;text-underline-offset:4px;min-height:44px;cursor:pointer}
+.c25{position:fixed;z-index:1000;inset:0;overflow:hidden;background:#120d26;color:#fff3ec;font-family:Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.c25-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;outline:0;touch-action:none}
+.no-3d .c25-canvas{display:none}
+.no-3d{background:linear-gradient(#090d28,#5d3354)}
+.c25-fade{position:absolute;inset:0;background:#ffe9c9;opacity:0;transition:opacity .7s;pointer-events:none}
+.c25-fade.is-on{opacity:1}
+.c25:after{content:'';position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.c25.is-flash:after{animation:c25-flash .5s ease-out}
+@keyframes c25-flash{from{opacity:1}}
+.c25-top{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;left:12px;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
+.c25-status{margin:0 auto 0 0;align-self:center;padding:8px 14px;border-radius:18px;background:#1c1233b8;font-size:14px;line-height:1.3}
+.c25-round{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:50%;background:#1c1233b8;color:#fff3ec;font-size:18px;cursor:pointer;pointer-events:auto}
+.c25-round.is-off{opacity:.55;text-decoration:line-through}
+.c25-foot{position:absolute;right:0;bottom:0;left:0;display:grid;justify-items:center;gap:14px;padding:70px 18px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#150c29b3 45%,#150c29e6);pointer-events:none}
+.c25-foot>*{pointer-events:none}.c25-actions>*{pointer-events:auto}
+.c25-line{min-height:2.6em;max-width:25em;margin:0;display:grid;place-items:center;font:400 clamp(19px,5.3vw,24px)/1.32 'Playfair 25',Georgia,serif;text-align:center;text-wrap:balance}
+.c25-line.is-in{animation:c25-in .6s cubic-bezier(.2,.8,.3,1)}
+@keyframes c25-in{from{opacity:0;transform:translateY(10px)}}
+.c25-dots{display:flex;gap:9px}.c25-dots[hidden]{display:none}
+.c25-dots i{width:9px;height:9px;border-radius:50%;background:#fff3ec40;transition:.4s}
+.c25-dots i.is-on{background:#ffcf7a;box-shadow:0 0 12px #ffcf7a}
+.c25-actions{display:grid;justify-items:center;gap:12px;width:100%;min-height:52px}
+.c25-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:min(100%,460px);padding:6px;border-radius:24px;background:#fff3ec}
+.c25-bar button{display:grid;justify-items:center;gap:3px;min-height:58px;padding:7px 0 6px;border:0;border-radius:18px;background:none;color:#6d2440;font:600 12px/1.1 Inter,system-ui,sans-serif;cursor:pointer}
+.c25-bar button span{font-size:23px;line-height:1.1}
+.c25-bar button:hover,.c25-bar button:active{background:#ffd9e4}
+.c25-say{display:grid;gap:9px;width:min(100%,460px)}
+.c25-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.c25-chips button{min-height:40px;padding:8px 14px;border:0;border-radius:20px;background:#ffd9e4;color:#6d2440;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.c25-input{display:flex;gap:7px;padding:5px;border-radius:26px;background:#fff}
+.c25-input input{flex:1;min-width:0;border:0;background:none;padding:0 14px;color:#3a1c2b;font-size:16px;outline:0;user-select:text;-webkit-user-select:text}
+.c25-input button{min-height:42px;padding:0 20px;border:0;border-radius:21px;background:#e0386f;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.c25-bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.c25-bubble{position:absolute;top:0;left:0;max-width:min(230px,58vw);width:max-content;margin:0;padding:10px 15px;border-radius:19px;background:#fff;color:#3a1c2b;font-size:16px;line-height:1.35;overflow-wrap:anywhere;box-shadow:0 8px 24px #1a0c2044;animation:c25-pop .3s ease-out}
+.c25-bubble.is-ana{background:#ffe1ea}
+@keyframes c25-pop{from{opacity:0}}
+.c25-sheet{position:absolute;z-index:3;inset:0;display:grid;padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));overflow-y:auto;background:#1c0f2bb8;animation:c25-pop .5s;transition:opacity .45s}
+.c25-sheet.is-out{opacity:0}
+.c25-letter,.c25-photo{align-self:center;justify-self:center;width:min(100%,520px)}
+.c25-letter{padding:34px 26px 28px;border-radius:6px;background:#fffaf0;color:#4a2b36;font:400 17.5px/1.68 'Playfair 25',Georgia,serif;box-shadow:0 26px 60px #0d061c80;animation:c25-in .8s cubic-bezier(.2,.8,.3,1)}
+.c25-letter p{margin:0 0 15px}
+.c25-letter .c25-hello{color:#b32558;font:700 33px/1.1 'Dancing 25',cursive}
+.c25-letter .c25-sign{margin:22px 0 24px;color:#b32558;font:700 37px/1 'Dancing 25',cursive;text-align:right}
+.c25-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.c25-photo img{display:block;width:auto;max-width:100%;max-height:72dvh;margin:0 auto 18px;border-radius:4px;box-shadow:0 26px 60px #0d061caa}
+.c25 :focus-visible,.c25-card :focus-visible{outline:3px solid #ffcf7a;outline-offset:3px}
+.c25-canvas:focus-visible{outline:0}
+@media(max-height:560px){.c25-foot{gap:8px;padding-top:34px;padding-bottom:12px}.c25-line{min-height:1.4em;font-size:18px}}
+@media(prefers-reduced-motion:reduce){.c25 *,.c25-card *{animation-duration:.01s!important;transition-duration:.05s!important}}

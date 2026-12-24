@@ -36,6 +36,14 @@ El regalo del día 17 incluye una película interactiva de dos minutos con músi
 
 El modo de vista previa se abre desde el estudio y no registra progreso ni respuestas. Las respuestas enviadas aparecen en el panel. Exportar e importar conserva regalos, configuración, progreso, respuestas y archivos de hasta 20 MB combinados.
 
+## El día 25
+
+El 25 de diciembre aparece una puerta que no está entre los 24 regalos (`src/regalo25.ts`). Abre la casita rosada en 3D (`src/casita/`), donde Ana y Ricardo se encuentran en vivo.
+
+- Ana entra por el calendario. Ricardo entra con `/?day=25&soy=ricardo`.
+- Para ensayar antes de la fecha: `/?day=25&preview=1` y `/?day=25&preview=1&soy=ricardo`. El ensayo usa una sala aparte.
+- La sala es un Durable Object en memoria (`src/casita-sala.ts`): no guarda nada y no depende de la base de datos.
+
 ## Validaciones
 
 ```powershell

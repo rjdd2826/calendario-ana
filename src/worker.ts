@@ -1,11 +1,15 @@
 import { clearCookie, createCookie, hmac, readSession, sameOriginMutation, verifyPassword, type Session } from "./auth";
 import { allGifts, bogotaDate, bogotaHour, ensureDatabase, getGift, giftDay, isGiftAvailable, saveSetting, settings, validateGift } from "./db";
 import type { Block, Gift } from "./shared";
+import { regalo25 } from "./regalo25";
+
+export { CasitaSala } from "./casita-sala";
 
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   MEDIA: R2Bucket;
+  CASITA: DurableObjectNamespace;
   ADMIN_PASSWORD_HASH: string;
   GUEST_PASSWORD_HASH: string;
   SESSION_SECRET: string;
@@ -91,6 +95,7 @@ async function calendar(env: Env, preview: boolean): Promise<Response> {
       };
     }),
     openedCount: preview ? 0 : openedDays.size,
+    ...(preview || isGiftAvailable(regalo25, today) ? { extra: { day: 25 } } : {}),
     preview,
   });
 }
@@ -424,6 +429,14 @@ export default {
       }
       if (!path.startsWith("/api/")) return error("Ruta no encontrada.", 404);
       if (!sameOriginMutation(request)) return forbidden();
+      const day25 = path.match(/^\/api\/gifts\/25(?:\/(open|responses))?$/);
+      if (day25 || path === "/api/casita") {
+        const ensayo = url.searchParams.get("preview") === "1";
+        if (!ensayo && !isGiftAvailable(regalo25)) return error("Día inválido.");
+        if (day25) return json(day25[1] === "responses" ? { responses: [] } : { gift: regalo25, preview: ensayo });
+        if (request.headers.get("Origin") && request.headers.get("Origin") !== url.origin && new URL(request.headers.get("Origin")!).host !== request.headers.get("Host")) return forbidden();
+        return env.CASITA.get(env.CASITA.idFromName(ensayo ? "ensayo" : "casita")).fetch(request);
+      }
       await ensureDatabase(env.DB);
       if (path === "/api/session" && request.method === "GET") return json({ authenticated: false, role: null, date: bogotaDate(), greeting: greeting(bogotaHour()) });
       if (path === "/api/admin" || path.startsWith("/api/admin/")) return localDemo ? adminApi(request, env, path) : error("Ruta no encontrada.", 404);

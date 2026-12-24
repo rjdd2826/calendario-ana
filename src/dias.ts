@@ -68,6 +68,19 @@ export function mountExperiencia(host: HTMLElement, options: ExperienciaOptions)
     maleta, diario, besitos, mapa, radio,
     reencuentro: c => mountReencuentro(c.host, { data: c.d, preview: c.options.preview, saved: c.options.saved, persist: c.persist, complete: c.complete, cleanups: c.cleanups }),
     latido: c => mountLatido(c.host, { data: c.d, preview: c.options.preview, saved: c.options.saved, persist: c.persist, complete: c.complete, cleanups: c.cleanups }),
+    casita: c => {
+      let live = true, dispose: (() => void) | undefined;
+      c.cleanups.push(() => { live = false; dispose?.(); });
+      const load = () => {
+        c.host.innerHTML = '<p class="xp-intro" style="padding:60px 20px;text-align:center">Prendiendo las luces…</p>';
+        import('./casita/casita').then(m => { if (live) dispose = m.mountCasita(c.host, { data: c.d, preview: c.options.preview, complete: c.complete }); }).catch(() => {
+          if (!live) return;
+          c.host.innerHTML = '<p class="xp-intro" style="padding:40px 20px 10px;text-align:center">No pude cargar el regalo. Revisa la conexión y prueba otra vez.</p><p style="text-align:center;padding-bottom:40px"><button type="button" class="xp-link">Reintentar</button></p>';
+          c.host.querySelector('button')!.addEventListener('click', load);
+        });
+      };
+      load();
+    },
     nochebuena: c => mountNochebuena(c.host, { data: c.d, preview: c.options.preview, saved: c.options.saved, persist: c.persist, complete: c.complete, cleanups: c.cleanups }),
   };
   (builders[kind] ?? ((c: typeof ctx) => { c.host.innerHTML = '<p>Este regalo se está preparando.</p>'; }))(ctx);

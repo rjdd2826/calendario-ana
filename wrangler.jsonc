@@ -12,5 +12,7 @@
   },
   "d1_databases": [{ "binding": "DB", "database_name": "adviento-ana-db" }],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "adviento-ana-media" }],
+  "durable_objects": { "bindings": [{ "name": "CASITA", "class_name": "CasitaSala" }] },
+  "migrations": [{ "tag": "casita-v1", "new_sqlite_classes": ["CasitaSala"] }],
   "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 } }
 }
