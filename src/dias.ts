@@ -4,7 +4,7 @@ import { mountReencuentro } from './reencuentro';
 import { mountLatido } from './latido';
 
 type Item = { icono?: string; nombre?: string; titulo?: string; nota?: string; texto?: string };
-type Station = { frecuencia: number; nombre: string; mensaje: string };
+type Station = { frecuencia: number; nombre: string; mensaje: string; audio?: string };
 type Pregunta = { pregunta: string; suya: string };
 
 export type ExperienciaOptions = {
@@ -337,103 +337,103 @@ function mapa({ host, d, options, complete, persist }: Ctx) {
 /* ───────────── Día 23 · Radio Nosotros ───────────── */
 function radio({ host, d, cleanups, complete }: Ctx) {
   const stations = list<Station>(d, 'estaciones').filter(s => typeof s.frecuencia === 'number');
+  const TUNE = 0.5;
+  const pos = (f: number) => `${(f - 88) / 20 * 100}%`;
   host.innerHTML = `<section class="xp-wrap xp-radio">
     <p class="xp-intro">${esc(str(d, 'intro'))}</p>
-    <div class="radio">
+    <div class="radio is-off">
       <div class="radio-top"><span class="radio-brand">Radio ${esc(str(d, 'marca', 'Nosotros'))}</span><span class="radio-led" aria-hidden="true"></span></div>
       <div class="radio-window">
-        <div class="radio-scale" aria-hidden="true">${[88, 92, 96, 100, 104, 108].map(f => `<span style="left:${(f - 88) / 20 * 100}%">${f}</span>`).join('')}${stations.map(s => `<i class="radio-mark" data-f="${s.frecuencia}" style="left:${(s.frecuencia - 88) / 20 * 100}%"></i>`).join('')}<span class="radio-needle"></span></div>
+        <div class="radio-scale" aria-hidden="true">${[88, 98, 108].map(f => `<span style="left:${pos(f)}">${f}</span>`).join('')}${stations.map(s => `<i class="radio-mark" data-f="${s.frecuencia}" style="left:${pos(s.frecuencia)}">♥</i>`).join('')}<span class="radio-needle"></span></div>
       </div>
       <div class="radio-display"><b class="radio-freq">88.0</b><span>FM</span></div>
-      <div class="radio-screen" aria-live="polite"><strong class="radio-name">· estática ·</strong><p class="radio-msg">Mueve el dial despacito hasta encontrar una estación.</p></div>
-      <div class="radio-controls">
-        <button type="button" class="radio-step" data-step="-0.1" aria-label="Bajar frecuencia">◀</button>
-        <input class="radio-dial" type="range" min="88" max="108" step="0.1" value="88" aria-label="Dial de la radio">
-        <button type="button" class="radio-step" data-step="0.1" aria-label="Subir frecuencia">▶</button>
+      <div class="radio-screen" aria-live="polite">
+        <div class="radio-live" aria-hidden="true"><span>● En vivo</span><i></i><i></i><i></i><i></i><i></i></div>
+        <strong class="radio-name">· radio apagada ·</strong>
+        <p class="radio-msg">Préndela con el botón de abajo y busca los corazoncitos del dial.</p>
       </div>
-      <div class="radio-grill" aria-hidden="true"></div>
+      <div class="radio-controls">
+        <button type="button" class="radio-step" data-step="-1" aria-label="Bajar frecuencia">◀</button>
+        <input class="radio-dial" type="range" min="88" max="108" step="0.1" value="88" aria-label="Dial de la radio">
+        <button type="button" class="radio-step" data-step="1" aria-label="Subir frecuencia">▶</button>
+      </div>
+      <button type="button" class="radio-power" aria-pressed="false">⏻ Prender la radio</button>
     </div>
-    <p class="radio-found" aria-live="polite">0 de ${stations.length} estaciones encontradas</p>
-    <button type="button" class="xp-link radio-sound" aria-pressed="false">♪ Activar sonido</button>
+    <p class="radio-found" aria-live="polite">0 de ${stations.length} emisoras encontradas</p>
     ${letterHtml(d)}
   </section>`;
   const root = host.querySelector<HTMLElement>('.xp-radio')!;
+  const box = root.querySelector<HTMLElement>('.radio')!;
   const dial = root.querySelector<HTMLInputElement>('.radio-dial')!;
   const freq = root.querySelector<HTMLElement>('.radio-freq')!;
   const needle = root.querySelector<HTMLElement>('.radio-needle')!;
   const name = root.querySelector<HTMLElement>('.radio-name')!;
   const msg = root.querySelector<HTMLElement>('.radio-msg')!;
   const foundLabel = root.querySelector<HTMLElement>('.radio-found')!;
-  const soundButton = root.querySelector<HTMLButtonElement>('.radio-sound')!;
+  const power = root.querySelector<HTMLButtonElement>('.radio-power')!;
   const found = new Set<number>();
-  let audio: AudioContext | undefined, noiseGain: GainNode | undefined, toneGain: GainNode | undefined, tone: OscillatorNode | undefined;
-  const startSound = () => {
-    const Ctor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) return;
-    audio = new Ctor();
-    const buffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    const noise = audio.createBufferSource();
-    noise.buffer = buffer; noise.loop = true;
-    const filter = audio.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1800; filter.Q.value = 0.6;
-    noiseGain = audio.createGain(); noiseGain.gain.value = 0;
-    noise.connect(filter).connect(noiseGain).connect(audio.destination);
-    noise.start();
-    tone = audio.createOscillator(); tone.type = 'sine'; tone.frequency.value = 523.25;
-    toneGain = audio.createGain(); toneGain.gain.value = 0;
-    tone.connect(toneGain).connect(audio.destination); tone.start();
-    update();
+  const makeAudio = (src: string, loop: boolean) => { const el = new Audio(src); el.loop = loop; el.preload = 'auto'; return el; };
+  const noise = makeAudio('/audio/dia-23-estatica.mp3', true);
+  const songs = stations.map(s => (s.audio ? makeAudio(s.audio, false) : undefined));
+  let on = false, current = -1;
+  const quiet = () => { noise.pause(); songs.forEach(a => a?.pause()); };
+  const play = (el?: HTMLAudioElement) => { if (el) void el.play().catch(() => { msg.textContent = 'Toca «Prender la radio» otra vez para escuchar.'; }); };
+  cleanups.push(() => { quiet(); noise.src = ''; songs.forEach(a => { if (a) a.src = ''; }); });
+  songs.forEach((a, i) => a?.addEventListener('ended', () => { if (current === i) { a.currentTime = 0; name.textContent = `${stations[i].frecuencia.toFixed(1)} · ${stations[i].nombre}`; box.classList.remove('is-playing'); msg.textContent = 'Se acabó la dedicatoria… mueve el dial y vuelve cuando quieras repetirla. ♡'; } }));
+  songs.forEach(a => a?.addEventListener('playing', () => box.classList.add('is-playing')));
+  songs.forEach(a => a?.addEventListener('pause', () => box.classList.remove('is-playing')));
+  const sound = () => {
+    if (!on) { quiet(); return; }
+    if (current >= 0) { noise.pause(); songs.forEach((a, i) => { if (i !== current) a?.pause(); }); const a = songs[current]; if (a && a.paused && !a.ended) play(a); }
+    else { songs.forEach(a => a?.pause()); if (noise.paused) play(noise); }
   };
-  soundButton.addEventListener('click', () => {
-    if (!audio) { startSound(); soundButton.textContent = '♪ Silenciar'; soundButton.setAttribute('aria-pressed', 'true'); return; }
-    if (audio.state === 'running') { void audio.suspend(); soundButton.textContent = '♪ Activar sonido'; soundButton.setAttribute('aria-pressed', 'false'); }
-    else { void audio.resume(); soundButton.textContent = '♪ Silenciar'; soundButton.setAttribute('aria-pressed', 'true'); }
-  });
-  cleanups.push(() => { void audio?.close().catch(() => undefined); });
-  let current = -1;
   const update = () => {
     const f = Number(dial.value);
     freq.textContent = f.toFixed(1);
-    needle.style.left = `${(f - 88) / 20 * 100}%`;
+    needle.style.left = pos(f);
     let best = -1, bestDist = Infinity;
     stations.forEach((s, i) => { const dist = Math.abs(s.frecuencia - f); if (dist < bestDist) { bestDist = dist; best = i; } });
-    const clarity = best >= 0 ? Math.max(0, 1 - bestDist / 0.6) : 0;
-    root.style.setProperty('--clarity', clarity.toFixed(2));
-    if (audio && noiseGain && toneGain) {
-      noiseGain.gain.setTargetAtTime(0.09 * (1 - clarity), audio.currentTime, 0.05);
-      toneGain.gain.setTargetAtTime(clarity > 0.85 ? 0.035 : 0, audio.currentTime, 0.08);
-      if (tone && best >= 0) tone.frequency.setTargetAtTime([523.25, 587.33, 659.25, 698.46, 783.99, 880][best % 6], audio.currentTime, 0.05);
-    }
-    if (best >= 0 && bestDist <= 0.15) {
-      if (current !== best) {
-        current = best;
-        const s = stations[best];
+    const tuned = best >= 0 && bestDist <= TUNE ? best : -1;
+    box.classList.toggle('is-tuned', on && tuned >= 0);
+    if (!on) return;
+    if (tuned !== current) {
+      current = tuned;
+      if (tuned >= 0) {
+        const s = stations[tuned];
         name.textContent = `${s.frecuencia.toFixed(1)} · ${s.nombre}`;
         msg.textContent = s.mensaje;
-        root.classList.add('is-tuned');
         root.querySelector(`.radio-mark[data-f="${s.frecuencia}"]`)?.classList.add('is-found');
-        if (!found.has(best)) {
-          found.add(best);
-          foundLabel.textContent = `${found.size} de ${stations.length} estaciones encontradas`;
+        if (!found.has(tuned)) {
+          found.add(tuned);
+          foundLabel.textContent = `${found.size} de ${stations.length} emisoras encontradas`;
           if (found.size === stations.length) {
-            foundLabel.textContent = str(d, 'cierre', 'Encontraste todas. Todas las emisoras dicen lo mismo: te amo.');
+            foundLabel.textContent = str(d, 'cierre', 'Encontraste todas. Todas dicen lo mismo: te amo.');
             revealLetter(root);
             complete();
           }
         }
+      } else {
+        name.textContent = '· buscando señal… ·';
+        msg.textContent = bestDist <= 1.6 ? 'Ya casi, sigue un poquito más hacia el corazoncito.' : 'Mueve el dial hasta un corazoncito ♥';
       }
-    } else if (current !== -1 || !root.classList.contains('is-static')) {
-      current = -1;
-      root.classList.remove('is-tuned');
-      root.classList.add('is-static');
-      name.textContent = clarity > 0.3 ? '· se escucha algo… ·' : '· estática ·';
-      msg.textContent = clarity > 0.3 ? 'Casi. Mueve el dial un poquito más.' : 'Mueve el dial despacito hasta encontrar una estación.';
+      sound();
     }
   };
+  power.addEventListener('click', () => {
+    on = !on;
+    box.classList.toggle('is-off', !on);
+    power.setAttribute('aria-pressed', String(on));
+    power.textContent = on ? '⏻ Apagar la radio' : '⏻ Prender la radio';
+    if (!on) { current = -1; quiet(); name.textContent = '· radio apagada ·'; msg.textContent = 'Préndela cuando quieras escucharme otra vez.'; box.classList.remove('is-tuned'); return; }
+    current = -2;
+    update();
+    sound();
+  });
   dial.addEventListener('input', update);
   root.querySelectorAll<HTMLButtonElement>('.radio-step').forEach(b => b.addEventListener('click', () => {
-    dial.value = String(Math.min(108, Math.max(88, Math.round((Number(dial.value) + Number(b.dataset.step)) * 10) / 10)));
+    const dir = Number(b.dataset.step), f = Number(dial.value);
+    const next = dir > 0 ? stations.map(s => s.frecuencia).sort((x, y) => x - y).find(x => x > f + 0.05) : stations.map(s => s.frecuencia).sort((x, y) => y - x).find(x => x < f - 0.05);
+    dial.value = String(next ?? (dir > 0 ? 108 : 88));
     update();
   }));
   update();

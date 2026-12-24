@@ -327,13 +327,11 @@ export const initialGifts: Gift[] = [
   gift(23, "Radio Nosotros", "Para cuando me extrañes", "note", "box", [
     ["experiencia", {
       kind: "radio", nombre: "Ana", firma: "Ricardo", marca: "Nosotros",
-      intro: "Mañana es Nochebuena y ya te extraño. Te armé una radio: mueve el dial hasta encontrar las estaciones que dejé sintonizadas para ti. ♡",
+      intro: "Mañana es Nochebuena y ya te extraño. Te armé una radio. Préndela, mueve el dial y busca los tres corazoncitos: en cada emisora te estoy cantando yo. ♡",
       estaciones: [
-        { frecuencia: 89.5, nombre: "La del 5 de diciembre", mensaje: "Aquí suena el día en que volvimos a vernos. Todavía me acuerdo de tu abrazo." },
-        { frecuencia: 91.9, nombre: "Radio 19", mensaje: "En esta frecuencia sigue sonando nuestro reencuentro. Súbele el volumen cuando me extrañes." },
-        { frecuencia: 96.3, nombre: "Buenas Noches FM", mensaje: "Programación de todas las noches: «duerme con Dios y la Virgen» y «que sueñes bonito»." },
-        { frecuencia: 100.0, nombre: "La de los te amo", mensaje: "Transmitiendo 50 «te amo» al día, sin comerciales." },
-        { frecuencia: 104.4, nombre: "Estéreo Casita Rosada", mensaje: "Emitiendo desde el futuro, desde nuestra casa. Allá ya no hay distancia." },
+        { frecuencia: 91.5, nombre: "Ricardo en vivo · 1ª dedicatoria", mensaje: "Buenas noches. Esta canción va dedicada a la niña más bonita del mundo, que me está escuchando ahora mismo. Ana, esta es para ti. ♡", audio: "/audio/dia-23-cancion-1.mp3" },
+        { frecuencia: 98.0, nombre: "Ricardo en vivo · 2ª dedicatoria", mensaje: "Seguimos al aire, sin comerciales y con el corazón en la mano. Otra canción, cantada por mí, solo para ti.", audio: "/audio/dia-23-cancion-2.mp3" },
+        { frecuencia: 104.5, nombre: "Ricardo en vivo · 3ª dedicatoria", mensaje: "Última canción de la noche, mi amor. Mañana es Nochebuena y yo ya estoy pensando en ti. Te amo.", audio: "/audio/dia-23-cancion-3.mp3" },
       ],
       cierre: "Encontraste todas. Y todas dicen lo mismo: te amo.",
       carta: [
